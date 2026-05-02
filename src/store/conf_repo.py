@@ -2,7 +2,7 @@ from typing import List
 
 import redis
 
-from src.conf.expr_conf_tpl import ExperimentConfig
+from src.conf.expr_conf_tpl import ExperimentConfig, ExperimentPlan
 
 
 class ConfigRepository:
@@ -10,21 +10,15 @@ class ConfigRepository:
         self.r = redis.Redis(host=host, port=port, db=0, decode_responses=True)
         self.r.config_set("appendonly", "yes")
 
-    def create(self, cfg: ExperimentConfig) -> str:
-        h = cfg.hash
-        self.r.set(cfg.hash, cfg.model_dump_json())
-        return h
+    def create(self, plan: ExperimentPlan) -> str:
+        self.r.set(plan.idx, plan.model_dump_json())
+        return plan.idx
 
-    def exists(self, cfg: ExperimentConfig) -> bool:
-        data = self.r.get(cfg.hash)
-        return data is not None
+    def read(self, idx: str) -> ExperimentPlan | None:
+        data = self.r.get(idx)
+        if data is None:
+            return None
+        return ExperimentPlan.model_validate_json(data)
 
-    def delete(self, cfg: ExperimentConfig) -> bool:
-        return self.r.delete(cfg.hash) > 0
-
-    def list(self) -> List[ExperimentConfig]:
-        keys = self.r.keys("experiment_config:*")
-        return [
-            ExperimentConfig.model_validate_json(self.r.get(k))
-            for k in keys if self.r.get(k)
-        ]
+    def delete(self, idx: str) -> bool:
+        return self.r.delete(idx) > 0

@@ -1,14 +1,18 @@
 import asyncio
 
-from src.conf.expr_conf_tpl import ExperimentConfigTemplate, ExperimentConfig
+from loguru import logger
+
+from src.conf.expr_conf_tpl import ExperimentConfigTemplate, ExperimentConfig, ExperimentPlan
 from src.pipeline.pipe_factory import PipelineFactory
 from src.pipeline.pipeline import Pipeline
+from src.store.conf_repo import ConfigRepository
 from src.store.dp_repo import Datapoint
+from src.utils.log_utils import configure_logging
 from src.utils.time_utils import Timer
 
 
 def get_data(conf: ExperimentConfig) -> list[Datapoint]:
-    eid = conf.hash
+    eid = conf.idx
     dps = []
     for i in range(5):
         dp = Datapoint(eid=eid, did=f"d{i}", input=dict(), output=dict())
@@ -33,18 +37,26 @@ async def run_expr(conf: ExperimentConfig):
     print(timer.lap())
 
 
+async def plan_conf():
+    tpl = ExperimentConfigTemplate.load("configs/conf.yaml")
+    confs = tpl.instances()
+    conf_repo = ConfigRepository()
+    plan = conf_repo.read(tpl.idx)
+    if plan:
+        logger.info(f"Plan exists for {tpl.idx} created@{plan.created}")
+    else:
+        plan = ExperimentPlan(idx=tpl.idx, template=tpl, confs=confs)
+        conf_repo.create(plan)
+        logger.info(f"New plan created for {tpl.idx}")
+    return plan
+
+
 async def main():
-    conf = ExperimentConfigTemplate.load("configs/conf.yaml")
-    # print(conf)
-    insts = conf.instances()
-    for i in insts:
-        await run_expr(i)
-    # print(len(insts))
-    # configure_logging()
-    # eid = "e1"
-    # dps = []
-    #
+    plan = await plan_conf()
+    for conf in plan.confs:
+        await run_expr(conf)
 
 
 if __name__ == '__main__':
+    configure_logging()
     asyncio.run(main())

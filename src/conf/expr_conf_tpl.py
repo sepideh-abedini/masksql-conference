@@ -1,15 +1,16 @@
 import hashlib
 import json
+from datetime import datetime, timezone
 from itertools import product
 from pathlib import Path
 from typing import Any, Optional
+from zoneinfo import ZoneInfo
 
 import yaml
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 class StaticConf(BaseModel):
-    idx: Optional[str] = None
     pipe: str
     f1: str
     f2: str
@@ -23,17 +24,14 @@ class DynamicConf(BaseModel):
 
 
 class ExperimentConfig(StaticConf):
+    idx: str
     x1: str
     x2: str
     x3: str
 
-    @property
-    def hash(self) -> str:
-        data = json.dumps(self.model_dump(mode="json"), sort_keys=True, separators=(",", ":"))
-        return hashlib.sha256(data.encode()).hexdigest()[:8]
-
 
 class ExperimentConfigTemplate(BaseModel):
+    idx: str
     static: StaticConf
     dynamic: DynamicConf
 
@@ -55,8 +53,17 @@ class ExperimentConfigTemplate(BaseModel):
 
         return [
             ExperimentConfig(
+                idx=f"{self.idx}:{i}",
                 **self.static.dict(),
                 **dict(zip(keys, combo)),
             )
-            for combo in product(*values)
+            for i, combo in enumerate(product(*values))
         ]
+
+
+class ExperimentPlan(BaseModel):
+    idx: str
+    created: str = Field(
+        default_factory=lambda: datetime.now(ZoneInfo("America/Toronto")).strftime("%Y-%m-%d %H:%M"))
+    template: ExperimentConfigTemplate
+    confs: list[ExperimentConfig]
