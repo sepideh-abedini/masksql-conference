@@ -1,5 +1,7 @@
+from loguru import logger
+
 from src.pipeline.stage import PipelineStage
-from src.store.repository import Datapoint
+from src.store.repository import Datapoint, RedisCRUD
 
 
 class Pipeline:
@@ -7,6 +9,7 @@ class Pipeline:
 
     def __init__(self, stages: list[PipelineStage]):
         self.stages = []
+        self.crud = RedisCRUD()
         for stage in stages:
             self.register_stage(stage)
 
@@ -15,7 +18,14 @@ class Pipeline:
         stage.set_stage_num(len(self.stages))
 
     async def run(self, dp: Datapoint) -> Datapoint:
-        updated = dp
+        cached_dp = self.crud.read(dp.idx)
+        if cached_dp is None:
+            logger.info(f"Cache MISS: {dp.idx}")
+            cached_dp = dp
+        else:
+            logger.info(f"Cache HIT: {dp.idx}")
+        updated = cached_dp
         for stage in self.stages:
             updated = await stage.process(updated)
+            self.crud.upsert(updated)
         return updated

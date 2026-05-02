@@ -9,11 +9,9 @@ from src.utils.time_utils import Timer
 
 async def main():
     configure_logging()
-    crud = RedisCRUD()
     eid = "e1"
-    did = "d1"
     dps = []
-    for i in range(10):
+    for i in range(5):
         dp = Datapoint(eid=eid, did=f"d{i}", input=dict(), output=dict())
         dps.append(dp)
 

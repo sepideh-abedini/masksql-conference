@@ -12,6 +12,7 @@ class PipelineStage(ABC):
             logger.info(f"Skipping stage {self.__stage_num} for {d.idx}")
             return d
         res = await self._process_internal(d)
+        res.stage = self.__stage_num
         logger.info(f"Stage [{self.__stage_num}] done for {d.idx}")
         return res
 

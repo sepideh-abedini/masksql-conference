@@ -1,4 +1,5 @@
 import redis
+
 from pydantic import BaseModel
 from typing import Any
 
@@ -12,28 +13,46 @@ class Datapoint(BaseModel):
 
     @property
     def idx(self):
-        return f"{self.eid}:{self.did}:{self.stage}"
+        return f"{self.eid}:{self.did}"
 
 
 class RedisCRUD:
-    def __init__(self, host='localhost', port=6379, db=0):
-        self.r = redis.Redis(host=host, port=port, db=db)
+    def __init__(self, host="localhost", port=6379, db=0):
+        self.r = redis.Redis(host=host, port=port, db=db, decode_responses=True)
         self.r.config_set("appendonly", "yes")
 
-    def create(self, obj: Datapoint):
-        self.r.set(obj.idx, obj.model_dump_json())
+    def create(self, obj: Datapoint) -> bool:
+        return bool(
+            self.r.hset(
+                obj.idx,
+                mapping={
+                    "stage": obj.stage,
+                    "payload": obj.model_dump_json(),
+                },
+            )
+        )
 
     def read(self, idx: str) -> Datapoint | None:
-        val = self.r.get(idx)
-        if val is None:
+        payload = self.r.hget(idx, "payload")
+        if payload is None:
             return None
-        return Datapoint.model_validate_json(val)
+        return Datapoint.model_validate_json(payload)
 
-    def update(self, obj: Datapoint):
-        if self.r.exists(obj.idx):
-            self.r.set(obj.idx, obj.model_dump_json())
-            return True
-        return False
+    def read_stage(self, idx: str) -> int | None:
+        stage = self.r.hget(idx, "stage")
+        if stage is None:
+            return None
+        return int(stage)
 
-    def delete(self, idx: str):
+    def upsert(self, obj: Datapoint) -> bool:
+        self.r.hset(
+            obj.idx,
+            mapping={
+                "stage": obj.stage,
+                "payload": obj.model_dump_json(),
+            },
+        )
+        return True
+
+    def delete(self, idx: str) -> bool:
         return self.r.delete(idx) > 0
