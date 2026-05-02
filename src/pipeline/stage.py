@@ -1,7 +1,8 @@
 from abc import abstractmethod, ABC
 
-from src.store.repository import Datapoint
 from loguru import logger
+
+from src.store.dp_repo import Datapoint
 
 
 class PipelineStage(ABC):

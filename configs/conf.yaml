@@ -1,0 +1,12 @@
+static:
+  f1: v1
+  f2: v2
+  f3: v3
+dynamic:
+  x1:
+    - y1
+    - y2
+  x2:
+    - z1
+  x3:
+    - k1

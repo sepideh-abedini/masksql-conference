@@ -1,7 +1,7 @@
 from loguru import logger
 
 from src.pipeline.stage import PipelineStage
-from src.store.repository import Datapoint, RedisCRUD
+from src.store.dp_repo import DatapointRepository, Datapoint
 
 
 class Pipeline:
@@ -9,7 +9,7 @@ class Pipeline:
 
     def __init__(self, stages: list[PipelineStage]):
         self.stages = []
-        self.crud = RedisCRUD()
+        self.crud = DatapointRepository()
         for stage in stages:
             self.register_stage(stage)
 

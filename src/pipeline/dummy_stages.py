@@ -3,7 +3,7 @@ import random
 import time
 
 from src.pipeline.stage import PipelineStage
-from src.store.repository import Datapoint
+from src.store.dp_repo import Datapoint
 
 
 class Stage1(PipelineStage):

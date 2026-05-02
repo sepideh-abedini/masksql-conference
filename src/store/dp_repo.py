@@ -16,9 +16,9 @@ class Datapoint(BaseModel):
         return f"{self.eid}:{self.did}"
 
 
-class RedisCRUD:
-    def __init__(self, host="localhost", port=6379, db=0):
-        self.r = redis.Redis(host=host, port=port, db=db, decode_responses=True)
+class DatapointRepository:
+    def __init__(self, host="localhost", port=6379):
+        self.r = redis.Redis(host=host, port=port, db=1, decode_responses=True)
         self.r.config_set("appendonly", "yes")
 
     def create(self, obj: Datapoint) -> bool:
