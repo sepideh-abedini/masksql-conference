@@ -2,13 +2,15 @@ import hashlib
 import json
 from itertools import product
 from pathlib import Path
-from typing import Any, get_args, TypeAlias
+from typing import Any, Optional
 
 import yaml
-from pydantic import BaseModel, create_model
+from pydantic import BaseModel
 
 
 class StaticConf(BaseModel):
+    idx: Optional[str] = None
+    pipe: str
     f1: str
     f2: str
     f3: str
@@ -28,7 +30,7 @@ class ExperimentConfig(StaticConf):
     @property
     def hash(self) -> str:
         data = json.dumps(self.model_dump(mode="json"), sort_keys=True, separators=(",", ":"))
-        return hashlib.sha256(data.encode()).hexdigest()
+        return hashlib.sha256(data.encode()).hexdigest()[:8]
 
 
 class ExperimentConfigTemplate(BaseModel):

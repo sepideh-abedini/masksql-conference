@@ -1,7 +1,7 @@
 import asyncio
 
 from src.conf.expr_conf_tpl import ExperimentConfigTemplate, ExperimentConfig
-from src.pipeline.dummy_stages import Stage1, Stage2, Stage3
+from src.pipeline.pipe_factory import PipelineFactory
 from src.pipeline.pipeline import Pipeline
 from src.store.dp_repo import Datapoint
 from src.utils.time_utils import Timer
@@ -17,11 +17,8 @@ def get_data(conf: ExperimentConfig) -> list[Datapoint]:
 
 
 def get_pipeline(conf: ExperimentConfig) -> Pipeline:
-    p = Pipeline([
-        Stage1(),
-        Stage2(),
-        Stage3()
-    ])
+    pipe_factory = PipelineFactory()
+    p = pipe_factory.get_pipeline(conf)
     return p
 
 
