@@ -1,0 +1,5 @@
+- Grid search
+- Proper config
+- Save progress
+- Retry
+- Query
