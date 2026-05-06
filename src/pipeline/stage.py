@@ -2,11 +2,16 @@ from abc import abstractmethod, ABC
 
 from loguru import logger
 
+from src.conf.expr_conf_tpl import ExperimentConfig
 from src.store.dp_repo import Datapoint
 
 
 class PipelineStage(ABC):
     __stage_num: int
+
+    def configure(self, conf: ExperimentConfig):
+        logger.info(f"Stage {self.__class__.__name__} [{self.__stage_num}] configured")
+        pass
 
     async def process(self, d: Datapoint) -> Datapoint:
         if d.stage >= self.__stage_num:

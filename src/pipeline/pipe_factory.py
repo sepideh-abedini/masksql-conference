@@ -18,4 +18,4 @@ class PipelineFactory:
 
     def get_pipeline(self, conf: ExperimentConfig):
         stages = self.get_stages(conf.pipe)
-        return Pipeline(stages)
+        return Pipeline(conf, stages)
