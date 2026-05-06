@@ -7,5 +7,9 @@ STAGES = [
     AddSchema,
     AddSchemaItems,
     MaskDebugger,
-    Snapshot
+    Snapshot,
+    DetectValues,
+    LinkValues,
+    LinkSchema,
+    LinkExplicitRefs
 ]
