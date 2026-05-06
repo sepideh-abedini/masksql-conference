@@ -10,6 +10,10 @@ from zoneinfo import ZoneInfo
 import yaml
 from pydantic import BaseModel, Field
 
+class ModelsConfig(BaseModel):
+    linking: str
+
+
 
 class StaticConf(BaseModel):
     pipe: str
@@ -17,6 +21,7 @@ class StaticConf(BaseModel):
     f1: str
     f2: str
     f3: str
+    models: ModelsConfig
 
     @property
     def questions_path(self):

@@ -1,5 +1,6 @@
-from abc import abstractmethod
+from abc import abstractmethod, ABC
 from json import JSONDecodeError
+from typing import Any
 
 from loguru import logger
 
@@ -9,7 +10,7 @@ from src.store.dp_repo import Datapoint
 from src.utils.llm_util import send_prompt
 
 
-class PromptProcessor(PipelineStage):
+class PromptStage(PipelineStage, ABC):
     prop_name: str
     model: str
 
@@ -34,11 +35,11 @@ class PromptProcessor(PipelineStage):
         return processed_res
 
     @abstractmethod
-    def _process_output(self, output):
+    def _process_output(self, output) -> Any:
         pass
 
     @abstractmethod
-    def _get_prompt(self, dp: Datapoint):
+    def _get_prompt(self, dp: Datapoint) -> str:
         pass
 
     async def process(self, d: Datapoint) -> Datapoint:

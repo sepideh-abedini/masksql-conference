@@ -30,12 +30,10 @@ def wrap_prompt(prompt):
     return prompt
 
 
-async def send_prompt(prompt, model=os.getenv("OPENAI_MODEL")) -> Tuple[str, Optional[CompletionUsage], int]:
+async def send_prompt(prompt, model=os.getenv("OPENAI_MODEL")) -> str:
     if model == "vlm":
         prompt = wrap_prompt(prompt)
     client = AsyncClient(
-        # organization=os.getenv("OPENAI_GROUP_ID"),
-        # project=os.getenv("OPENAI_PROJ_ID"),
         timeout=TIMEOUT,
     )
     try:
@@ -49,42 +47,17 @@ async def send_prompt(prompt, model=os.getenv("OPENAI_MODEL")) -> Tuple[str, Opt
             ],
             max_completion_tokens=MAX_COMPLETION_TOKENS,
             timeout=TIMEOUT,
-            extra_body={
-                "usage": {"include": True},
-                # "provider": {
-                #     "only": ["openai"],
-                #     "allow_fallbacks": False,
-                # },
-            },
+            extra_body={"usage": {"include": True}, },
             temperature=0.0
         )
-        prompt_logger.debug("#" * 150)
-        prompt_logger.debug(f"Prompt:\n{prompt}")
-        prompt_logger.debug(f"Response:\n*****\n{response}\n*****\n")
-        prompt_logger.debug("#" * 150)
+        content = response.choices[0].message.content
+        if content is None:
+            raise RuntimeError(f"Content is none!")
     except Exception as e:
         logger.error(f"LM prompt failed:{e}\n{prompt}")
-        return "", None, 0
+        raise e
 
-    if response.choices is None:
-        logger.error(f"LM prompt failed: {response.model_extra}")
-        return "", None, 0
-        # raise Exception(f"LM prompt failed: {response.model_extra}")
-    usage = None
-    if response.usage:
-        usage = response.usage
-    try:
-        cost = response.usage.model_extra["cost_details"]["upstream_inference_cost"]
-        if cost is None:
-            cost = 0
-    except Exception as e:
-        logger.error(f"Failed to extract cost from response: {response.model_extra}")
-        cost = 0
-    content = response.choices[0].message.content
-    logger.debug(f"Response:\n*****\n{content}\n*****\n")
-    if content is None:
-        logger.error(f"Content is none: {response}")
-    return content, usage, cost
+    return content
 
 
 def extract_json(text: str):

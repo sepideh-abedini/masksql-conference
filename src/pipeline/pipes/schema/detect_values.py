@@ -1,5 +1,15 @@
-class DetectValues(PromptProcessor):
-    def _process_output(self, row, output):
+from src.conf.expr_conf_tpl import ExperimentConfig
+from src.pipeline.pipes.llm.prompt_stage import PromptStage
+from src.prompts.detect_values_prompt import DETECT_VALUES_PROMPT
+from src.store.dp_repo import Datapoint
+from src.utils.llm_util import extract_object
+
+
+class DetectValues(PromptStage):
+    def __init__(self, conf: ExperimentConfig):
+        super().__init__(conf, "values", conf.models.linking)
+
+    def _process_output(self, output: str):
         obj = extract_object(output)
         if obj is None:
             obj = []
@@ -10,12 +20,9 @@ class DetectValues(PromptProcessor):
             if not isinstance(item, str):
                 item = str(item)
             refined.append(item)
-        print(refined)
         return refined
 
-    def _get_prompt(self, row):
-        schema_items = row['schema_items']
-        question = row['question']
-        return DETECT_VALUES_PROMPT_V3.format(question=question, schema_items=schema_items)
-        # values = row["sql_values"]
-        # return DETECT_VALUES_PROMPT_V3_TMP.format(question=question, schema_items=schema_items, values=values)
+    def _get_prompt(self, dp: Datapoint) -> str:
+        schema_items = dp.state['schema_items']
+        question = dp.input['question']
+        return DETECT_VALUES_PROMPT.format(question=question, schema_items=schema_items)

@@ -5,6 +5,8 @@ static:
   f3: v3
   pipe: exec_acc
   ds: 'bird_300_alt'
+  models:
+    linking: "qwen/qwen-2.5-7b-instruct@preset/qwen"
 dynamic:
   x1:
     - y1
