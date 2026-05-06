@@ -14,3 +14,5 @@ wheels/
 .env
 .python-version
 *.log
+data
+tmp

@@ -1,4 +1,5 @@
 import asyncio
+import os
 
 from loguru import logger
 
@@ -7,15 +8,19 @@ from src.pipeline.pipe_factory import PipelineFactory
 from src.pipeline.pipeline import Pipeline
 from src.store.conf_repo import ConfigRepository
 from src.store.dp_repo import Datapoint
+from src.utils.json_utils import read_json
 from src.utils.log_utils import configure_logging
 from src.utils.time_utils import Timer
 
+LIMIT = int(os.environ.get("LIMIT", "5"))
+
 
 def get_data(conf: ExperimentConfig) -> list[Datapoint]:
-    eid = conf.idx
+    data = read_json(conf.questions_path)
+    data = data[:LIMIT]
     dps = []
-    for i in range(5):
-        dp = Datapoint(eid=eid, did=f"d{i}", input=dict(), output=dict())
+    for d in data:
+        dp = Datapoint(eid=conf.idx, did=d['idx'], input=d, state=dict())
         dps.append(dp)
     return dps
 

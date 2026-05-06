@@ -9,7 +9,7 @@ class Datapoint(BaseModel):
     did: str
     stage: int = 0
     input: dict[str, Any]
-    output: dict[str, Any]
+    state: dict[str, Any]
 
     @property
     def idx(self):

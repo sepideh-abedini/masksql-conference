@@ -1,5 +1,6 @@
 import hashlib
 import json
+import os.path
 from datetime import datetime, timezone
 from itertools import product
 from pathlib import Path
@@ -12,9 +13,18 @@ from pydantic import BaseModel, Field
 
 class StaticConf(BaseModel):
     pipe: str
+    ds: str
     f1: str
     f2: str
     f3: str
+
+    @property
+    def questions_path(self):
+        return os.path.join("data", self.ds, "questions.json")
+
+    @property
+    def tables_path(self):
+        return os.path.join("data", self.ds, "tables.json")
 
 
 class DynamicConf(BaseModel):

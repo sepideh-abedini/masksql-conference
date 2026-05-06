@@ -4,6 +4,7 @@ static:
   f2: v2
   f3: v3
   pipe: exec_acc
+  ds: 'bird_300_alt'
 dynamic:
   x1:
     - y1

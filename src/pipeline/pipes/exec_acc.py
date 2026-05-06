@@ -1,7 +1,11 @@
-from src.pipeline.dummy_stages import Stage1, Stage2, Stage3
+from src.pipeline.pipes.schema.add_schema import AddSchema
+from src.pipeline.pipes.schema.add_schema_items import AddSchemaItems
+from src.pipeline.pipes.utils.mask_debugger import MaskDebugger
+from src.pipeline.pipes.utils.snapshot import Snapshot
 
 STAGES = [
-    Stage1,
-    Stage2,
-    Stage3,
+    AddSchema,
+    AddSchemaItems,
+    MaskDebugger,
+    Snapshot
 ]

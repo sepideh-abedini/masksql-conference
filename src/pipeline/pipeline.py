@@ -23,7 +23,7 @@ class Pipeline:
             logger.info(f"Cache HIT: {cached_dp.idx} [stage={cached_dp.stage}]")
         updated = cached_dp
         for i, stage in enumerate(self.stages):
-            if updated.stage >= i:
+            if not stage.force and updated.stage >= i:
                 logger.info(f"Skipping stage {stage} for {updated.idx}")
             else:
                 updated = await stage.process(updated)

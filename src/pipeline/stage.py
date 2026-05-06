@@ -7,9 +7,11 @@ from src.store.dp_repo import Datapoint
 class PipelineStage(ABC):
     __stage_num: int
     conf: ExperimentConfig
+    force: bool
 
-    def __init__(self, conf: ExperimentConfig):
+    def __init__(self, conf: ExperimentConfig, force: bool = False):
         self.conf = conf
+        self.force = force
 
     @property
     def name(self) -> str:
