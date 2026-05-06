@@ -27,14 +27,19 @@ def get_pipeline(conf: ExperimentConfig) -> Pipeline:
 
 
 async def run_expr(conf: ExperimentConfig):
+    logger.info(f"[{conf.idx}] Running experiment")
     dps = get_data(conf)
+    logger.info(f"[{conf.idx}] Num datapoints: {len(dps)}")
     pipe = get_pipeline(conf)
+    logger.info(f"[{conf.idx}] Pipeline [{len(pipe.stages)}]:")
+    for i, stage in enumerate(pipe.stages):
+        logger.info(f"[{conf.idx}] \t{i}: {stage.name}")
     timer = Timer.start()
     tasks = []
     for dp in dps:
         tasks.append(pipe.run(dp))
     await asyncio.gather(*tasks)
-    print(timer.lap())
+    logger.info(timer.lap())
 
 
 async def plan_conf():
@@ -48,6 +53,9 @@ async def plan_conf():
         plan = ExperimentPlan(idx=tpl.idx, template=tpl, confs=confs)
         conf_repo.create(plan)
         logger.info(f"New plan created for {tpl.idx}")
+    logger.info(f"Using plan: {plan.idx}")
+    for conf in plan.confs:
+        logger.info(f"\t Sub confs: {conf.idx}")
     return plan
 
 

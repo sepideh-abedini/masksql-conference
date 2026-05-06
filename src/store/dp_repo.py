@@ -45,7 +45,7 @@ class DatapointRepository:
         return int(stage)
 
     def upsert(self, obj: Datapoint) -> bool:
-        self.r.hset(
+        res = self.r.hset(
             obj.idx,
             mapping={
                 "stage": obj.stage,

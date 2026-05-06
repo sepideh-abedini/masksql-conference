@@ -6,18 +6,13 @@ from src.store.dp_repo import DatapointRepository, Datapoint
 
 
 class Pipeline:
+    conf: ExperimentConfig
     stages: list[PipelineStage]
 
     def __init__(self, conf: ExperimentConfig, stages: list[PipelineStage]):
-        self.stages = []
+        self.stages = stages
+        self.conf = conf
         self.crud = DatapointRepository()
-        for stage in stages:
-            self.register_stage(conf, stage)
-
-    def register_stage(self, conf: ExperimentConfig, stage: PipelineStage):
-        self.stages.append(stage)
-        stage.set_stage_num(len(self.stages))
-        stage.configure(conf)
 
     async def run(self, dp: Datapoint) -> Datapoint:
         cached_dp = self.crud.read(dp.idx)
@@ -25,9 +20,14 @@ class Pipeline:
             logger.info(f"Cache MISS: {dp.idx}")
             cached_dp = dp
         else:
-            logger.info(f"Cache HIT: {dp.idx}")
+            logger.info(f"Cache HIT: {cached_dp.idx} [stage={cached_dp.stage}]")
         updated = cached_dp
-        for stage in self.stages:
-            updated = await stage.process(updated)
-            self.crud.upsert(updated)
+        for i, stage in enumerate(self.stages):
+            if updated.stage >= i:
+                logger.info(f"Skipping stage {stage} for {updated.idx}")
+            else:
+                updated = await stage.process(updated)
+                updated.stage = i
+                logger.info(f"Stage {stage} done for {updated.idx}")
+                self.crud.upsert(updated)
         return updated

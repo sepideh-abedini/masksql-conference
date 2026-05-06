@@ -1,14 +1,17 @@
 import importlib
+from typing import Type
 
 from src.conf.expr_conf_tpl import ExperimentConfig
 from src.pipeline.pipeline import Pipeline
+from src.pipeline.stage import PipelineStage
+from src.stage.stage_factory import StageFactory
 
 
 class PipelineFactory:
     def __init__(self):
         pass
 
-    def get_stages(self, pipe_name: str):
+    def get_stages(self, pipe_name: str) -> list[Type[PipelineStage | StageFactory]]:
         pipe_module = "src.pipeline.pipes"
         try:
             module = importlib.import_module(f"{pipe_module}.{pipe_name}")
@@ -17,5 +20,15 @@ class PipelineFactory:
             raise Exception(f"Pipeline not found: {pipe_name} inside {pipe_module}")
 
     def get_pipeline(self, conf: ExperimentConfig):
-        stages = self.get_stages(conf.pipe)
+        stages_classes = self.get_stages(conf.pipe)
+        stages = []
+        for stage_class in stages_classes:
+            stage_obj = stage_class(conf)
+            if isinstance(stage_obj, PipelineStage):
+                stages.append(stage_obj)
+            elif isinstance(stage_obj, StageFactory):
+                stages.extend(stage_obj.create())
+            else:
+                raise Exception(f"Invalid type in the pipeline stages: {stage_class}")
+
         return Pipeline(conf, stages)
