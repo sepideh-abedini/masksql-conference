@@ -38,6 +38,3 @@ class Pipeline:
                 self.crud.upsert(updated)
         return updated
 
-    async def report(self):
-        dps = self.crud.list_expr_dps(self.conf.idx)
-        logger.info(f"Found {len(dps)} datapoints")
