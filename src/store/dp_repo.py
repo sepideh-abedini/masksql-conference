@@ -3,13 +3,15 @@ import redis
 from pydantic import BaseModel
 from typing import Any
 
+type State = dict[str, Any]
+
 
 class Datapoint(BaseModel):
     eid: str
     did: str
     stage: int = 0
     input: dict[str, Any]
-    state: dict[str, Any]
+    state: State
 
     @property
     def idx(self):

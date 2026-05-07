@@ -1,7 +1,9 @@
 import re
 from typing import Dict
 
-from src.pipe.processor.list_transformer import JsonListTransformer
+from src.conf.expr_conf_tpl import ExperimentConfig
+from src.pipeline.stage import PipelineStage
+from src.store.dp_repo import Datapoint, State
 
 
 def split_to_words(s):
@@ -14,11 +16,14 @@ def get_n_grams(s, lower=1, upper=5):
     return ngrams
 
 
-class LinkDbId(JsonListTransformer):
-    async def _process_row(self, row: Dict) -> Dict:
-        # match world_1
-        db_id = row['db_id']
-        question = row['question']
+class LinkDbId(PipelineStage):
+    def __init__(self, conf: ExperimentConfig):
+        super().__init__(conf)
+
+    async def _process_internal(self, d: Datapoint) -> State:
+        row = d.state
+        db_id = d.input['db_id']
+        question = d.input['question']
         schema_links = row['schema_links']
         value_links = row['value_links']
 
@@ -39,15 +44,6 @@ class LinkDbId(JsonListTransformer):
                     if key in value_links:
                         del value_links[key]
 
-        # for ref in refs:
-        #     for key in list(schema_links.keys()):
-        #         if ref.lower() == key.lower():
-        #             if key in schema_links:
-        #                 del schema_links[key]
-        #         if db_id_words == split_to_words(key):
-        #             if key in schema_links:
-        #                 del schema_links[key]
-        #
         row['db_id_refs'] = refs
         row['schema_links'] = schema_links
         row['value_links'] = value_links

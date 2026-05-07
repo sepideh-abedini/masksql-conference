@@ -1,7 +1,7 @@
 from src.conf.expr_conf_tpl import ExperimentConfig
 from src.db.schema_repo import DatabaseSchemaRepo
 from src.pipeline.stage import PipelineStage
-from src.store.dp_repo import Datapoint
+from src.store.dp_repo import Datapoint, State
 
 
 class AddSchemaItems(PipelineStage):
@@ -10,7 +10,7 @@ class AddSchemaItems(PipelineStage):
         super().__init__(conf)
         self.schema_repo = DatabaseSchemaRepo(conf.tables_path)
 
-    async def process(self, d: Datapoint) -> Datapoint:
+    async def _process_internal(self, d: Datapoint) -> State:
         row = d.input
 
         schema = self.schema_repo.dbs[row["db_id"]]
@@ -25,6 +25,7 @@ class AddSchemaItems(PipelineStage):
 
             schema_items.append(f"COLUMN:{table}.[*]")
 
-        d.state["schema_items"] = schema_items
+        state = d.state
+        state["schema_items"] = schema_items
 
-        return d
+        return state

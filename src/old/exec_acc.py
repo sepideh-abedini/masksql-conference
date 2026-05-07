@@ -1,7 +1,9 @@
 from loguru import logger
 
-from src.pipe.processor.list_transformer import JsonListTransformer
-from src.pipe.sqlite_facade import SqliteFacade
+from src.conf.expr_conf_tpl import ExperimentConfig
+from src.db.sqlite_facade import SqliteFacade
+from src.pipeline.stage import PipelineStage
+from src.store.dp_repo import Datapoint
 
 
 def round_nums(res):
@@ -18,9 +20,9 @@ def round_nums(res):
     return result
 
 
-class CalcExecAcc(JsonListTransformer):
-    def __init__(self, database_dir, prop="pred_sql"):
-        super().__init__(True)
+class CalcExecAcc(PipelineStage):
+    def __init__(self, conf: ExperimentConfig, database_dir: str, prop="pred_sql"):
+        super().__init__(conf)
         self.dbf = SqliteFacade(database_dir)
         self.prop = prop
         self.count = 0
@@ -32,10 +34,11 @@ class CalcExecAcc(JsonListTransformer):
             acc = 0
         return acc
 
-    async def _process_row(self, row):
-        gold = row['query']
-        pred = row[self.prop]
-        db_id = row['db_id']
+    async def _process_internal(self, d: Datapoint) -> Datapoint:
+        row = d.state
+        gold = d.input['query']
+        pred = row.get(self.prop, "")
+        db_id = d.input['db_id']
         self.count += 1
         try:
             gold_res, gold_err = self.dbf.exec_query_sync(db_id, gold)
@@ -43,17 +46,18 @@ class CalcExecAcc(JsonListTransformer):
             gold_res = round_nums(gold_res)
             pred_res = round_nums(pred_res)
             if gold_res is None or gold_err is not None:
-                logger.error("Gold is wrong!")
-                raise RuntimeError()
-            acc = self.compare(gold_res, pred_res)
+                logger.error(f"Gold is wrong for {d.idx}!")
+                # raise RuntimeError()
+                acc = 0
+            else:
+                acc = self.compare(gold_res, pred_res)
             row['eval'] = {
                 "acc": acc,
                 "gold": gold_res[:20] if gold_res else gold_err,
                 "pred": pred_res[:20] if pred_res else pred_res,
                 "pred_err": err
             }
-            # logger.info(f"Query executed successfully!: {row['idx']}")
-            return row
+            return d
         except Exception as e:
-            logger.info(f"Query execution failed!: {row['idx']}")
+            logger.info(f"Query execution failed!: {d.idx}")
             raise e

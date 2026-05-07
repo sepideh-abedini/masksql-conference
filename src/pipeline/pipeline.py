@@ -23,11 +23,12 @@ class Pipeline:
             logger.info(f"Cache HIT: {cached_dp.idx} [stage={cached_dp.stage}]")
         updated = cached_dp
         for i, stage in enumerate(self.stages):
-            if not stage.force and updated.stage >= i:
+            stage_num = i + 1
+            if not stage.force and updated.stage >= stage_num:
                 logger.info(f"Skipping stage {stage} for {updated.idx}")
             else:
                 updated = await stage.process(updated)
-                updated.stage = i
+                updated.stage = stage_num
                 logger.info(f"Stage {stage} done for {updated.idx}")
                 self.crud.upsert(updated)
         return updated

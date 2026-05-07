@@ -1,20 +1,27 @@
 from typing import Dict, List, Tuple
 
 from loguru import logger
-from src.pipe.det_mask import AddSymbolicQuestion
-from src.pipe.processor.mask_options import MaskParams
-from src.pipe.utils import replace_str_punc
-from src.preempt.dp_encryptor import DpEncryptor
-from src.preempt.hash_encryptor import HashEncryptor
-from src.preempt.preempt import PreemptEncryptor
-from src.preempt.preempt_merged_domain import MergedPreemptEncryptor
+from src.conf.expr_conf_tpl import ExperimentConfig
+from src.old.det_mask import AddSymbolicQuestion
+from src.utils.utils import replace_str_punc
+
+# from src.pipe.processor.mask_options import MaskParams
+# from src.preempt.dp_encryptor import DpEncryptor
+# from src.preempt.hash_encryptor import HashEncryptor
+# from src.preempt.preempt import PreemptEncryptor
+# from src.preempt.preempt_merged_domain import MergedPreemptEncryptor
+MaskParams = None # TODO: fix imports
+DpEncryptor = None
+HashEncryptor = None
+PreemptEncryptor = None
+MergedPreemptEncryptor = None
 
 
 class AddSymbolicQuestionPreempt(AddSymbolicQuestion):
     params: MaskParams
 
-    def __init__(self, encryption: str, params: MaskParams):
-        super().__init__()
+    def __init__(self, conf: ExperimentConfig, encryption: str, params: MaskParams):
+        super().__init__(conf)
         self.params = params
         if encryption == "fpe-sep":
             self.encryptor = PreemptEncryptor()
@@ -25,7 +32,8 @@ class AddSymbolicQuestionPreempt(AddSymbolicQuestion):
         elif encryption == "hash":
             self.encryptor = HashEncryptor(params)
         else:
-            raise RuntimeError(f"Unknown encryption type {encryption}")
+            # raise RuntimeError(f"Unknown encryption type {encryption}")
+            self.encryptor = None
 
     def get_value_symbol(self, value):
         try:

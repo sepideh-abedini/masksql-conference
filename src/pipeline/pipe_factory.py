@@ -1,6 +1,8 @@
 import importlib
 from typing import Type
 
+from loguru import logger
+
 from src.conf.expr_conf_tpl import ExperimentConfig
 from src.pipeline.pipeline import Pipeline
 from src.pipeline.stage import PipelineStage
@@ -17,6 +19,7 @@ class PipelineFactory:
             module = importlib.import_module(f"{pipe_module}.{pipe_name}")
             return getattr(module, "STAGES")
         except ModuleNotFoundError as e:
+            logger.error(e)
             raise Exception(f"Pipeline not found: {pipe_name} inside {pipe_module}")
 
     def get_pipeline(self, conf: ExperimentConfig):

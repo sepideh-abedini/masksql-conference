@@ -1,13 +1,15 @@
 import random
 
-from src.pipe.processor.list_transformer import JsonListTransformer
-from src.pipe.schema_repo import DatabaseSchemaRepo, DatabaseSchema
+from src.conf.expr_conf_tpl import ExperimentConfig
+from src.db.schema_repo import DatabaseSchemaRepo, DatabaseSchema
+from src.pipeline.stage import PipelineStage
+from src.store.dp_repo import Datapoint
 
 
-class AddSymbolTableRand(JsonListTransformer):
+class AddSymbolTableRand(PipelineStage):
 
-    def __init__(self, tables_path):
-        super().__init__(True)
+    def __init__(self, conf: ExperimentConfig, tables_path: str):
+        super().__init__(conf, force=True)
         self.schema_repo = DatabaseSchemaRepo(tables_path)
         self.col_ids = list(range(10, 501))
         random.shuffle(self.col_ids)
@@ -20,7 +22,8 @@ class AddSymbolTableRand(JsonListTransformer):
     def col_symbol(self, idx):
         return f"[C{idx}]"
 
-    async def _process_row(self, row):
+    async def _process_internal(self, d: Datapoint) -> Datapoint:
+        row = d.state
         schema = DatabaseSchema.from_yaml(row['schema'])
         tid = 0
         cid = 0
@@ -47,16 +50,17 @@ class AddSymbolTableRand(JsonListTransformer):
             "to_name": symbol_table,
             "to_symbol": rev_table
         }
-        return row
+        return d
 
 
-class AddValueSymbolTable(JsonListTransformer):
+class AddValueSymbolTable(PipelineStage):
 
-    def __init__(self, tables_path):
-        super().__init__(True)
+    def __init__(self, conf: ExperimentConfig, tables_path: str):
+        super().__init__(conf, force=True)
         self.schema_repo = DatabaseSchemaRepo(tables_path)
 
-    async def _process_row(self, row):
+    async def _process_internal(self, d: Datapoint) -> Datapoint:
+        row = d.state
         vid = 1
         value_links = row['value_links']
         symbol_table = row['symbolic']['to_symbol']
@@ -68,4 +72,4 @@ class AddValueSymbolTable(JsonListTransformer):
             vid += 1
         row['symbolic']['to_symbol'] = symbol_table
         row['symbolic']['to_value'] = to_value
-        return row
+        return d

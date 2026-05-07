@@ -3,7 +3,10 @@ from typing import Dict
 import inflect
 from loguru import logger
 
+from src.conf.expr_conf_tpl import ExperimentConfig
 from src.db.schema_repo import DatabaseSchema, DatabaseSchemaRepo
+from src.pipeline.stage import PipelineStage
+from src.store.dp_repo import Datapoint, State
 from src.utils.utils import check_str_punc
 
 
@@ -58,10 +61,10 @@ def extract_used_table(col_refs: list[str], used_tables: set[str]):
     return filtered_col_refs
 
 
-class LinkExplicitRefs(JsonListTransformer):
-    def __init__(self, tables_path):
-        super().__init__(force=True)
-        self.schema_repo = DatabaseSchemaRepo(tables_path)
+class LinkExplicitRefs(PipelineStage):
+    def __init__(self, conf: ExperimentConfig):
+        super().__init__(conf, force=True)
+        self.schema_repo = DatabaseSchemaRepo(conf.tables_path)
         self.engine = inflect.engine()
         self.total = 0
 
@@ -85,14 +88,10 @@ class LinkExplicitRefs(JsonListTransformer):
                 vars.append(f"{t_ref_var}.{c_ref}")
             return vars
 
-    def _post_run(self):
-        print("TOTAL:", self.total)
-
-    async def _process_row(self, row: Dict) -> Dict:
-        links = dict()
-        idx = row['idx']
-        question = row['question']
-        db_id = row['db_id']
+    async def _process_internal(self, d: Datapoint) -> State:
+        row = d.state
+        question = d.input['question']
+        db_id = d.input['db_id']
         schema = self.schema_repo.dbs[db_id]
         schema_items = row['schema_items']
         refs = list(map(norm, schema_items))
@@ -133,21 +132,10 @@ class LinkExplicitRefs(JsonListTransformer):
                 keys = same_fk(schema, col_refs)
                 if len(keys) == 1:
                     links[term] = form(list(keys)[0])
-                    # print("#" * 100)
-                    # print(f"Multiple refs found for the same key {term}: {col_refs}")
-                    # print("DB ID:", row['db_id'])
-                    # print("Question:", row['question'])
-                    # print("Term:", term)
-                    # print("Col refs:", col_refs)
-                    # print("SLM Links:", row['schema_links'])
-                    # print("EXP Links:", row['schema_links'] | links)
-                    # print("")
                 else:
                     filtered_refs = extract_used_table(col_refs, used_tables)
-                    # filtered_refs = col_refs
                     if len(filtered_refs) == 1:
                         logger.info(f"Found singular used col for {term}: {col_refs}")
-                        # TODO: pick the pk
                         links[term] = form(filtered_refs[0])
                     else:
                         logger.debug(f"No singular refs found for {term}: {col_refs}, skipping")
@@ -159,11 +147,6 @@ class LinkExplicitRefs(JsonListTransformer):
         links = {k: f"COLUMN:{v}" if "." in v else f"TABLE:{v}" for k, v in links.items()}
 
         row['explicit_links'] = links
-
-        # em_question = question
-        # for term, link in links.items():
-        #     assert link in schema_items
-        #     replace_str_punc(em_question, term, "###")
 
         if 'schema_links' in row:
             row['schema_links'] = row['schema_links'] | links

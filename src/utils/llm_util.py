@@ -101,3 +101,17 @@ def extract_object(text: str):
         logger.error(f"Failed to extract object: {text}")
         obj = None
     return obj
+
+
+def extract_sql(text: str) -> str:
+    try:
+        if "```sql" in text:
+            res = re.findall(r"```sql([\s\S]*?)```", text, re.IGNORECASE)
+            return res[0].strip()
+        if "```" in text:
+            res = re.findall(r"```([\s\S]*?)```", text)
+            return res[0].strip()
+        return text.strip()
+    except Exception as e:
+        logger.warning(f"Failed to extract sql: {text}, error={e}")
+        return text.strip()

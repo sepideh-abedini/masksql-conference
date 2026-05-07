@@ -1,22 +1,21 @@
 from loguru import logger
 
-from src.pipe.processor.list_transformer import JsonListTransformer
-from src.pipe.sqlite_facade import SqliteFacade
+from src.conf.expr_conf_tpl import ExperimentConfig
+from src.db.sqlite_facade import SqliteFacade
+from src.pipeline.stage import PipelineStage
+from src.store.dp_repo import Datapoint
 
 
-class ExecuteConcreteSql(JsonListTransformer):
-    async def _process_row(self, row):
-        result = await self.get_exec_acc(row)
-        return result
-
-    def __init__(self, database_dir):
-        super().__init__(False)
+class ExecuteConcreteSql(PipelineStage):
+    def __init__(self, conf: ExperimentConfig, database_dir: str):
+        super().__init__(conf)
         self.dbf = SqliteFacade(database_dir)
 
-    async def get_exec_acc(self, row):
-        gold = row['query']
+    async def _process_internal(self, d: Datapoint) -> Datapoint:
+        row = d.state
+        gold = d.input['query']
         pred = row['concrete_sql']
-        db_id = row['db_id']
+        db_id = d.input['db_id']
         try:
             gold_res, _ = self.dbf.exec_query_sync(db_id, gold)
             pred_res, pred_err = self.dbf.exec_query_sync(db_id, pred)
@@ -29,21 +28,15 @@ class ExecuteConcreteSql(JsonListTransformer):
                 pred_res = pred_res[:5]
             if pred_err is None:
                 pred_err = ""
-            # if pred_err is not None:
-            #     err = pred_err
-            # elif acc == 0:
-            #     err = "The predicted SQL is executable but the execution result is different from the gold execution result"
-            # else:
-            #     err = None
+
             row["pre_eval"] = {
                 "acc": acc,
                 "err": pred_err,
                 "pred_res": pred_res
             }
-            # logger.info(f"Query executed successfully!: {row['idx']}")
-            return row
+            return d
         except Exception as e:
-            logger.info(f"Query execution failed!: {row['idx']}")
+            logger.info(f"Query execution failed!: {d.idx}")
             raise e
 
     # async def run(self, input_file):

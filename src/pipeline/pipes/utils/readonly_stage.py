@@ -2,7 +2,7 @@ from abc import abstractmethod
 
 from src.conf.expr_conf_tpl import ExperimentConfig
 from src.pipeline.stage import PipelineStage
-from src.store.dp_repo import Datapoint
+from src.store.dp_repo import Datapoint, State
 
 
 class ReadonlyStage(PipelineStage):
@@ -13,6 +13,6 @@ class ReadonlyStage(PipelineStage):
     async def read(self, d: Datapoint):
         pass
 
-    async def process(self, d: Datapoint):
+    async def _process_internal(self, d: Datapoint) -> State:
         await self.read(d)
-        return d
+        return d.state

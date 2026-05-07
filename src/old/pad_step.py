@@ -5,15 +5,17 @@ from typing import Dict
 
 from loguru import logger
 
-from src.pad.extra.schema_padder import SchemaPadder
-from src.pad.pad_alg import ColCoverCalc, seq_covers, compute_value_mapping
-from src.pipe.processor.list_transformer import JsonListTransformer
-from src.pipe.schema_repo import DatabaseSchema
+from src.conf.expr_conf_tpl import ExperimentConfig
+from src.db.schema_repo import DatabaseSchema
+from src.old.pad_alg import compute_value_mapping, ColCoverCalc, seq_covers
+from src.old.schema_padder import SchemaPadder
+from src.pipeline.stage import PipelineStage
+from src.store.dp_repo import Datapoint
 
 
-class Padder(JsonListTransformer):
-    def __init__(self, tables_path, schema_options_path):
-        super().__init__()
+class Padder(PipelineStage):
+    def __init__(self, conf: ExperimentConfig, schema_options_path):
+        super().__init__(conf)
         # self.schema_repo = DatabaseSchemaRepo(tables_path)
         self.schema_options = self.read_schemas(schema_options_path)
         self.c = self.calc_cover()
@@ -77,8 +79,9 @@ class Padder(JsonListTransformer):
             padder.add_table(updated_schema, cols)
         return updated_schema
 
-    async def _process_row(self, row: Dict) -> Dict:
-        db_id = row['db_id']
+    async def _process_internal(self, d: Datapoint) -> Datapoint:
+        row = d.state
+        db_id = d.input['db_id']
         schema = DatabaseSchema.from_yaml(row['schema'])
         row['orig_schema'] = schema.to_yaml()
         orig_seq = schema.col_seq
@@ -91,11 +94,12 @@ class Padder(JsonListTransformer):
         pad_seq = padded_schema.col_seq
         row['schema'] = padded_schema.to_yaml()
         logger.debug("#" * 50 + "Padding" + "#" * 50)
-        logger.debug(f"QIDX: {row['idx']}")
+        logger.debug(f"QIDX: {d.idx}")
         logger.debug(f"Before: {orig_seq}")
         logger.debug(f"After: {pad_seq}")
         logger.debug(f"Cover: {cover}")
         logger.debug(f"COVERED: {cover == pad_seq}\n")
+        return d
 
         # schema_items = row['schema_items']
         # orig_schema = self.schema_repo.dbs[db_id]

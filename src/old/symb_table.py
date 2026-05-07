@@ -1,12 +1,14 @@
-from src.pipe.processor.list_transformer import JsonListTransformer
-from src.pipe.schema_repo import DatabaseSchemaRepo, DatabaseSchema
+from src.conf.expr_conf_tpl import ExperimentConfig
+from src.db.schema_repo import DatabaseSchemaRepo, DatabaseSchema
+from src.pipeline.stage import PipelineStage
+from src.store.dp_repo import Datapoint, State
 
 
-class AddSymbolTable(JsonListTransformer):
+class AddSymbolTable(PipelineStage):
 
-    def __init__(self, tables_path):
-        super().__init__(True)
-        self.schema_repo = DatabaseSchemaRepo(tables_path)
+    def __init__(self, conf: ExperimentConfig):
+        super().__init__(conf, force=True)
+        self.schema_repo = DatabaseSchemaRepo(conf.tables_path)
 
     def table_symbol(self, idx):
         return f"[T{idx}]"
@@ -14,7 +16,8 @@ class AddSymbolTable(JsonListTransformer):
     def col_symbol(self, idx):
         return f"[C{idx}]"
 
-    async def _process_row(self, row):
+    async def _process_internal(self, d: Datapoint) -> State:
+        row = d.state
         schema = DatabaseSchema.from_yaml(row['schema'])
         tid = 1
         cid = 1
@@ -40,5 +43,3 @@ class AddSymbolTable(JsonListTransformer):
             "to_symbol": rev_table
         }
         return row
-
-

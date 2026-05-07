@@ -8,7 +8,7 @@ from src.store.dp_repo import Datapoint
 
 class Stage1(PipelineStage):
 
-    async def process(self, d: Datapoint) -> Datapoint:
+    async def _process_internal(self, d: Datapoint) -> Datapoint:
         await asyncio.sleep(random.randint(1, 5))
         d.output["field1"] = "value1"
         return d
@@ -16,7 +16,7 @@ class Stage1(PipelineStage):
 
 class Stage2(PipelineStage):
 
-    async def process(self, d: Datapoint) -> Datapoint:
+    async def _process_internal(self, d: Datapoint) -> Datapoint:
         await asyncio.sleep(random.randint(1, 5))
         d.output["field2"] = "value2"
         return d
@@ -24,7 +24,7 @@ class Stage2(PipelineStage):
 
 class Stage3(PipelineStage):
 
-    async def process(self, d: Datapoint) -> Datapoint:
+    async def _process_internal(self, d: Datapoint) -> Datapoint:
         await asyncio.sleep(random.randint(1, 5))
         d.output["field3"] = "value3"
         return d

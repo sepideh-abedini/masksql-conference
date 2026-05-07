@@ -1,17 +1,20 @@
 from typing import Dict, Union
 
-from src.pipe.processor.list_transformer import JsonListTransformer
-from src.pipe.schema_repo import DatabaseSchemaRepo, DatabaseSchema
+from src.conf.expr_conf_tpl import ExperimentConfig
+from src.db.schema_repo import DatabaseSchemaRepo, DatabaseSchema
+from src.pipeline.stage import PipelineStage
+from src.store.dp_repo import Datapoint, State
 
 
-class AddSymbolicSchema(JsonListTransformer):
+class AddSymbolicSchema(PipelineStage):
 
-    def __init__(self, tables_path, prop_name="schema"):
-        super().__init__()
-        self.schema_repo = DatabaseSchemaRepo(tables_path)
+    def __init__(self, conf: ExperimentConfig, prop_name="schema"):
+        super().__init__(conf)
+        self.schema_repo = DatabaseSchemaRepo(conf.tables_path)
         self.prop_name = prop_name
 
-    async def _process_row(self, row):
+    async def _process_internal(self, d: Datapoint) -> State:
+        row = d.state
         schema = DatabaseSchema.from_yaml(row['schema'])
         symbol_table = row['symbolic']['to_symbol']
 

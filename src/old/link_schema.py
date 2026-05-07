@@ -1,21 +1,25 @@
-from typing import Dict
-
 from loguru import logger
 
+from src.conf.expr_conf_tpl import ExperimentConfig
+from src.pipeline.pipes.llm.prompt_stage import PromptStage
+from src.prompts.schema_link_prompt import SCHEMA_LINK_PROMPT
+from src.store.dp_repo import Datapoint
+from src.utils.llm_util import extract_object
 
-class LinkSchema(PromptProcessor):
 
-    @staticmethod
-    def extract_schema_links(row, output):
+class LinkSchema(PromptStage):
+    def __init__(self, conf: ExperimentConfig):
+        super().__init__(conf, "schema_links", conf.models.linking)
+
+    def _process_output(self, dp: Datapoint, output: str):
+        row = dp.state
         schema_links = extract_object(output)
-        print(schema_links)
         if schema_links is None:
             schema_links = dict()
             row['raw_schema_links'] = output
         elif isinstance(schema_links, str):
             schema_links = eval(schema_links)
-        print(schema_links)
-        question = row['question']
+        question = dp.input['question']
         schema_items = row['schema_items']
         refined_links = dict()
         if (isinstance(schema_links, list)
@@ -42,14 +46,8 @@ class LinkSchema(PromptProcessor):
             refined_links[question_term] = schema_item
         return refined_links
 
-    def _process_output(self, row, output):
-        return LinkSchema.extract_schema_links(row, output)
-
-    def _get_prompt(self, row):
-        question = row['question']
-        schema_items = row['schema_items']
-        value_list = row['values']
-        return SCHEMA_LINK_PROMPT_V7.format(schema_items=schema_items, question=question, value_List=value_list)
-        # candidate_links = row['sql_schema_items']
-        # return SCHEMA_LINK_PROMPT_V7_TMP.format(schema_items=schema_items, question=question, value_List=value_list, candidate_links=candidate_links)
-
+    def _get_prompt(self, dp: Datapoint) -> str:
+        question = dp.input['question']
+        schema_items = dp.state['schema_items']
+        value_list = dp.state['values']
+        return SCHEMA_LINK_PROMPT.format(schema_items=schema_items, question=question, value_List=value_list)

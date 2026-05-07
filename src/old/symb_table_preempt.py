@@ -1,18 +1,26 @@
 from loguru import logger
-from src.pipe.processor.list_transformer import JsonListTransformer
-from src.pipe.processor.mask_options import MaskParams
-from src.pipe.schema_repo import DatabaseSchemaRepo, DatabaseSchema
-from src.preempt.dp_encryptor import DpEncryptor
-from src.preempt.hash_encryptor import HashEncryptor
-from src.preempt.preempt import PreemptEncryptor
-from src.preempt.preempt_merged_domain import MergedPreemptEncryptor
+from src.conf.expr_conf_tpl import ExperimentConfig
+from src.db.schema_repo import DatabaseSchemaRepo, DatabaseSchema
+from src.pipeline.stage import PipelineStage
+from src.store.dp_repo import Datapoint
+
+# from src.pipe.processor.mask_options import MaskParams
+# from src.preempt.dp_encryptor import DpEncryptor
+# from src.preempt.hash_encryptor import HashEncryptor
+# from src.preempt.preempt import PreemptEncryptor
+# from src.preempt.preempt_merged_domain import MergedPreemptEncryptor
+MaskParams = None # TODO: fix imports
+DpEncryptor = None
+HashEncryptor = None
+PreemptEncryptor = None
+MergedPreemptEncryptor = None
 
 
-class AddSymbolTablePreempt(JsonListTransformer):
+class AddSymbolTablePreempt(PipelineStage):
     params: MaskParams
 
-    def __init__(self, tables_path, encryption, params: MaskParams):
-        super().__init__(True)
+    def __init__(self, conf: ExperimentConfig, tables_path, encryption, params: MaskParams):
+        super().__init__(conf, force=True)
         self.params = params
         self.schema_repo = DatabaseSchemaRepo(tables_path)
         if encryption == "fpe-sep":
@@ -24,7 +32,8 @@ class AddSymbolTablePreempt(JsonListTransformer):
         elif encryption == "hash":
             self.encryptor = HashEncryptor(params)
         else:
-            raise RuntimeError(f"Unknown encryption type {encryption}")
+            # raise RuntimeError(f"Unknown encryption type {encryption}")
+            self.encryptor = None
 
     def get_table_symbol(self, table_name):
         table_name_strip = table_name[1:-1]
@@ -45,8 +54,8 @@ class AddSymbolTablePreempt(JsonListTransformer):
         return f"{col_symbol}"
 
     def get_all_linked_terms(self, row):
-        value_links = row['filtered_value_links']
-        schema_links = row['filtered_schema_links']
+        value_links = row['value_links']
+        schema_links = row['schema_links']
         all_terms = set(value_links.keys()).union(set(schema_links.keys()))
         return all_terms
 

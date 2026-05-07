@@ -1,7 +1,7 @@
 from abc import abstractmethod, ABC
 
 from src.conf.expr_conf_tpl import ExperimentConfig
-from src.store.dp_repo import Datapoint
+from src.store.dp_repo import Datapoint, State
 
 
 class PipelineStage(ABC):
@@ -20,6 +20,11 @@ class PipelineStage(ABC):
     def __str__(self):
         return f"{self.name}"
 
-    @abstractmethod
     async def process(self, d: Datapoint) -> Datapoint:
+        updated_state = await self._process_internal(d)
+        d.state = d.state | updated_state
+        return d
+
+    @abstractmethod
+    async def _process_internal(self, d: Datapoint) -> State:
         pass

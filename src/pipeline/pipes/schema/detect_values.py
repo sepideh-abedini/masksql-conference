@@ -9,7 +9,7 @@ class DetectValues(PromptStage):
     def __init__(self, conf: ExperimentConfig):
         super().__init__(conf, "values", conf.models.linking)
 
-    def _process_output(self, output: str):
+    def _process_output(self, dp: Datapoint, output: str):
         obj = extract_object(output)
         if obj is None:
             obj = []

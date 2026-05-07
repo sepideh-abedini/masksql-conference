@@ -12,6 +12,7 @@ from pydantic import BaseModel, Field
 
 class ModelsConfig(BaseModel):
     linking: str
+    sql_gen: str
 
 
 

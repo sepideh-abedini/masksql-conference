@@ -1,21 +1,26 @@
+from src.conf.expr_conf_tpl import ExperimentConfig
+from src.pipeline.pipes.llm.prompt_stage import PromptStage
+from src.prompts.value_link_prompt import VALUE_LINKING_PROMPT
+from src.store.dp_repo import Datapoint
+from src.utils.llm_util import extract_object
 
 
-class LinkValues(PromptProcessor):
-    def _process_output(self, row, output):
+class LinkValues(PromptStage):
+    def __init__(self, conf: ExperimentConfig):
+        super().__init__(conf, "value_links", conf.models.linking)
+
+    def _process_output(self, dp: Datapoint, output: str):
         obj = extract_object(output)
-        print(obj)
         if obj is None:
-            row['value_links_raw'] = output
             return dict()
         elif isinstance(obj, str):
             obj = eval(obj)
-        print(obj)
         return obj
 
-    def _get_prompt(self, row):
-        schema_items = row['schema_items']
-        question = row['question']
-        values = row['values']
-        columns = list(map(lambda x: x.split(":")[1], schema_items))
-        return VALUE_LINKING_PROMPT_V1_TMP.format(question=question, values=values, columns=columns)
-
+    def _get_prompt(self, dp: Datapoint) -> str:
+        row = dp.state
+        schema_items = row.get('schema_items', [])
+        question = dp.input['question']
+        values = row.get('values', [])
+        columns = list(filter(lambda x: "." in x, map(lambda x: x.split(":")[1], schema_items)))
+        return VALUE_LINKING_PROMPT.format(question=question, values=values, columns=columns)
