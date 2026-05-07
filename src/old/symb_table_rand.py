@@ -9,7 +9,7 @@ from src.store.dp_repo import Datapoint
 class AddSymbolTableRand(PipelineStage):
 
     def __init__(self, conf: ExperimentConfig, tables_path: str):
-        super().__init__(conf, force=True)
+        super().__init__(conf)
         self.schema_repo = DatabaseSchemaRepo(tables_path)
         self.col_ids = list(range(10, 501))
         random.shuffle(self.col_ids)
@@ -56,7 +56,7 @@ class AddSymbolTableRand(PipelineStage):
 class AddValueSymbolTable(PipelineStage):
 
     def __init__(self, conf: ExperimentConfig, tables_path: str):
-        super().__init__(conf, force=True)
+        super().__init__(conf)
         self.schema_repo = DatabaseSchemaRepo(tables_path)
 
     async def _process_internal(self, d: Datapoint) -> Datapoint:

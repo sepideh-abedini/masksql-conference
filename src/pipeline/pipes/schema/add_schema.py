@@ -7,7 +7,7 @@ from src.store.dp_repo import Datapoint, State
 class AddSchema(PipelineStage):
 
     def __init__(self, conf: ExperimentConfig):
-        super().__init__(conf, force=False)
+        super().__init__(conf)
         self.schema_repo = DatabaseSchemaRepo(conf.tables_path)
 
     async def _process_internal(self, d: Datapoint) -> State:

@@ -10,7 +10,7 @@ from src.utils.utils import replace_str_punc
 
 class AddSymbolicQuestion(PipelineStage):
     def __init__(self, conf: ExperimentConfig):
-        super().__init__(conf, force=True)
+        super().__init__(conf)
         # self.su = StringUtils()
         self.su = None
 

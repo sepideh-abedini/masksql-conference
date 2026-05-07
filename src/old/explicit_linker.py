@@ -63,7 +63,7 @@ def extract_used_table(col_refs: list[str], used_tables: set[str]):
 
 class LinkExplicitRefs(PipelineStage):
     def __init__(self, conf: ExperimentConfig):
-        super().__init__(conf, force=True)
+        super().__init__(conf)
         self.schema_repo = DatabaseSchemaRepo(conf.tables_path)
         self.engine = inflect.engine()
         self.total = 0

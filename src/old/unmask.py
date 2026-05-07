@@ -20,7 +20,7 @@ def fix_sql_brackets(sql: str) -> str:
 
 class AddConcreteSql(PipelineStage):
     def __init__(self, conf: ExperimentConfig):
-        super().__init__(conf, force=True)
+        super().__init__(conf)
 
     def get_value_variations(self, value_symbol) -> List[str]:
         return [

@@ -20,7 +20,7 @@ class AddSymbolTablePreempt(PipelineStage):
     params: MaskParams
 
     def __init__(self, conf: ExperimentConfig, tables_path, encryption, params: MaskParams):
-        super().__init__(conf, force=True)
+        super().__init__(conf)
         self.params = params
         self.schema_repo = DatabaseSchemaRepo(tables_path)
         if encryption == "fpe-sep":

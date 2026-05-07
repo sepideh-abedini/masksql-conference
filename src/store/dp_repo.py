@@ -46,6 +46,16 @@ class DatapointRepository:
             return None
         return int(stage)
 
+    def list_expr_dps(self, eid: str) -> list[Datapoint]:
+        keys = self.r.keys(f"{eid}:*")
+        dps = []
+        for key in keys:
+            data = self.r.hget(key, "payload")
+            if data is None:
+                continue
+            dps.append(Datapoint.model_validate_json(data))
+        return dps
+
     def upsert(self, obj: Datapoint) -> bool:
         res = self.r.hset(
             obj.idx,

@@ -7,7 +7,7 @@ from src.store.dp_repo import Datapoint, State
 class AddSymbolTable(PipelineStage):
 
     def __init__(self, conf: ExperimentConfig):
-        super().__init__(conf, force=True)
+        super().__init__(conf)
         self.schema_repo = DatabaseSchemaRepo(conf.tables_path)
 
     def table_symbol(self, idx):

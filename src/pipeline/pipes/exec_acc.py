@@ -1,5 +1,4 @@
 from src.old.add_symb_schema import AddSymbolicSchema
-from src.old.attack import AddInferenceAttackDict
 from src.old.det_mask import AddSymbolicQuestion
 from src.old.explicit_linker import LinkExplicitRefs
 from src.old.gen_masked_sql import GenerateSymbolicSql
@@ -12,7 +11,6 @@ from src.old.value_links import LinkValues
 from src.pipeline.pipes.schema.add_schema import AddSchema
 from src.pipeline.pipes.schema.add_schema_items import AddSchemaItems
 from src.pipeline.pipes.schema.detect_values import DetectValues
-from src.pipeline.pipes.utils.mask_debugger import MaskDebugger
 from src.pipeline.pipes.utils.snapshot import Snapshot
 
 STAGES = [

@@ -7,7 +7,7 @@ from src.store.dp_repo import Datapoint, State
 
 class ReadonlyStage(PipelineStage):
     def __init__(self, conf: ExperimentConfig):
-        super().__init__(conf, force=True)
+        super().__init__(conf)
 
     @abstractmethod
     async def read(self, d: Datapoint):

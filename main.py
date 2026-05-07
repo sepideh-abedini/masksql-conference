@@ -2,6 +2,7 @@ import asyncio
 import os
 from dotenv import load_dotenv
 from loguru import logger
+
 load_dotenv()
 
 from src.conf.expr_conf_tpl import ExperimentConfigTemplate, ExperimentConfig, ExperimentPlan

@@ -5,7 +5,7 @@ from src.store.dp_repo import Datapoint
 class CopyTransformer(PipelineStage):
 
     def __init__(self, src, dst):
-        super().__init__(force=True)
+        super().__init__()
         self.src = src
         self.dst = dst
 
