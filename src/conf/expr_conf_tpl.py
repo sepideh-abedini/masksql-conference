@@ -13,6 +13,8 @@ from pydantic import BaseModel, Field
 class ModelsConfig(BaseModel):
     linking: str
     sql_gen: str
+    repair: str = "gpt-4o"
+    pick: str = "gpt-4o"
 
 
 

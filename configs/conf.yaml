@@ -1,8 +1,5 @@
 idx: temp-expr-1
 static:
-  f1: v1
-  f2: v2
-  f3: v3
   pipe: exec_acc
   ds: 'bird_300_alt'
   models:

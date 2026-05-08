@@ -3,18 +3,12 @@ from typing import Dict, List, Tuple
 from loguru import logger
 from src.conf.expr_conf_tpl import ExperimentConfig
 from src.old.det_mask import AddSymbolicQuestion
+from src.old.preempt.dp_encryptor import DpEncryptor
+from src.old.preempt.hash_encryptor import HashEncryptor
+from src.old.preempt.merged_fpe_encryptor import MergedPreemptEncryptor
+from src.old.preempt.sep_fpe_encryptor import PreemptEncryptor
+from src.old.symb_table_preempt import MaskParams
 from src.utils.utils import replace_str_punc
-
-# from src.pipe.processor.mask_options import MaskParams
-# from src.preempt.dp_encryptor import DpEncryptor
-# from src.preempt.hash_encryptor import HashEncryptor
-# from src.preempt.preempt import PreemptEncryptor
-# from src.preempt.preempt_merged_domain import MergedPreemptEncryptor
-MaskParams = None # TODO: fix imports
-DpEncryptor = None
-HashEncryptor = None
-PreemptEncryptor = None
-MergedPreemptEncryptor = None
 
 
 class AddSymbolicQuestionPreempt(AddSymbolicQuestion):
@@ -32,7 +26,6 @@ class AddSymbolicQuestionPreempt(AddSymbolicQuestion):
         elif encryption == "hash":
             self.encryptor = HashEncryptor(params)
         else:
-            # raise RuntimeError(f"Unknown encryption type {encryption}")
             self.encryptor = None
 
     def get_value_symbol(self, value):

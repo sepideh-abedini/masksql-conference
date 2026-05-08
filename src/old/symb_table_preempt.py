@@ -1,6 +1,11 @@
 from loguru import logger
 from src.conf.expr_conf_tpl import ExperimentConfig
 from src.db.schema_repo import DatabaseSchemaRepo, DatabaseSchema
+from src.old.preempt.dp_encryptor import DpEncryptor
+from src.old.preempt.hash_encryptor import HashEncryptor
+from src.old.preempt.mask_options import MaskParams
+from src.old.preempt.merged_fpe_encryptor import MergedPreemptEncryptor
+from src.old.preempt.sep_fpe_encryptor import PreemptEncryptor
 from src.pipeline.stage import PipelineStage
 from src.store.dp_repo import Datapoint
 
@@ -9,12 +14,6 @@ from src.store.dp_repo import Datapoint
 # from src.preempt.hash_encryptor import HashEncryptor
 # from src.preempt.preempt import PreemptEncryptor
 # from src.preempt.preempt_merged_domain import MergedPreemptEncryptor
-MaskParams = None # TODO: fix imports
-DpEncryptor = None
-HashEncryptor = None
-PreemptEncryptor = None
-MergedPreemptEncryptor = None
-
 
 class AddSymbolTablePreempt(PipelineStage):
     params: MaskParams

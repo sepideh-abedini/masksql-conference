@@ -4,6 +4,7 @@ from src.old.explicit_linker import LinkExplicitRefs
 from src.old.gen_masked_sql import GenerateSymbolicSql
 from src.old.link_db_id import LinkDbId
 from src.old.link_schema import LinkSchema
+from src.old.pad_step import Padder
 from src.old.repair_symb_sql import RepairSymbolicSQL
 from src.old.symb_table import AddSymbolTable
 from src.old.unmask import AddConcreteSql
@@ -29,5 +30,6 @@ STAGES = [
     GenerateSymbolicSql,
     RepairSymbolicSQL,
     AddConcreteSql,
+    Padder
     # MaskDebugger
 ]

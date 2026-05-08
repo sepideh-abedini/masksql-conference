@@ -46,7 +46,7 @@ class PromptStage(PipelineStage, ABC):
         prompt = self._get_prompt(d)
         res = await self._prompt_llm(d, prompt)
         state = d.state
-        if self.prop_name in state:
+        if self.prop_name in state and isinstance(state[self.prop_name], dict) and isinstance(res, dict):
             state[self.prop_name] = state[self.prop_name] | res
         else:
             state[self.prop_name] = res
