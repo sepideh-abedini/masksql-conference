@@ -5,7 +5,8 @@ from typing import Any
 from loguru import logger
 
 from src.conf.expr_conf_tpl import ExperimentConfig
-from src.pipeline.stage import PipelineStage
+from src.pipeline.pipeline import InvalidPipelineException
+from src.pipeline.stage import PipelineStage, StateUpdate
 from src.store.dp_repo import Datapoint, State
 from src.utils.llm_util import send_prompt
 
@@ -14,10 +15,16 @@ class PromptStage(PipelineStage, ABC):
     prop_name: str
     model: str
 
-    def __init__(self, conf: ExperimentConfig, prop_name: str, model: str):
+    def __init__(self, conf: ExperimentConfig, model: str):
         super().__init__(conf)
-        self.prop_name = prop_name
         self.model = model
+        if len(self.provides) != 1:
+            raise InvalidPipelineException(
+                f"PromptStage {self.name} must provide exactly one property, but provided {self.provides}")
+
+    @property
+    def prop_name(self):
+        return next(iter(self.provides))
 
     async def _prompt_llm(self, dp: Datapoint, prompt: str) -> str:
         try:
@@ -42,12 +49,7 @@ class PromptStage(PipelineStage, ABC):
     def _get_prompt(self, dp: Datapoint) -> str:
         pass
 
-    async def _process_internal(self, d: Datapoint) -> State:
+    async def _process_internal(self, d: Datapoint) -> StateUpdate:
         prompt = self._get_prompt(d)
         res = await self._prompt_llm(d, prompt)
-        state = d.state
-        if self.prop_name in state and isinstance(state[self.prop_name], dict) and isinstance(res, dict):
-            state[self.prop_name] = state[self.prop_name] | res
-        else:
-            state[self.prop_name] = res
-        return state
+        return {self.prop_name: res}

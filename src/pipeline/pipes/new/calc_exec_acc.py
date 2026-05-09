@@ -2,7 +2,7 @@ from loguru import logger
 
 from src.conf.expr_conf_tpl import ExperimentConfig
 from src.db.sqlite_facade import SqliteFacade
-from src.pipeline.stage import PipelineStage
+from src.pipeline.stage import PipelineStage, provides, requires, StateUpdate
 from src.store.dp_repo import Datapoint
 
 
@@ -20,11 +20,12 @@ def round_nums(res):
     return result
 
 
+@requires({'pred_sql'})
+@provides({'exec_acc', 'gold_res', 'pred_res', 'pred_err'})
 class CalcExecAcc(PipelineStage):
-    def __init__(self, conf: ExperimentConfig, database_dir: str, prop="pred_sql"):
+    def __init__(self, conf: ExperimentConfig):
         super().__init__(conf)
-        self.dbf = SqliteFacade(database_dir)
-        self.prop = prop
+        self.dbf = SqliteFacade(conf.database_dir)
         self.count = 0
 
     def compare(self, gold_res, pred_res):
@@ -34,11 +35,11 @@ class CalcExecAcc(PipelineStage):
             acc = 0
         return acc
 
-    async def _process_internal(self, d: Datapoint) -> Datapoint:
+    async def _process_internal(self, d: Datapoint) -> StateUpdate:
         row = d.state
-        gold = d.input['query']
-        pred = row.get(self.prop, "")
-        db_id = d.input['db_id']
+        gold = d.input.query
+        pred = row.pred_sql
+        db_id = d.input.db_id
         self.count += 1
         try:
             gold_res, gold_err = self.dbf.exec_query_sync(db_id, gold)
@@ -51,13 +52,13 @@ class CalcExecAcc(PipelineStage):
                 acc = 0
             else:
                 acc = self.compare(gold_res, pred_res)
-            row['eval'] = {
-                "acc": acc,
-                "gold": gold_res[:20] if gold_res else gold_err,
-                "pred": pred_res[:20] if pred_res else pred_res,
+            updates = {
+                "exec_acc": acc,
+                "gold_res": gold_res[:20] if gold_res else gold_err,
+                "pred_res": pred_res[:20] if pred_res else pred_res,
                 "pred_err": err
             }
-            return d
+            return updates
         except Exception as e:
             logger.info(f"Query execution failed!: {d.idx}")
             raise e

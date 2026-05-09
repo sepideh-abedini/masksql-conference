@@ -1,0 +1,2 @@
+class InvalidPipelineException(Exception):
+    pass

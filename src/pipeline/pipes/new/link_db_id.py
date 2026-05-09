@@ -1,7 +1,7 @@
 import re
 
 from src.conf.expr_conf_tpl import ExperimentConfig
-from src.pipeline.stage import PipelineStage
+from src.pipeline.stage import PipelineStage, requires, provides, StateUpdate
 from src.store.dp_repo import Datapoint, State
 
 
@@ -15,16 +15,18 @@ def get_n_grams(s, lower=1, upper=5):
     return ngrams
 
 
+@requires({'schema_links', 'value_links'})
+@provides({'db_id_refs', 'schema_links', 'value_links'})
 class LinkDbId(PipelineStage):
     def __init__(self, conf: ExperimentConfig):
         super().__init__(conf)
 
-    async def _process_internal(self, d: Datapoint) -> State:
+    async def _process_internal(self, d: Datapoint) -> StateUpdate:
         row = d.state
-        db_id = d.input['db_id']
-        question = d.input['question']
-        schema_links = row['schema_links']
-        value_links = row['value_links']
+        db_id = d.input.db_id
+        question = d.input.question
+        schema_links = row.schema_links
+        value_links = row.value_links
 
         refs = []
 
@@ -43,7 +45,5 @@ class LinkDbId(PipelineStage):
                     if key in value_links:
                         del value_links[key]
 
-        row['db_id_refs'] = refs
-        row['schema_links'] = schema_links
-        row['value_links'] = value_links
-        return row
+        updates = {'db_id_refs': refs, 'schema_links': schema_links, 'value_links': value_links}
+        return updates

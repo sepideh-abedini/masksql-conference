@@ -2,6 +2,7 @@ idx: temp-expr-1
 static:
   pipe: exec_acc
   ds: 'bird_300_alt'
+  schema_options: 50
   models:
     linking: "qwen/qwen-2.5-7b-instruct@preset/qwen"
     sql_gen: "openai/gpt-4.1-mini"

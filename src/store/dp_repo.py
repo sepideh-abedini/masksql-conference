@@ -3,10 +3,7 @@ import redis
 from pydantic import BaseModel
 from typing import Any
 
-
-class State(BaseModel):
-    schema_items: list[str] | None = None
-    values: list[str] | None = None
+from src.store.state import State
 
 
 class InputData(BaseModel):
@@ -24,7 +21,7 @@ class Datapoint(BaseModel):
     did: str
     stage: int = 0
     input: InputData
-    state: State
+    state: State = State()
 
     @property
     def idx(self):

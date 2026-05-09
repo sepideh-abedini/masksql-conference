@@ -1,30 +1,7 @@
 import pytest
-import asyncio
-from src.pipeline.pipes.schema.add_schema import AddSchema
-from src.conf.expr_conf_tpl import ExperimentConfig, ModelsConfig
-from src.store.dp_repo import Datapoint
 
-
-@pytest.fixture
-def conf():
-    models_conf = ModelsConfig(linking="dummy", sql_gen="dummy")
-    return ExperimentConfig(
-        idx="test_idx",
-        pipe="test_pipe",
-        ds="test",
-        f1="f1",
-        f2="f2",
-        f3="f3",
-        models=models_conf,
-        x1="x1",
-        x2="x2",
-        x3="x3"
-    )
-
-
-@pytest.fixture
-def stage(conf):
-    return AddSchema(conf)
+from src.pipeline.pipes.covered.add_schema import AddSchema
+from src.store.dp_repo import Datapoint, InputData
 
 
 @pytest.fixture
@@ -32,19 +9,35 @@ def dp():
     return Datapoint(
         eid="test_eid",
         did="test_did",
-        input={"db_id": "school"}
+        input=InputData(
+            idx='test_1',
+            db_id="school",
+            question="What is the first name of the student with the id 1?",
+            evidence="",
+            gold_schema_links={
+                "first name": "COLUMN:[students].[firstname]",
+                "student": "TABLE:[students]",
+                "id": "COLUMN:[students].[sid]"
+            },
+            gold_value_links={
+                "1": "[students].[sid]"
+            },
+            query="SELECT firstname FROM students WHERE sid = 1"
+        ),
     )
 
 
 @pytest.mark.asyncio
-async def test_add_schema_integration(stage, dp):
+async def test_add_schema_integration(conf, dp):
+    stage = AddSchema(conf)
     updated_dp = await stage.process(dp)
 
-    assert "schema" in updated_dp.state
-    assert isinstance(updated_dp.state["schema"], str)
+    schema = updated_dp.state.db_schema
 
-    assert "[students]" in updated_dp.state["schema"]
-    assert "[courses]" in updated_dp.state["schema"]
-    assert "[enrollments]" in updated_dp.state["schema"]
-    assert "[sid]" in updated_dp.state["schema"]
-    assert "[cid]" in updated_dp.state["schema"]
+    assert schema is not None
+
+    assert "[students]" in schema
+    assert "[courses]" in schema
+    assert "[enrollments]" in schema
+    assert "[sid]" in schema
+    assert "[cid]" in schema

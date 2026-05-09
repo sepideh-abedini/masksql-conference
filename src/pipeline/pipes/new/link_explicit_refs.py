@@ -5,7 +5,7 @@ from loguru import logger
 
 from src.conf.expr_conf_tpl import ExperimentConfig
 from src.db.schema_repo import DatabaseSchema, DatabaseSchemaRepo
-from src.pipeline.stage import PipelineStage
+from src.pipeline.stage import PipelineStage, requires, provides, StateUpdate
 from src.store.dp_repo import Datapoint, State
 from src.utils.utils import check_str_punc
 
@@ -61,6 +61,8 @@ def extract_used_table(col_refs: list[str], used_tables: set[str]):
     return filtered_col_refs
 
 
+@requires({'schema_items', 'values', 'schema_links'})
+@provides({'schema_links', 'explicit_links'})
 class LinkExplicitRefs(PipelineStage):
     def __init__(self, conf: ExperimentConfig):
         super().__init__(conf)
@@ -88,12 +90,12 @@ class LinkExplicitRefs(PipelineStage):
                 vars.append(f"{t_ref_var}.{c_ref}")
             return vars
 
-    async def _process_internal(self, d: Datapoint) -> State:
+    async def _process_internal(self, d: Datapoint) -> StateUpdate:
         row = d.state
-        question = d.input['question']
-        db_id = d.input['db_id']
+        question = d.input.question
+        db_id = d.input.db_id
         schema = self.schema_repo.dbs[db_id]
-        schema_items = row['schema_items']
+        schema_items = row.schema_items
         refs = list(map(norm, schema_items))
         refs = sorted(refs, key=len, reverse=True)
         refs = list(filter(lambda i: "*" not in i, refs))
@@ -146,10 +148,8 @@ class LinkExplicitRefs(PipelineStage):
 
         links = {k: f"COLUMN:{v}" if "." in v else f"TABLE:{v}" for k, v in links.items()}
 
-        row['explicit_links'] = links
-
-        if 'schema_links' in row:
-            row['schema_links'] = row['schema_links'] | links
-
-        self.total += len(links)
-        return row
+        update = {
+            'explicit_links': links,
+            'schema_links': row.schema_links | links
+        }
+        return update

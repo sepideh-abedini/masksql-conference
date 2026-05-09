@@ -66,7 +66,7 @@ class PipelineStage(ABC):
     def validate_state_updates(self, updates: Dict[str, Any]):
         if set(updates.keys()) != self.provides:
             raise PipelineExecException(
-                f"Invalid state updates: {set(updates.keys())} in Stage {self.name}, expected: {self.provides}")
+                f"Invalid state updates in stage {self.name}: {set(updates.keys())}, expected: {self.provides}")
 
     @abstractmethod
     async def _process_internal(self, d: Datapoint) -> Dict[str, Any]:

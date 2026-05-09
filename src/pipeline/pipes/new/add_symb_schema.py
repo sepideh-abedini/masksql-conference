@@ -2,10 +2,12 @@ from typing import Dict, Union
 
 from src.conf.expr_conf_tpl import ExperimentConfig
 from src.db.schema_repo import DatabaseSchemaRepo, DatabaseSchema
-from src.pipeline.stage import PipelineStage
+from src.pipeline.stage import PipelineStage, requires, provides, StateUpdate
 from src.store.dp_repo import Datapoint, State
 
 
+@requires({'schema_items'})
+@provides({'symbolic_schema', 'symbol_to_actual'})
 class AddSymbolicSchema(PipelineStage):
 
     def __init__(self, conf: ExperimentConfig, prop_name="schema"):
@@ -13,17 +15,19 @@ class AddSymbolicSchema(PipelineStage):
         self.schema_repo = DatabaseSchemaRepo(conf.tables_path)
         self.prop_name = prop_name
 
-    async def _process_internal(self, d: Datapoint) -> State:
+    async def _process_internal(self, d: Datapoint) -> StateUpdate:
         row = d.state
-        schema = DatabaseSchema.from_yaml(row['schema'])
-        symbol_table = row['symbolic']['to_symbol']
+        schema = DatabaseSchema.from_yaml(row.db_schema)
+        actual_to_symbol = row.actual_to_symbol
 
-        symbolic_schema = self.get_symb_schema(schema, symbol_table)
+        symbolic_schema = self.get_symb_schema(schema, actual_to_symbol)
 
-        reverse_dict = self.get_reverse_dict(schema, symbol_table)
-        row['symbolic']['schema'] = symbolic_schema.to_yaml()
-        row['symbolic']['reverse_dict'] = reverse_dict
-        return row
+        reverse_dict = self.get_reverse_dict(schema, actual_to_symbol)
+        updates = {
+            'symbolic_schema': symbolic_schema.to_yaml(),
+            'symbol_to_actual': reverse_dict,
+        }
+        return updates
 
     def get_col_symbol(self, table_name: str, col_name: str, symbol_table: Dict[str, str]) -> str:
         col_ref = f"{table_name}.{col_name}"

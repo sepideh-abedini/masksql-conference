@@ -9,15 +9,17 @@ from src.conf.expr_conf_tpl import ExperimentConfig
 from src.db.schema_repo import DatabaseSchema
 from src.old.pad_alg import compute_value_mapping, ColCoverCalc, seq_covers
 from src.old.schema_padder import SchemaPadder
-from src.pipeline.stage import PipelineStage
+from src.pipeline.stage import PipelineStage, provides, requires, StateUpdate
 from src.store.dp_repo import Datapoint
 
 
+@requires({'db_schema'})
+@provides({'db_schema', 'db_schema_orig'})
 class Padder(PipelineStage):
-    def __init__(self, conf: ExperimentConfig, schema_options_path):
+    def __init__(self, conf: ExperimentConfig):
         super().__init__(conf)
         # self.schema_repo = DatabaseSchemaRepo(tables_path)
-        self.schema_options = self.read_schemas(schema_options_path)
+        self.schema_options = self.read_schemas(conf.schema_options_path)
         self.c = self.calc_cover()
 
     def read_schemas(self, schemas_path) -> dict[str, DatabaseSchema]:
@@ -79,11 +81,10 @@ class Padder(PipelineStage):
             padder.add_table(updated_schema, cols)
         return updated_schema
 
-    async def _process_internal(self, d: Datapoint) -> Datapoint:
+    async def _process_internal(self, d: Datapoint) -> StateUpdate:
         row = d.state
-        db_id = d.input['db_id']
-        schema = DatabaseSchema.from_yaml(row['schema'])
-        row['orig_schema'] = schema.to_yaml()
+        schema = DatabaseSchema.from_yaml(row.db_schema)
+        db_schema_orig = schema.to_yaml()
         orig_seq = schema.col_seq
         cover = sorted(self.c)
         if seq_covers(orig_seq, cover):
@@ -91,38 +92,8 @@ class Padder(PipelineStage):
         else:
             padded_schema = schema
             logger.warning(f"{cover} doesnt cover {orig_seq}, skipping!")
-        pad_seq = padded_schema.col_seq
-        row['schema'] = padded_schema.to_yaml()
-        logger.debug("#" * 50 + "Padding" + "#" * 50)
-        logger.debug(f"QIDX: {d.idx}")
-        logger.debug(f"Before: {orig_seq}")
-        logger.debug(f"After: {pad_seq}")
-        logger.debug(f"Cover: {cover}")
-        logger.debug(f"COVERED: {cover == pad_seq}\n")
-        return d
-
-        # schema_items = row['schema_items']
-        # orig_schema = self.schema_repo.dbs[db_id]
-        # filt_schema = DatabaseSchema.from_yaml(row['schema'])
-        # seq = filt_schema.col_seq
-        # value_pairs = compute_value_mapping(seq, cover)
-        # # for table, cols in filt_schema.tables.items():
-        #     # for (before, after) in value_pairs:
-        #     #     if len(cols) == before:
-        #
-        # if not seq_covers(seq, cover):
-        #     print("#" * 100)
-        #     print("NOT COVERING!!!!!!!!!!!!!!!!")
-        #     # print(row['question'])
-        #     # print(len(schema_items))
-        #     resd_schema = self.build_resd_schema(schema_items)
-        #     # print("TABLES:", len(resd_schema))
-        #     print("RESD COLS:", sorted(list(map(len, resd_schema.values()))))
-        #     # print("ORIG TABLES:", len(orig_schema.tables))
-        #     print("ORIG COLS:", orig_schema.col_seq)
-        #     # print("FILT TABLES:", len(filt_schema.tables))
-        #     print(row['db_id'])
-        #     print("FILT COLS:", filt_schema.col_seq)
-        #     print("Cover:", cover)
-        #     # print(max(filt_schema.col_seq))
-        return row
+        updates = {
+            'db_schema': padded_schema.to_yaml(),
+            'db_schema_orig': db_schema_orig,
+        }
+        return updates

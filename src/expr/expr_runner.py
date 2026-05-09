@@ -50,9 +50,8 @@ class ExperimentRunner:
         pipe_factory = PipelineFactory()
         p = pipe_factory.get_pipeline(conf)
         p.validate()
-        # logger.info(f"[{conf.idx}] Pipeline [{len(p.stages)}]:")
-        # for i, stage in enumerate(p.stages):
-        #     logger.info(f"[{conf.idx}] \t{i}: {stage.name}")
+        for i, stage in enumerate(p.stages):
+            logger.info(f"[{conf.idx}] \t{i}: {stage.name}")
         return p
 
     @timed
@@ -60,10 +59,10 @@ class ExperimentRunner:
         logger.info(f"[{conf.idx}] Running experiment")
         dps = self.read_data(conf)
         pipe = self.get_pipeline(conf)
-        # tasks = []
-        # for dp in dps:
-        #     tasks.append(pipe.run(dp))
-        # await asyncio.gather(*tasks)
+        tasks = []
+        for dp in dps:
+            tasks.append(pipe.run(dp))
+        await asyncio.gather(*tasks)
 
     async def run(self):
         for conf in self.plan.confs:

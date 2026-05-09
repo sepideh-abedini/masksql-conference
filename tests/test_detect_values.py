@@ -1,46 +1,49 @@
-import json
 import pytest
-from unittest.mock import patch, AsyncMock
+
+from src.pipeline.pipeline import Pipeline
+from src.pipeline.pipes.covered.add_schema import AddSchema
 from src.pipeline.pipes.covered.detect_values import DetectValues
-from src.conf.expr_conf_tpl import ExperimentConfig, ModelsConfig
-from src.store.dp_repo import Datapoint
+from src.pipeline.pipes.new.add_schema_items import AddSchemaItems
+from src.store.dp_repo import Datapoint, InputData
+from src.store.state import State
 
 
 @pytest.fixture
-def conf():
-    models_conf = ModelsConfig(linking="openai/gpt-oss-120b:nitro", sql_gen="openai/gpt-oss-120b:nitro")
-    conf = ExperimentConfig(
-        idx="test_idx",
-        pipe="test_pipe",
-        ds="bird_300_alt",
-        f1="f1",
-        f2="f2",
-        f3="f3",
-        models=models_conf,
-        x1="x1",
-        x2="x2",
-        x3="x3"
+def dp():
+    return Datapoint(
+        eid="test_eid",
+        did="test_did",
+        input=InputData(
+            idx='test_1',
+            db_id="school",
+            question="What is the sid of a student named John?",
+            evidence="",
+            gold_schema_links={
+                "named": "COLUMN:[students].[firstname]",
+                "student": "TABLE:[students]",
+                "sid": "COLUMN:[students].[sid]"
+            },
+            gold_value_links={
+                "John": "[students].[firstname]"
+            },
+            query="SELECT sid FROM students WHERE firstname = 'John'"
+        ),
+        state=State(
+        )
     )
-    return conf
 
 
 @pytest.mark.asyncio
-async def test_detect_values_full_call(conf):
-    with open(conf.questions_path) as f:
-        questions = json.load(f)
-    
-    # bird_164: "Who wrote the book with the id 12?  "
-    q = questions[0]
-    dp = Datapoint(
-        eid="test_eid",
-        did=q["idx"],
-        input={"db_id": q["db_id"], "question": q["question"]},
-        state={"schema_items": []}
-    )
+async def test_detect_values(conf, dp):
+    stages = [
+        AddSchema(conf),
+        AddSchemaItems(conf),
+        DetectValues(conf),
+    ]
+    pipe = Pipeline(conf, stages)
+    updated_dp = await pipe.run(dp)
 
-    stage = DetectValues(conf)
-
-    updated_dp = await stage.process(dp)
-    assert 'values' in updated_dp.state, 'values not in state'
+    assert updated_dp.state.values is not None
+    assert updated_dp.state.values == ['John']
     # For question "Who wrote the book with the id 12?  ", 12 should be detected.
-    assert '12' in updated_dp.state['values'], 'incorrect values'
+    # assert '12' in updated_dp.state['values'], 'incorrect values'

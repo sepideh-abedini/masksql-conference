@@ -4,7 +4,7 @@ from src.pipeline.stage import PipelineStage, provides, StateUpdate
 from src.store.dp_repo import Datapoint, State
 
 
-@provides({'schema'})
+@provides({'db_schema'})
 class AddSchema(PipelineStage):
 
     def __init__(self, conf: ExperimentConfig):
@@ -12,6 +12,5 @@ class AddSchema(PipelineStage):
         self.schema_repo = DatabaseSchemaRepo(conf.tables_path)
 
     async def _process_internal(self, d: Datapoint) -> StateUpdate:
-        input = d.input
-        schema = self.schema_repo.dbs[input.db_id]
-        return {'schema': schema.to_yaml()}
+        schema = self.schema_repo.dbs[d.input.db_id]
+        return {'db_schema': schema.to_yaml()}

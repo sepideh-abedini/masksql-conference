@@ -4,14 +4,11 @@ import sys
 from loguru import logger
 
 from src.conf.expr_conf_tpl import ExperimentConfig
+from src.pipeline.invalid_pipeline_exception import InvalidPipelineException
 from src.pipeline.stage import PipelineStage
-from src.store.dp_repo import DatapointRepository, Datapoint
+from src.store.dp_repo import DatapointRepository, Datapoint, State
 
 OVERRIDE_STAGE = int(os.environ.get('OVERRIDE_STAGE', sys.maxsize))
-
-
-class InvalidPipelineException(Exception):
-    pass
 
 
 class Pipeline:
@@ -30,10 +27,16 @@ class Pipeline:
                 raise InvalidPipelineException(
                     f"Stage {stage} requires {stage.requires} but provided {provided}"
                 )
-            if len(stage.provides.intersection(provided)) > 0:
-                raise InvalidPipelineException(f"Stage {stage} rewrites keys: {provided.intersection(stage.provides)}")
+            # TODO: disable for now
+            # if len(stage.provides.intersection(provided)) > 0:
+            #     raise InvalidPipelineException(f"Stage {stage} rewrites keys: {provided.intersection(stage.provides)}")
+
+            if not stage.requires.union(stage.provides).issubset(set(State.model_fields)):
+                raise InvalidPipelineException(f"Stage {stage} uses invalid fields: {stage.requires.union(stage.provides) - set(State.model_fields)}")
+
             provided.update(stage.provides)
-        logger.info("Pipeline is valid!")
+
+        logger.info(f"[{self.conf.idx}] Pipeline is valid [{len(self.stages)}]!")
         for i, stage in enumerate(self.stages):
             logger.info(f"\tStage {i}: {stage}")
 

@@ -1,23 +1,30 @@
+from src.old.calc_exec_acc import CalcExecAcc
+from src.old.repair_sql import RepairSQL
 from src.pipeline.pipes.covered.add_schema import AddSchema
 from src.pipeline.pipes.covered.detect_values import DetectValues
 from src.pipeline.pipes.new.add_schema_items import AddSchemaItems
+from src.pipeline.pipes.new.exec_conc_sql import ExecuteConcreteSql
+from src.pipeline.pipes.new.link_explicit_refs import LinkExplicitRefs
+from src.pipeline.pipes.new.link_schema import LinkSchema
+from src.pipeline.pipes.utils.snapshot import Snapshot
 
 STAGES = [
     AddSchema,
     AddSchemaItems,
     DetectValues,
-    # LinkValues,
-    # LinkSchema,
-    # LinkExplicitRefs,
-    # LinkDbId,
-    # Snapshot,
-    # AddSymbolTable,
-    # AddSymbolicSchema,
-    # AddSymbolicQuestion,
-    # AddInferenceAttackDict,
-    # GenerateSymbolicSql,
-    # RepairSymbolicSQL,
-    # AddConcreteSql,
-    # Padder
-    # MaskDebugger
+    LinkValues,
+    LinkSchema,
+    LinkExplicitRefs,
+    LinkDbId,
+    Padder,
+    AddSymbolTable,
+    AddSymbolicSchema,
+    AddSymbolicQuestion,
+    GenerateSymbolicSql,
+    RepairSymbolicSQL,
+    AddConcreteSql,
+    ExecuteConcreteSql,
+    RepairSQL,
+    CalcExecAcc,
+    Snapshot
 ]

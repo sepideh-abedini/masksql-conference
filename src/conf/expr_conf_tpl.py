@@ -19,6 +19,7 @@ class ModelsConfig(BaseModel):
 class StaticConf(BaseModel):
     pipe: str
     ds: str
+    schema_options: int
     models: ModelsConfig
 
     @property
@@ -28,6 +29,14 @@ class StaticConf(BaseModel):
     @property
     def tables_path(self):
         return os.path.join("data", self.ds, "tables.json")
+
+    @property
+    def schema_options_path(self):
+        return os.path.join("data", self.ds, "extra", f"schemas_{self.schema_options}")
+
+    @property
+    def database_dir(self):
+        return os.path.join("data", "databases")
 
 
 class DynamicConf(BaseModel):

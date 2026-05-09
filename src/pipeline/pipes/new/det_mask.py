@@ -1,13 +1,15 @@
-from typing import Dict, Union, List, Tuple
+from typing import Dict, Union, List, Tuple, Any
 
 from loguru import logger
 
 from src.conf.expr_conf_tpl import ExperimentConfig
-from src.pipeline.stage import PipelineStage
+from src.pipeline.stage import PipelineStage, StateUpdate, requires, provides
 from src.store.dp_repo import Datapoint, State
 from src.utils.utils import replace_str_punc
 
 
+@requires({'schema_links', 'db_id_refs', 'value_links', 'actual_to_symbol'})
+@provides({'masked_terms', 'symbolic_question', 'masked', 'symbol_to_value', 'masked_to_links'})
 class AddSymbolicQuestion(PipelineStage):
     def __init__(self, conf: ExperimentConfig):
         super().__init__(conf)
@@ -88,15 +90,15 @@ class AddSymbolicQuestion(PipelineStage):
                         updated_schema_links[question_term] = schema_item
         return updated_schema_links
 
-    async def _process_internal(self, d: Datapoint) -> State:
+    async def _process_internal(self, d: Datapoint) -> StateUpdate:
         row = d.state
         self.vid = 1
         self.value_dict = dict()
-        filtered_schema_links = row['schema_links']
-        schema_links = row['schema_links']
-        db_id_refs = row['db_id_refs']
-        question = d.input['question']
-        symbol_table = row['symbolic']['to_symbol']
+        filtered_schema_links = row.schema_links
+        schema_links = row.schema_links
+        db_id_refs = row.db_id_refs
+        question = d.input.question
+        symbol_table = row.actual_to_symbol
         updated_schema_links = self.add_tables_of_columns(schema_links, filtered_schema_links)
         masked_terms = dict()
         masked_to_link = dict()
@@ -104,8 +106,8 @@ class AddSymbolicQuestion(PipelineStage):
         symbolic_question = question
         masked = 0
 
-        value_links = row['value_links']
-        filtered_value_links = row['value_links']
+        value_links = row.value_links
+        filtered_value_links = row.value_links
 
         if isinstance(value_links, list) or isinstance(value_links, str):
             logger.error(f"Invalid value links: {value_links}")
@@ -160,13 +162,11 @@ class AddSymbolicQuestion(PipelineStage):
             except Exception as e:
                 logger.error(f"Failed to mask {question_term}:{symbol}, error={e} ")
 
-        row['symbolic'].update(
-            {
-                "question": symbolic_question,
-                "to_value": self.value_dict,
-                "masked": masked,
-                "masked_terms": masked_terms,
-                "masked_to_links": masked_to_link
-            }
-        )
-        return row
+        updates = {
+            "symbolic_question": symbolic_question,
+            "symbol_to_value": self.value_dict,
+            "masked": masked,
+            "masked_terms": masked_terms,
+            "masked_to_links": masked_to_link
+        }
+        return updates

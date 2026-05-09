@@ -1,13 +1,16 @@
 from src.conf.expr_conf_tpl import ExperimentConfig
 from src.pipeline.pipes.llm.prompt_stage import PromptStage
+from src.pipeline.stage import requires, provides
 from src.prompts.detect_values_prompt import DETECT_VALUES_PROMPT
 from src.store.dp_repo import Datapoint
 from src.utils.llm_util import extract_object
 
 
+@requires({'schema_items'})
+@provides({'values'})
 class DetectValues(PromptStage):
     def __init__(self, conf: ExperimentConfig):
-        super().__init__(conf, "values", conf.models.linking)
+        super().__init__(conf, conf.models.linking)
 
     def _process_output(self, dp: Datapoint, output: str):
         obj = extract_object(output)
@@ -23,6 +26,6 @@ class DetectValues(PromptStage):
         return refined
 
     def _get_prompt(self, dp: Datapoint) -> str:
-        schema_items = dp.state['schema_items']
-        question = dp.input['question']
+        schema_items = dp.state.schema_items
+        question = dp.input.question
         return DETECT_VALUES_PROMPT.format(question=question, schema_items=schema_items)

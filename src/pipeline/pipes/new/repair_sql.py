@@ -4,47 +4,38 @@ from loguru import logger
 
 from src.conf.expr_conf_tpl import ExperimentConfig
 from src.pipeline.pipes.llm.prompt_stage import PromptStage
+from src.pipeline.stage import requires, provides
 from src.prompts.pick_sql_prompt import PICK_SQL_PROMPT_V1
 from src.prompts.repair_sql_prompt import REPAIR_SQL_PROMPT_V6
 from src.store.dp_repo import Datapoint
 from src.utils.llm_util import extract_sql
 
 
+@requires({'db_schema_orig', 'concrete_sql', 'pre_repair_err', 'pre_repair_res'})
+@provides({'pred_sql'})
 class RepairSQL(PromptStage):
 
     def __init__(self, conf: ExperimentConfig):
-        super().__init__(conf, "pred_sql", conf.models.repair)
+        super().__init__(conf, conf.models.linking)
 
     def _process_output(self, dp: Datapoint, output: str):
         row = dp.state
         sql = extract_sql(output)
         if sql == "SELECT":
             logger.error(f"Failed to extract sql from: {output}")
-            return row['concrete_sql']
-        row.setdefault('sql_versions', []).append(sql)
+            sql = row.concrete_sql
         return sql
 
     def _get_prompt(self, dp: Datapoint):
         row = dp.state
-        question = row['question']
-        # schema = row['schema']
-        schema = row['orig_schema']
-        sql = row['concrete_sql']
-        err = row['pre_eval']['err']
-        pred_res = row['pre_eval']['pred_res']
+        question = dp.input.question
+        schema = row.db_schema_orig
+        sql = row.concrete_sql
+        err = row.pre_repair_err
+        pred_res = row.pre_repair_res
         exec_res = f"Execution Result: {pred_res}, Execution Error: {err}"
-        # prompt = REPAIR_SQL_PROMPT_V3.format(question=question, schema=schema, sql=sql, exec_res=exec_res)
         prompt = REPAIR_SQL_PROMPT_V6.format(question=question, schema=schema, sql=sql, exec_res=exec_res)
-        # prompt = REPAIR_SQL_PROMPT_V7.format(question=question, schema=schema, sql=sql, exec_res=exec_res)
         return prompt
-
-    # async def _process_row(self, row):
-    # if row['pre_eval']['acc'] == 1:
-    #     row['pred_sql'] = row['concrete_sql']
-    #     return row
-    # else:
-    #     return await super()._process_row(row)
-
 
 
 def is_result_empty(result) -> bool:
