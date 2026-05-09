@@ -19,9 +19,6 @@ class ModelsConfig(BaseModel):
 class StaticConf(BaseModel):
     pipe: str
     ds: str
-    f1: str
-    f2: str
-    f3: str
     models: ModelsConfig
 
     @property

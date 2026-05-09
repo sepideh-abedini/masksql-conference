@@ -22,7 +22,7 @@ class PipelineFactory:
             logger.error(e)
             raise Exception(f"Pipeline not found: {pipe_name} inside {pipe_module}")
 
-    def get_pipeline(self, conf: ExperimentConfig):
+    def get_pipeline(self, conf: ExperimentConfig) -> Pipeline:
         stages_classes = self.get_stages(conf.pipe)
         stages = []
         for stage_class in stages_classes:

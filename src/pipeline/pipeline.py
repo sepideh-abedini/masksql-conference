@@ -10,6 +10,10 @@ from src.store.dp_repo import DatapointRepository, Datapoint
 OVERRIDE_STAGE = int(os.environ.get('OVERRIDE_STAGE', sys.maxsize))
 
 
+class InvalidPipelineException(Exception):
+    pass
+
+
 class Pipeline:
     conf: ExperimentConfig
     stages: list[PipelineStage]
@@ -18,6 +22,20 @@ class Pipeline:
         self.stages = stages
         self.conf = conf
         self.crud = DatapointRepository()
+
+    def validate(self):
+        provided = set()
+        for stage in self.stages:
+            if not stage.requires.issubset(provided):
+                raise InvalidPipelineException(
+                    f"Stage {stage} requires {stage.requires} but provided {provided}"
+                )
+            if len(stage.provides.intersection(provided)) > 0:
+                raise InvalidPipelineException(f"Stage {stage} rewrites keys: {provided.intersection(stage.provides)}")
+            provided.update(stage.provides)
+        logger.info("Pipeline is valid!")
+        for i, stage in enumerate(self.stages):
+            logger.info(f"\tStage {i}: {stage}")
 
     async def run(self, dp: Datapoint) -> Datapoint:
         cached_dp = self.crud.read(dp.idx)
@@ -37,4 +55,3 @@ class Pipeline:
                 logger.info(f"Stage {stage} done for {updated.idx}")
                 self.crud.upsert(updated)
         return updated
-

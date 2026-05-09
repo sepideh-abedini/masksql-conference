@@ -1,6 +1,7 @@
+import json
 import pytest
 from unittest.mock import patch, AsyncMock
-from src.pipeline.pipes.schema.detect_values import DetectValues
+from src.pipeline.pipes.covered.detect_values import DetectValues
 from src.conf.expr_conf_tpl import ExperimentConfig, ModelsConfig
 from src.store.dp_repo import Datapoint
 
@@ -11,7 +12,7 @@ def conf():
     conf = ExperimentConfig(
         idx="test_idx",
         pipe="test_pipe",
-        ds="test",
+        ds="bird_300_alt",
         f1="f1",
         f2="f2",
         f3="f3",
@@ -23,23 +24,17 @@ def conf():
     return conf
 
 
-@pytest.fixture
-def dp():
-    dp = Datapoint(
-        eid="test_eid",
-        did="test_did",
-        input={"question": "What is the sid of David?"},
-        state={"schema_items": ["COLUMN:[user].[name]"]}
-    )
-    return dp
-
-
 @pytest.mark.asyncio
-async def test_detect_values_full_call(conf, dp):
+async def test_detect_values_full_call(conf):
+    with open(conf.questions_path) as f:
+        questions = json.load(f)
+    
+    # bird_164: "Who wrote the book with the id 12?  "
+    q = questions[0]
     dp = Datapoint(
         eid="test_eid",
-        did="test_did",
-        input={"question": "What is the sid of John?"},
+        did=q["idx"],
+        input={"db_id": q["db_id"], "question": q["question"]},
         state={"schema_items": []}
     )
 
@@ -47,4 +42,5 @@ async def test_detect_values_full_call(conf, dp):
 
     updated_dp = await stage.process(dp)
     assert 'values' in updated_dp.state, 'values not in state'
-    assert updated_dp.state['values'] == ['John'], 'incorrect values'
+    # For question "Who wrote the book with the id 12?  ", 12 should be detected.
+    assert '12' in updated_dp.state['values'], 'incorrect values'

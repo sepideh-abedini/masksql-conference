@@ -40,18 +40,19 @@ class ExperimentRunner:
         data = read_json(conf.questions_path)
         data = data[:LIMIT]
         dps = []
-        logger.info(f"[{conf.idx}] Num datapoints: {len(dps)}")
         for d in data:
             dp = Datapoint(eid=conf.idx, did=d['idx'], input=d, state=dict())
             dps.append(dp)
+        logger.info(f"[{conf.idx}] Num datapoints: {len(dps)}")
         return dps
 
     def get_pipeline(self, conf: ExperimentConfig) -> Pipeline:
         pipe_factory = PipelineFactory()
         p = pipe_factory.get_pipeline(conf)
-        logger.info(f"[{conf.idx}] Pipeline [{len(p.stages)}]:")
-        for i, stage in enumerate(p.stages):
-            logger.info(f"[{conf.idx}] \t{i}: {stage.name}")
+        p.validate()
+        # logger.info(f"[{conf.idx}] Pipeline [{len(p.stages)}]:")
+        # for i, stage in enumerate(p.stages):
+        #     logger.info(f"[{conf.idx}] \t{i}: {stage.name}")
         return p
 
     @timed
@@ -59,10 +60,10 @@ class ExperimentRunner:
         logger.info(f"[{conf.idx}] Running experiment")
         dps = self.read_data(conf)
         pipe = self.get_pipeline(conf)
-        tasks = []
-        for dp in dps:
-            tasks.append(pipe.run(dp))
-        await asyncio.gather(*tasks)
+        # tasks = []
+        # for dp in dps:
+        #     tasks.append(pipe.run(dp))
+        # await asyncio.gather(*tasks)
 
     async def run(self):
         for conf in self.plan.confs:

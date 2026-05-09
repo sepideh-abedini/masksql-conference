@@ -3,15 +3,28 @@ import redis
 from pydantic import BaseModel
 from typing import Any
 
-type State = dict[str, Any]
+
+class State(BaseModel):
+    schema_items: list[str] | None = None
+    values: list[str] | None = None
+
+
+class InputData(BaseModel):
+    idx: str
+    db_id: str
+    question: str
+    evidence: str = ""
+    gold_schema_links: dict[str, str] = {}
+    gold_value_links: dict[str, str] = {}
+    query: str
 
 
 class Datapoint(BaseModel):
     eid: str
     did: str
     stage: int = 0
-    input: dict[str, Any]
-    state: State = dict()
+    input: InputData
+    state: State
 
     @property
     def idx(self):

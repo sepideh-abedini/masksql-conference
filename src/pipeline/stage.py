@@ -1,12 +1,45 @@
 from abc import abstractmethod, ABC
+from typing import Dict, Any, ClassVar
 
 from src.conf.expr_conf_tpl import ExperimentConfig
 from src.store.dp_repo import Datapoint, State
 
 
+class PipelineExecException(Exception):
+    pass
+
+
+def update_and_validate(state: State, update: dict):
+    current = state.model_dump(mode="python")
+    current.update(update)
+    return State.model_validate(current)
+
+
+def requires(fields: set[str]):
+    def decorator(cls):
+        cls.requires = set(fields)
+        return cls
+
+    return decorator
+
+
+def provides(fields: set[str]):
+    def decorator(cls):
+        cls.provides = set(fields)
+        return cls
+
+    return decorator
+
+
+type StateUpdate = Dict[str, Any]
+
+
 class PipelineStage(ABC):
     __stage_num: int
     conf: ExperimentConfig
+
+    requires: ClassVar[frozenset[str]] = frozenset()
+    provides: ClassVar[frozenset[str]] = frozenset()
 
     def __init__(self, conf: ExperimentConfig):
         self.conf = conf
@@ -19,10 +52,22 @@ class PipelineStage(ABC):
         return f"{self.name}"
 
     async def process(self, d: Datapoint) -> Datapoint:
-        updated_state = await self._process_internal(d)
-        d.state = d.state | updated_state
+        self.validate_state_requirements(d.state)
+        state_updates = await self._process_internal(d)
+        self.validate_state_updates(state_updates)
+        d.state = update_and_validate(d.state, state_updates)
         return d
 
+    def validate_state_requirements(self, state: State):
+        for prop in self.requires:
+            if getattr(state, prop) is None:
+                raise PipelineExecException(f"Missing required state property: {prop} in Stage {self.name}")
+
+    def validate_state_updates(self, updates: Dict[str, Any]):
+        if set(updates.keys()) != self.provides:
+            raise PipelineExecException(
+                f"Invalid state updates: {set(updates.keys())} in Stage {self.name}, expected: {self.provides}")
+
     @abstractmethod
-    async def _process_internal(self, d: Datapoint) -> State:
+    async def _process_internal(self, d: Datapoint) -> Dict[str, Any]:
         pass

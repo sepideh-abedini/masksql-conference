@@ -3,9 +3,9 @@ import asyncio
 
 from dotenv import load_dotenv
 
-from src.expr.expr_runner import ExperimentRunner
-
 load_dotenv()
+
+from src.expr.expr_runner import ExperimentRunner
 
 from src.utils.log_utils import configure_logging
 
@@ -13,7 +13,7 @@ from src.utils.log_utils import configure_logging
 async def main(conf_path):
     runner = ExperimentRunner(conf_path)
     await runner.run()
-    await runner.report()
+    # await runner.report()
 
 
 if __name__ == '__main__':
