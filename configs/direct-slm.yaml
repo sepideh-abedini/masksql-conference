@@ -1,0 +1,18 @@
+idx: direct-slm-orig
+static:
+  #  pipe: exec_acc_old
+  pipe: direct
+  ds: 'bird_300_orig'
+  schema_options: 50
+  models:
+    linking: "qwen/qwen-2.5-7b-instruct@preset/qwen"
+    sql_gen: "openai/gpt-4.1-mini"
+  direct: slm
+
+dynamic:
+  x1:
+    - y2
+  x2:
+    - z1
+  x3:
+    - k1

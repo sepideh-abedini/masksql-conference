@@ -6,8 +6,8 @@ class State(BaseModel):
     db_schema_orig: str | None = None
     schema_items: list[str] | None = None
     values: list[str] | None = None
-    value_links: dict[str, str] | None = None
-    schema_links: dict[str, str] | None = None
+    value_links: dict[str, str | list[str]] | None = None
+    schema_links: dict[str, str | list[str]] | None = None
     explicit_links: dict[str, str] | None = None
     db_id_refs: list[str] | None = None
     actual_to_symbol: dict[str, str] | None = None
@@ -17,7 +17,7 @@ class State(BaseModel):
     symbolic_question: str | None = None
     masked: int | None = None
     symbol_to_value: dict[str, str] | None = None
-    masked_to_links: dict[str, str] | None = None
+    masked_to_links: dict[str, str | list[str]] | None = None
     symbolic_sql: str | None = None
     symbolic_sql_repaired: str | None = None
     concrete_sql: str | None = None
@@ -29,3 +29,11 @@ class State(BaseModel):
     pred_err: str | None = None
     gold_res: list[tuple] | None = None
     pred_res: list[tuple] | None = None
+
+    #     Experimental
+    local_sql: str | None = None
+    symbolic_local_sql: str | None = None
+    symbolic_sql_instructions: str | None = None
+    sql_instructions: str | None = None
+    rea: int | None = None
+    tc_original: list[str] | None = None

@@ -12,6 +12,7 @@ def configure_logging():
     except Exception:
         pass
     logger.add(sys.stderr, level=LOG_LEVEL, colorize=True, enqueue=True,
+               filter=lambda record: record["extra"].get("type") != "pipe",
                format="<green>{time:HH:mm:ss}[{process.id}] | </green><level> {level}: {message}</level>")
 
     logger.add(

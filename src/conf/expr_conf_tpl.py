@@ -21,6 +21,7 @@ class StaticConf(BaseModel):
     ds: str
     schema_options: int
     models: ModelsConfig
+    direct: str | None = None
 
     @property
     def questions_path(self):
@@ -37,6 +38,14 @@ class StaticConf(BaseModel):
     @property
     def database_dir(self):
         return os.path.join("data", "databases")
+
+    @property
+    def resd_path(self):
+        return os.path.join("data", self.ds, "extra", f"resd_output.json")
+
+    @property
+    def schema_links(self):
+        return os.path.join("data", self.ds, "extra", f"schema_links.json")
 
 
 class DynamicConf(BaseModel):

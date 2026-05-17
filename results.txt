@@ -1,0 +1,17 @@
+Gold Links
+No padding
+RESD
+
+300:
+SLM: 37
+LLM: 67
+MASK OLD: 49.6 -> 56
+MASK NEW: 57.3 -> 61.6
+          GOLD
+
+100:
+SLM: 46
+LLM: 80
+MASK OLD: 63
+MASK NEW: 71
+

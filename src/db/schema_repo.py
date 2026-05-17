@@ -11,10 +11,12 @@ def normalize(name: str) -> str:
 
 
 class DatabaseSchema:
-    tables: Dict[str, Dict[str, Union[str, Dict[str, Union[str, bool]]]]]
+    tables: Dict[str, Dict[str, str | Dict[str, str | bool]]]
 
-    def __init__(self):
-        self.tables = {}
+    def __init__(self, tables: Dict[str, str | Dict[str, str | bool]] | None = None):
+        if tables is None:
+            tables = dict()
+        self.tables = tables
 
     def to_yaml(self) -> str:
         return yaml.dump(self.tables)

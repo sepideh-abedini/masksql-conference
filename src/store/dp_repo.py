@@ -1,7 +1,5 @@
 import redis
-
 from pydantic import BaseModel
-from typing import Any
 
 from src.store.state import State
 
@@ -11,8 +9,8 @@ class InputData(BaseModel):
     db_id: str
     question: str
     evidence: str = ""
-    gold_schema_links: dict[str, str] = {}
-    gold_value_links: dict[str, str] = {}
+    gold_schema_links: dict[str, str | list[str]] = {}
+    gold_value_links: dict[str, str | list[str]] = {}
     query: str
 
 

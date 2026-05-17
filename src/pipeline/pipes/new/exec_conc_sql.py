@@ -19,8 +19,8 @@ class ExecuteConcreteSql(PipelineStage):
         pred = row.concrete_sql
         db_id = d.input.db_id
         try:
-            gold_res, _ = self.dbf.exec_query_sync(db_id, gold)
-            pred_res, pred_err = self.dbf.exec_query_sync(db_id, pred)
+            gold_res, _ = self.dbf.execute_with_timeout(db_id, gold, 10)
+            pred_res, pred_err = self.dbf.execute_with_timeout(db_id, pred, 10)
             if gold_res == pred_res:
                 acc = 1
             else:

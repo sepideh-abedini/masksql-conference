@@ -24,9 +24,6 @@ SELECT T2.Dept_Name FROM Management AS T1 JOIN Department AS T2 ON T1.Department
 The execution result: 
 [["Engineering"], ["Engineering"], ["Sales"], ["Marketing"], ["Sales"]]
 
-Duplicate rows:
-True
-
 Output:
 SELECT DISTINCT T2.Dept_Name FROM Management AS T1 JOIN Department AS T2 ON T1.Department_ID = T2.Department_ID
 
@@ -35,7 +32,6 @@ SELECT DISTINCT T2.Dept_Name FROM Management AS T1 JOIN Department AS T2 ON T1.D
 Question: {question} 
 The SQL query: {sql} 
 The execution result: {exec_res} 
-Duplicate rows: {dup_results}
 ************************** 
 Based on the question, analyze the result try to fix the query if needed. 
 """

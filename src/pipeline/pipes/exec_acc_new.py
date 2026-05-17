@@ -1,0 +1,62 @@
+from src.pipeline.pipes.experimental.add_filtered_schema import AddFilteredSchema
+from src.pipeline.pipes.experimental.add_resd import AddResd
+from src.pipeline.pipes.experimental.add_symbolic_local_sql import AddSymbolicLocalSql
+from src.pipeline.pipes.experimental.construct_sql import ConstructSql
+from src.pipeline.pipes.experimental.copy_schema_links import CopySchemaLinks
+from src.pipeline.pipes.experimental.copy_schema_links_from_input import CopySchemaLinksFromGold
+from src.pipeline.pipes.experimental.fix_duplicates import FixDuplicates
+from src.pipeline.pipes.experimental.fix_invalid_col_refs import FixInvalidColumnReferences
+from src.pipeline.pipes.experimental.fix_literals import FixLiterals
+from src.pipeline.pipes.experimental.gen_masked_sql_with_local_explain import GenerateSymbolicSqlWithLocalExplain
+from src.pipeline.pipes.experimental.match_literals import MatchLiteralsWithQuestion
+from src.pipeline.pipes.experimental.rank_schema_resd import RankSchemaResd
+from src.pipeline.pipes.experimental.rea import FullRelaxedExecAccV3
+from src.pipeline.pipes.experimental.slm_sql_gen import SlmSqlGen
+from src.pipeline.pipes.new.add_symb_schema import AddSymbolicSchema
+from src.pipeline.pipes.new.calc_exec_acc import CalcExecAcc
+from src.pipeline.pipes.new.det_mask import AddSymbolicQuestion
+from src.pipeline.pipes.new.exec_conc_sql import ExecuteConcreteSql
+from src.pipeline.pipes.new.link_db_id import LinkDbId
+from src.pipeline.pipes.new.link_explicit_refs import LinkExplicitRefs
+from src.pipeline.pipes.new.pad_step import Padder
+from src.pipeline.pipes.new.repair_sql import RepairSQL
+from src.pipeline.pipes.new.symb_table import AddSymbolTable
+from src.pipeline.pipes.new.unmask import UnmaskInstructions
+from src.pipeline.pipes.utils.snapshot import Snapshot
+
+STAGES = [
+    # AddSchema,
+    # AddSchemaItems,
+    AddResd,
+    RankSchemaResd,
+    AddFilteredSchema,
+    # DetectValues,
+    # LinkValues,
+    # LinkSchema,
+    # copy_from_input("gold_schema_links", "schema_links"),
+    # copy_from_input("gold_value_links", "value_links"),
+    # CopySchemaLinksFromGold,
+    CopySchemaLinks,
+    LinkExplicitRefs,
+    LinkDbId,
+    SlmSqlGen,
+    Padder,
+    AddSymbolTable,
+    AddSymbolicSchema,
+    AddSymbolicQuestion,
+    AddSymbolicLocalSql,
+    GenerateSymbolicSqlWithLocalExplain,
+    UnmaskInstructions,
+    ConstructSql,
+    ExecuteConcreteSql,
+    RepairSQL,
+    CalcExecAcc,
+    FixDuplicates,
+    MatchLiteralsWithQuestion,
+    FixLiterals,
+    FixInvalidColumnReferences,
+    CalcExecAcc,
+    FullRelaxedExecAccV3,
+    Snapshot,
+    # DebugStep
+]

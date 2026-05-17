@@ -1,0 +1,25 @@
+100:
+                  EA REA
+LLM        :      86 89
+LLM    RESD:      88 90
+MASK NEW   :      73 76
+MASK NEW-v2:      76 79
+MASK NEW-v3:      78 80
+
+Problems:
+- Duplicate alias
+- DISTINCT
+- value link
+- Bad Aggregation
+
+
+
+300 DS2:
+SLM             :      37.6 41
+MASK NEW-v3     :      59.6 63.6
+LLM             :      70.3 75
+
+300 ORIG:
+SLM             :      35.3 40.6
+MASK NEW-v3     :      49.33 56
+LLM             :      61.33 70.66

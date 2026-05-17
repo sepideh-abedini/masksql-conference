@@ -1,6 +1,6 @@
-idx: temp-expr-1
+idx: mask-old
 static:
-  pipe: exec_acc
+  pipe: exec_acc_old
   ds: 'bird_300_alt'
   schema_options: 50
   models:
@@ -9,7 +9,6 @@ static:
 
 dynamic:
   x1:
-    - y1
     - y2
   x2:
     - z1

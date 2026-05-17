@@ -3,6 +3,7 @@ import re
 from loguru import logger
 
 from src.conf.expr_conf_tpl import ExperimentConfig
+from src.pipeline.pipes.experimental.repair_sql_prompt_v7 import REPAIR_SQL_PROMPT_V7
 from src.pipeline.pipes.llm.prompt_stage import PromptStage
 from src.pipeline.stage import requires, provides
 from src.prompts.pick_sql_prompt import PICK_SQL_PROMPT_V1
@@ -11,7 +12,7 @@ from src.store.dp_repo import Datapoint
 from src.utils.llm_util import extract_sql
 
 
-@requires({'db_schema_orig', 'concrete_sql', 'pre_repair_err', 'pre_repair_res'})
+@requires({'db_schema', 'concrete_sql', 'pre_repair_err', 'pre_repair_res'})
 @provides({'pred_sql'})
 class RepairSQL(PromptStage):
 
@@ -29,12 +30,12 @@ class RepairSQL(PromptStage):
     def _get_prompt(self, dp: Datapoint):
         row = dp.state
         question = dp.input.question
-        schema = row.db_schema_orig
+        schema = row.db_schema
         sql = row.concrete_sql
         err = row.pre_repair_err
-        pred_res = row.pre_repair_res
+        pred_res = row.pre_repair_res[:50] if row.pre_repair_res is not None else []
         exec_res = f"Execution Result: {pred_res}, Execution Error: {err}"
-        prompt = REPAIR_SQL_PROMPT_V6.format(question=question, schema=schema, sql=sql, exec_res=exec_res)
+        prompt = REPAIR_SQL_PROMPT_V7.format(question=question, schema=schema, sql=sql, exec_res=exec_res)
         return prompt
 
 

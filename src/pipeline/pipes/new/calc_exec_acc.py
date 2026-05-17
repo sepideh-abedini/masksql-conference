@@ -42,10 +42,11 @@ class CalcExecAcc(PipelineStage):
         db_id = d.input.db_id
         self.count += 1
         try:
-            gold_res, gold_err = self.dbf.exec_query_sync(db_id, gold)
-            pred_res, err = self.dbf.exec_query_sync(db_id, pred)
+            gold_res, gold_err = self.dbf.execute_with_timeout(db_id, gold, 5)
+            pred_res, err = self.dbf.execute_with_timeout(db_id, pred, 5)
             gold_res = round_nums(gold_res)
             pred_res = round_nums(pred_res)
+            logger.trace(f"Query executed {d.idx}")
             if gold_res is None or gold_err is not None:
                 logger.error(f"Gold is wrong for {d.idx}!")
                 # raise RuntimeError()

@@ -5,6 +5,16 @@ from src.prompts.schema_link_prompt import SCHEMA_LINK_PROMPT
 from src.store.dp_repo import Datapoint
 from src.utils.llm_util import extract_object
 from loguru import logger
+from rapidfuzz import process, fuzz
+
+
+def find_most_similar(query, items):
+    match, score, _ = process.extractOne(
+        query,
+        items,
+        scorer=fuzz.ratio
+    )
+    return match, score
 
 
 @requires({'schema_items', 'values'})
@@ -31,8 +41,10 @@ class LinkSchema(PromptStage):
                             f"Invalid schema link {question_term} -> {si}, schema item not exists")
             else:
                 if not schema_item or schema_item.lower() not in [i.lower() for i in schema_items]:
-                    raise PipelineExecException(
-                        f"Invalid schema link {question_term} -> {schema_item}, schema item not exists")
+                    match, score = find_most_similar(schema_item.lower(), [i.lower() for i in schema_items])
+                    logger.error(f"Invalid schema link {question_term} -> {schema_item}, schema item not exists: most similar: {match} - {score}")
+                    continue
+                    # raise PipelineExecException(f"Invalid schema link {question_term} -> {schema_item}, schema item not exists: most similar: {match} - {score}")
             refined_links[question_term] = schema_item
         return refined_links
 
