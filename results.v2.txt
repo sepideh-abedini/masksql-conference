@@ -17,6 +17,7 @@ Problems:
 300 DS2:
 SLM             :      37.6 41
 MASK NEW-v3     :      59.6 63.6
+MASK NEW-v4     :      61.33 66.6
 LLM             :      70.3 75
 
 300 ORIG:

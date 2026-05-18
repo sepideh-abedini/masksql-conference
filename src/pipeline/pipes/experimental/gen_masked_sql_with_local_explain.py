@@ -20,6 +20,7 @@ class GenerateSymbolicSqlWithLocalExplain(PromptStage):
         row = dp.state
         symbolic_question = row.symbolic_question
         symbolic_schema = row.symbolic_schema
-        symbolic_local_sql = row.symbolic_local_sql
+        # symbolic_local_sql = row.symbolic_local_sql
+        symbolic_local_sql = ""
         return MASKED_GEN_SQL_WITH_LOCAL_EXPLAIN_PROMPT.format(question=symbolic_question, schema=symbolic_schema,
                                                                local_sql=symbolic_local_sql)

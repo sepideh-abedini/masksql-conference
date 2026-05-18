@@ -3,7 +3,6 @@ from src.pipeline.pipes.experimental.add_resd import AddResd
 from src.pipeline.pipes.experimental.add_symbolic_local_sql import AddSymbolicLocalSql
 from src.pipeline.pipes.experimental.construct_sql import ConstructSql
 from src.pipeline.pipes.experimental.copy_schema_links import CopySchemaLinks
-from src.pipeline.pipes.experimental.copy_schema_links_from_input import CopySchemaLinksFromGold
 from src.pipeline.pipes.experimental.fix_duplicates import FixDuplicates
 from src.pipeline.pipes.experimental.fix_invalid_col_refs import FixInvalidColumnReferences
 from src.pipeline.pipes.experimental.fix_literals import FixLiterals
@@ -19,7 +18,7 @@ from src.pipeline.pipes.new.exec_conc_sql import ExecuteConcreteSql
 from src.pipeline.pipes.new.link_db_id import LinkDbId
 from src.pipeline.pipes.new.link_explicit_refs import LinkExplicitRefs
 from src.pipeline.pipes.new.pad_step import Padder
-from src.pipeline.pipes.new.repair_sql import RepairSQL
+from src.pipeline.pipes.new.repair_sql import RepairSQL, PickSql
 from src.pipeline.pipes.new.symb_table import AddSymbolTable
 from src.pipeline.pipes.new.unmask import UnmaskInstructions
 from src.pipeline.pipes.utils.snapshot import Snapshot
@@ -52,6 +51,10 @@ STAGES = [
     RepairSQL,
     CalcExecAcc,
     FixDuplicates,
+    MatchLiteralsWithQuestion,
+    FixLiterals,
+    FixInvalidColumnReferences,
+    PickSql,
     MatchLiteralsWithQuestion,
     FixLiterals,
     FixInvalidColumnReferences,

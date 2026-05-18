@@ -3,7 +3,7 @@ from pydantic import BaseModel
 
 class State(BaseModel):
     db_schema: str | None = None
-    db_schema_orig: str | None = None
+    padded_db_schema: str | None = None
     schema_items: list[str] | None = None
     values: list[str] | None = None
     value_links: dict[str, str | list[str]] | None = None
@@ -37,3 +37,4 @@ class State(BaseModel):
     sql_instructions: str | None = None
     rea: int | None = None
     tc_original: list[str] | None = None
+    final_sql: str | None = None

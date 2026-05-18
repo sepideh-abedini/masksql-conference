@@ -4,7 +4,7 @@ from src.pipeline.stage import PipelineStage, requires, provides, StateUpdate
 from src.store.dp_repo import Datapoint, State
 
 
-@requires({'db_schema'})
+@requires({'padded_db_schema'})
 @provides({'actual_to_symbol'})
 class AddSymbolTable(PipelineStage):
 
@@ -20,7 +20,7 @@ class AddSymbolTable(PipelineStage):
 
     async def _process_internal(self, d: Datapoint) -> StateUpdate:
         row = d.state
-        schema = DatabaseSchema.from_yaml(row.db_schema)
+        schema = DatabaseSchema.from_yaml(row.padded_db_schema)
         tid = 1
         cid = 1
         symbol_to_actual = dict()

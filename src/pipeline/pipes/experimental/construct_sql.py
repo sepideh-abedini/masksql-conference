@@ -7,6 +7,7 @@ from src.conf.expr_conf_tpl import ExperimentConfig
 from src.db.parser import normalize_identifier, fix_inconsistent_column_names
 from src.db.sqlite_facade import SqliteFacade
 from src.pipeline.pipes.experimental.construct_sql_prompt import CONSTRUCT_SQL_PROMPT
+from src.pipeline.pipes.experimental.construct_sql_prompt_v2 import CONSTRUCT_SQL_PROMPT_V2
 from src.pipeline.pipes.llm.prompt_stage import PromptStage
 from src.pipeline.stage import requires, provides
 from src.store.dp_repo import Datapoint
@@ -37,9 +38,10 @@ class ConstructSql(PromptStage):
 
     def _get_prompt(self, dp: Datapoint):
         row = dp.state
+        question = dp.input.question
         schema = row.db_schema
         instructions = row.sql_instructions
-        prompt = CONSTRUCT_SQL_PROMPT.format(schema=schema, instructions=instructions)
+        prompt = CONSTRUCT_SQL_PROMPT_V2.format(question=question, schema=schema, instructions=instructions)
         return prompt
 
 

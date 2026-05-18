@@ -41,8 +41,16 @@ class ExperimentRunner:
             logger.info(f"\t Sub confs: {conf.idx}")
         self.plan = plan
 
+    def filter_dps(self, data: list[Datapoint]) -> list[Datapoint]:
+        bad_ids = set(read_json("bad_ids.json"))
+        # data = list(filter(lambda x: (x.input.idx if isinstance(x, Datapoint) else x['idx']) in bad_ids, data))
+        print(f"Data size: {len(data)}")
+        return data
+
     def read_data(self, conf: ExperimentConfig) -> list[Datapoint]:
         data = read_json(conf.questions_path)
+
+        data = self.filter_dps(data)
         data = data[:LIMIT]
         dps = []
         for d in data:
@@ -89,6 +97,8 @@ class ExperimentRunner:
     async def report(self):
         for conf in self.plan.confs:
             dps = self.data_repo.list_expr_dps(conf.idx)
+            dps = self.filter_dps(dps)
+            print("DPS for report:", len(dps))
             states = list(map(lambda dp: dp.state.dict(), dps))
             df = pd.DataFrame(states)
             logger.info(f"Experiment: {conf.idx}")

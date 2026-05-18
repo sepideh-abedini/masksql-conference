@@ -14,7 +14,7 @@ from src.store.dp_repo import Datapoint
 
 
 @requires({'db_schema'})
-@provides({'db_schema', 'db_schema_orig'})
+@provides({'padded_db_schema'})
 class Padder(PipelineStage):
     def __init__(self, conf: ExperimentConfig):
         super().__init__(conf)
@@ -84,7 +84,6 @@ class Padder(PipelineStage):
     async def _process_internal(self, d: Datapoint) -> StateUpdate:
         row = d.state
         schema = DatabaseSchema.from_yaml(row.db_schema)
-        db_schema_orig = schema.to_yaml()
         orig_seq = schema.col_seq
         cover = sorted(self.c)
         if seq_covers(orig_seq, cover):
@@ -93,7 +92,6 @@ class Padder(PipelineStage):
             padded_schema = schema
             logger.warning(f"{cover} doesnt cover {orig_seq}, skipping!")
         updates = {
-            'db_schema': padded_schema.to_yaml(),
-            'db_schema_orig': db_schema_orig,
+            'padded_db_schema': padded_schema.to_yaml()
         }
         return updates

@@ -1,12 +1,14 @@
 import re
+from src.db.sqlite_facade import SqliteFacade
 
 from loguru import logger
 
 from src.conf.expr_conf_tpl import ExperimentConfig
 from src.pipeline.pipes.experimental.repair_sql_prompt_v7 import REPAIR_SQL_PROMPT_V7
 from src.pipeline.pipes.llm.prompt_stage import PromptStage
-from src.pipeline.stage import requires, provides
+from src.pipeline.stage import requires, provides, StateUpdate
 from src.prompts.pick_sql_prompt import PICK_SQL_PROMPT_V1
+from src.prompts.pick_sql_prompt_v2 import PICK_SQL_PROMPT_V2
 from src.prompts.repair_sql_prompt import REPAIR_SQL_PROMPT_V6
 from src.store.dp_repo import Datapoint
 from src.utils.llm_util import extract_sql
@@ -59,46 +61,64 @@ def extract_num(text):
     return None
 
 
+@requires({'local_sql', 'concrete_sql', 'pred_sql'})
+@provides({'pred_sql'})
 class PickSql(PromptStage):
-
     def __init__(self, conf: ExperimentConfig):
-        super().__init__(conf, "pred_sql", conf.models.pick)
+        super().__init__(conf, conf.models.linking)
+        self.dbf = SqliteFacade(conf.database_dir)
+        self.state = dict()
 
     def _process_output(self, dp: Datapoint, output: str):
         row = dp.state
+        sqls = self.state[dp.idx]
         picked_idx = extract_num(output)
         if picked_idx is None:
             logger.error(f"Failed to num from: {output}")
-            return row['pred_sql']
+            return row.pred_sql
         picked_idx = int(picked_idx)
-        logger.info(f"PICKed: {picked_idx}")
-        sqls = row['sql_versions']
         if picked_idx >= len(sqls):
             logger.error(f"Invalid pick idx: {picked_idx}")
-            return row['pred_sql']
-        return sqls[picked_idx]
-
-    async def _process_internal(self, dp: Datapoint):
-        row = dp.state
-        eval_ = row['eval']
-        err = eval_['pred_err']
-        pred_res = eval_['pred']
-        if err is not None or is_result_empty(pred_res):
-            logger.info(f"Picking for idx: {row['idx']}")
-            return await super()._process_internal(dp)
-        return {}
+            return row.pred_sql
+        return sqls[picked_idx][0]
 
     def _get_prompt(self, dp: Datapoint):
         row = dp.state
-        question = row['question']
-        # schema = row['schema']
-        schema = row['orig_schema']
-        sqls = row['sql_versions']
-        queries = dict()
+        question = dp.input.question
+        schema = row.db_schema
+        sqls = self.state[dp.idx]
+        sql_options = dict()
+        sql_results = dict()
         for i, q in enumerate(sqls):
-            queries[i] = q
-        prompt = PICK_SQL_PROMPT_V1.format(question=question, schema=schema, queries=queries, options=queries.keys())
-        # print("\n\n\nPICK PROMPT\n")
-        # print(prompt)
-        # print("\n\n\nPICK PROMPT\n")
+            sql_options[i] = q[0]
+        for i, q in enumerate(sqls):
+            sql_results[i] = q[1]
+
+        prompt = PICK_SQL_PROMPT_V2.format(question=question, schema=schema,
+                                           queries=sql_options,
+                                           results=sql_results,
+                                           options=sql_options.keys())
         return prompt
+
+    async def _process_internal(self, d: Datapoint) -> StateUpdate:
+        row = d.state
+        db_id = d.input.db_id
+        queries = [row.local_sql, row.concrete_sql, row.pred_sql]
+
+        valid_qs = []
+        for q in queries:
+            q_res, q_err = self.dbf.execute_with_timeout(db_id, q, 15)
+            if q_err is None and q_res is not None and len(q_res) > 0:
+                valid_qs.append((q, q_res[:25]))
+
+        if len(valid_qs) == 1:
+            logger.info(f"Only one valid query for {d.idx}")
+            return {'pred_sql': valid_qs[0][0]}
+        if len(valid_qs) == 0:
+            logger.info(f"No valid query for {d.idx}")
+            return {'pred_sql': row.pred_sql}
+
+        self.state[d.idx] = valid_qs
+
+        logger.info(f"Picking from {len(valid_qs)} options for {d.idx}")
+        return await super()._process_internal(d)
