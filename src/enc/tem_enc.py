@@ -31,7 +31,7 @@ class TemEncryptor(Encryptor):
         for encryptor in [self.table_encryptor, self.column_encryptor, self.literal_encryptor]:
             encryptor.per_word_epsilon = per_word_epsilon
 
-    def encrypt_table(self, table: str) -> str:
+    def _encrypt_table_internal(self, table: str) -> str:
         table_enc = self.table_encryptor.enc(table)
         self.table_decs[table_enc] = table
         return table_enc
@@ -41,7 +41,7 @@ class TemEncryptor(Encryptor):
             raise ValueError(f"'{table}' is not decryption.")
         return self.table_decs[table]
 
-    def encrypt_column(self, column: str) -> str:
+    def _encrypt_column_internal(self, column: str) -> str:
         column_enc = self.column_encryptor.enc(column)
         self.column_decs[column_enc] = column
         return column_enc
@@ -51,7 +51,7 @@ class TemEncryptor(Encryptor):
             raise ValueError(f"'{column}' is not decryption.")
         return self.column_decs[column]
 
-    def encrypt_literal(self, literal: str) -> str:
+    def _encrypt_literal_internal(self, literal: str) -> str:
         literal_enc = self.literal_encryptor.enc(literal)
         self.literal_decs[literal_enc] = literal
         return literal_enc

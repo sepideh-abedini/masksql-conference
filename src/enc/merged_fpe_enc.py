@@ -58,19 +58,19 @@ class MergedPreemptEncryptor(Encryptor):
                 return domain.get_str(idx_dec)
             pad_idx = idx_dec_str
 
-    def encrypt_table(self, table_name: str) -> str:
+    def _encrypt_table_internal(self, table_name: str) -> str:
         return self.encrypt_str(table_name, self.domain)
 
     def decrypt_table(self, table: str) -> str:
         return self.decrypt_str(table, self.domain)
 
-    def encrypt_column(self, column_name: str) -> str:
+    def _encrypt_column_internal(self, column_name: str) -> str:
         return self.encrypt_str(column_name, self.domain)
 
     def decrypt_column(self, column_name: str) -> str:
         return self.decrypt_str(column_name, self.domain)
 
-    def encrypt_literal(self, literal: str) -> str:
+    def _encrypt_literal_internal(self, literal: str) -> str:
         return self.encrypt_str(literal, self.domain)
 
     def decrypt_literal(self, literal: str) -> str:

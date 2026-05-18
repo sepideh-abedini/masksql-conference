@@ -24,19 +24,19 @@ class HashEncryptor(Encryptor):
     def decrypt_str(self, h: str):
         return self.mapping[h]
 
-    def encrypt_table(self, table: str) -> str:
+    def _encrypt_table_internal(self, table: str) -> str:
         return self.encrypt_str(table)
 
     def decrypt_table(self, table: str) -> str:
         return self.decrypt_str(table)
 
-    def encrypt_column(self, column: str) -> str:
+    def _encrypt_column_internal(self, column: str) -> str:
         return self.encrypt_str(column)
 
     def decrypt_column(self, column: str) -> str:
         return self.decrypt_str(column)
 
-    def encrypt_literal(self, literal: str) -> str:
+    def _encrypt_literal_internal(self, literal: str) -> str:
         return self.encrypt_str(literal)
 
     def decrypt_literal(self, literal: str) -> str:

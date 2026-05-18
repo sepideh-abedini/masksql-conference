@@ -6,7 +6,7 @@ from src.pipeline.stage import PipelineStage, requires, provides, StateUpdate
 from src.store.dp_repo import Datapoint, State
 
 
-@requires({'padded_db_schema'})
+@requires({'padded_db_schema', 'actual_to_symbol'})
 @provides({'symbolic_schema', 'symbol_to_actual'})
 class AddSymbolicSchema(PipelineStage):
 

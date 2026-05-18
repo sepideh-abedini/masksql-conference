@@ -3,8 +3,10 @@ from typing import Dict, Union, List, Tuple, Any
 from loguru import logger
 
 from src.conf.expr_conf_tpl import ExperimentConfig
+from src.enc.encryptor import Encryptor
+from src.enc.encryptor_factory import EncryptorFactory
 from src.pipeline.stage import PipelineStage, StateUpdate, requires, provides
-from src.store.dp_repo import Datapoint, State
+from src.store.dp_repo import Datapoint
 from src.utils.utils import replace_str_punc
 
 
@@ -13,8 +15,7 @@ from src.utils.utils import replace_str_punc
 class AddSymbolicQuestion(PipelineStage):
     def __init__(self, conf: ExperimentConfig):
         super().__init__(conf)
-        # self.su = StringUtils()
-        self.su = None
+        self.enc_factory = EncryptorFactory(conf)
 
     def get_symbol(self, schema_items: Union[List[str], str], symbol_table: Dict[str, str]) -> str:
         if not isinstance(schema_items, list):
@@ -32,17 +33,14 @@ class AddSymbolicQuestion(PipelineStage):
         symbol = self.get_symbol(schema_items, symbol_table)
         if symbol is None:
             logger.error(f"Symbol is none for {schema_items}")
-        if lemma:
-            symbolic_question = self.su.replace_str_lemma(question, question_term, symbol)
-        else:
-            symbolic_question = replace_str_punc(question, question_term, symbol)
+        symbolic_question = replace_str_punc(question, question_term, symbol)
         return symbolic_question, symbol
 
-    def symbolize_value(self, question: str, question_term: str, col_refs: str | List[str],
+    def symbolize_value(self, encryptor: Encryptor, question: str, question_term: str, col_refs: str | List[str],
                         updated_schema_links: Dict[str, str],
                         filtered_value_links: Dict[str, str],
                         symbol_table: Dict[str, str], lemma: bool) -> Tuple[str, str]:
-        value_symbol = f"[V{self.vid}]"
+        value_symbol = encryptor.encrypt_literal(question_term)
         if not isinstance(col_refs, list):
             col_refs = [col_refs]
         column_symbols = []
@@ -53,7 +51,6 @@ class AddSymbolicQuestion(PipelineStage):
                 column_symbol = col_ref
             column_symbols.append(column_symbol)
         column_symbol = ",".join(column_symbols)
-        self.vid += 1
         evidence = f"{value_symbol} is a value of the column {column_symbol}"
         self.value_dict[value_symbol] = question_term
         if lemma:
@@ -92,7 +89,7 @@ class AddSymbolicQuestion(PipelineStage):
 
     async def _process_internal(self, d: Datapoint) -> StateUpdate:
         row = d.state
-        self.vid = 1
+        encryptor = self.enc_factory.create()
         self.value_dict = dict()
         filtered_schema_links = row.schema_links
         schema_links = row.schema_links
@@ -125,9 +122,11 @@ class AddSymbolicQuestion(PipelineStage):
             schema_items = filtered_value_links[question_term]
             try:
                 prev_q = symbolic_question
-                symbolic_question, symbol = self.symbolize_value(symbolic_question, question_term, schema_items,
-                                                                 updated_schema_links,
-                                                                 filtered_value_links, symbol_table, lemma=False)
+                symbolic_question, symbol = self.symbolize_value(
+                    encryptor,
+                    symbolic_question, question_term, schema_items,
+                    updated_schema_links,
+                    filtered_value_links, symbol_table, lemma=False)
                 if prev_q != symbolic_question:
                     masked_terms[question_term] = symbol
                     masked_to_link[question_term] = schema_items

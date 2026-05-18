@@ -2,9 +2,7 @@ from src.pipeline.pipes.experimental.add_filtered_schema import AddFilteredSchem
 from src.pipeline.pipes.experimental.add_resd import AddResd
 from src.pipeline.pipes.experimental.add_symbolic_local_sql import AddSymbolicLocalSql
 from src.pipeline.pipes.experimental.construct_sql import ConstructSql
-from src.pipeline.pipes.experimental.copy_field import copy_from_input, copy_from_state
 from src.pipeline.pipes.experimental.copy_schema_links import CopySchemaLinks
-from src.pipeline.pipes.experimental.copy_schema_links_from_input import CopySchemaLinksFromGold
 from src.pipeline.pipes.experimental.fix_duplicates import FixDuplicates
 from src.pipeline.pipes.experimental.fix_invalid_col_refs import FixInvalidColumnReferences
 from src.pipeline.pipes.experimental.fix_literals import FixLiterals

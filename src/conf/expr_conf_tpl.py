@@ -27,6 +27,7 @@ class StaticConf(BaseModel):
     epsilon: float | None = None
     beta: float | None = None
     gamma: float | None = None
+    encryption: str = "mask"
 
     @property
     def questions_path(self):
@@ -54,7 +55,6 @@ class StaticConf(BaseModel):
 
 
 class DynamicConf(BaseModel):
-    encryption: str = "mask"
     x: list[int]
 
 

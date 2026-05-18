@@ -2,26 +2,28 @@ from abc import ABC, abstractmethod
 
 
 class Encryptor(ABC):
-    @abstractmethod
+    def normalize_str(self, s: str) -> str:
+        return s.strip().strip("[]").strip("'").strip("\"").strip("%").lower()
+
     def encrypt_table(self, table: str) -> str:
-        pass
+        table_normalized = self.normalize_str(table)
+        return self._encrypt_table_internal(table_normalized)
 
-    @abstractmethod
-    def decrypt_table(self, table: str) -> str:
-        pass
-
-    @abstractmethod
     def encrypt_column(self, column: str) -> str:
-        pass
+        column_normalized = self.normalize_str(column)
+        return self._encrypt_column_internal(column_normalized)
 
-    @abstractmethod
-    def decrypt_column(self, column: str) -> str:
-        pass
-
-    @abstractmethod
     def encrypt_literal(self, literal: str) -> str:
+        literal_normalized = self.normalize_str(literal)
+        return self._encrypt_literal_internal(literal_normalized)
+
+    def _encrypt_table_internal(self, table: str) -> str:
         pass
 
     @abstractmethod
-    def decrypt_literal(self, literal: str) -> str:
+    def _encrypt_column_internal(self, column: str) -> str:
+        pass
+
+    @abstractmethod
+    def _encrypt_literal_internal(self, literal: str) -> str:
         pass
