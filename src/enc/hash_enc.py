@@ -1,6 +1,7 @@
 import hashlib
 
 from src.enc.encryptor import Encryptor
+from loguru import logger
 
 
 def get_hash(s: str, trunc: int = 8) -> str:
@@ -11,6 +12,7 @@ def get_hash(s: str, trunc: int = 8) -> str:
 class HashEncryptor(Encryptor):
     def __init__(self):
         self.mapping = dict()
+        logger.info("Hash Encryptor initialized")
 
     def encrypt_str(self, s: str):
         h = get_hash(s)
@@ -27,17 +29,8 @@ class HashEncryptor(Encryptor):
     def _encrypt_table_internal(self, table: str) -> str:
         return self.encrypt_str(table)
 
-    def decrypt_table(self, table: str) -> str:
-        return self.decrypt_str(table)
-
     def _encrypt_column_internal(self, column: str) -> str:
         return self.encrypt_str(column)
 
-    def decrypt_column(self, column: str) -> str:
-        return self.decrypt_str(column)
-
     def _encrypt_literal_internal(self, literal: str) -> str:
         return self.encrypt_str(literal)
-
-    def decrypt_literal(self, literal: str) -> str:
-        return self.decrypt_str(literal)

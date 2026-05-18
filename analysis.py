@@ -23,9 +23,11 @@ Correct Query Result: {llm_res}
 
 store = DatapointRepository()
 
-direct_dps = store.list_expr_dps("direct-llm")
+# direct_dps = store.list_expr_dps("direct-llm")
+# mask_dps = store.list_expr_dps("mask-new")
 
-mask_dps = store.list_expr_dps("mask-new")
+direct_dps = store.list_expr_dps("mask-new-orig")
+mask_dps = store.list_expr_dps("mask-new-tmp-hash-orig")
 
 print("mask", len(mask_dps))
 print("direct", len(direct_dps))
@@ -40,9 +42,15 @@ temp_repo = TempRepo()
 async def main():
     bads = 0
     bad_ids = set()
+
+    total = len(mask_dps)
+    print("Masked: ", sum(map(lambda x: x.state.exec_acc, mask_dps)) / total)
+    print("Direct: ", sum(map(lambda x: x.state.exec_acc, direct_dps)) / total)
+
+
     for dp in mask_dps:
         dp2 = direct_map[dp.input.idx]
-        if dp.state.rea == 0 and dp2.state.rea == 1:
+        if dp.state.exec_acc == 0 and dp2.state.exec_acc == 1:
             # if dp.state.pred_err is None:
             #     continue
             stored_data = temp_repo.read(dp.input.idx)

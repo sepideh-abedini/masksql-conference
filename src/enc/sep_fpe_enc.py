@@ -2,10 +2,10 @@ import os
 
 from loguru import logger
 from pyfpe_ff3 import FF3Cipher
-from src.preempt.encryptor import Encryptor
-from src.preempt.string_repo import StringRepo
 
 from src.conf.expr_conf_tpl import ExperimentConfig
+from src.enc.encryptor import Encryptor
+from src.enc.string_repo import StringRepo
 
 
 def pad_num(i: int, size: int) -> str:
@@ -22,7 +22,7 @@ KEY = "EF4359D8D580AA4F7F036D6F04FC6A94"
 TWEAK = "D8E7920AFA330A73"
 
 
-class PreemptEncryptor(Encryptor):
+class FpeEncryptor(Encryptor):
     table_domain: StringRepo
 
     def __init__(self, conf: ExperimentConfig):
@@ -32,6 +32,8 @@ class PreemptEncryptor(Encryptor):
         self.column_domain = StringRepo.create(os.path.join(conf.domain_dir, "columns.json"), pad_prefix="pad_col",
                                                pad_count=100)
         self.literal_domain = StringRepo.create(os.path.join(conf.domain_dir, "literals.json"))
+        for domain in [self.table_domain, self.column_domain, self.literal_domain]:
+            logger.info(f"Domain size: {domain.size}")
         self.cipher_fn = FF3Cipher(KEY, TWEAK, allow_small_domain=True, radix=10)
 
     def encrypt_str_unsafe(self, s: str, domain: StringRepo) -> str:
@@ -72,19 +74,19 @@ class PreemptEncryptor(Encryptor):
         assert idx_dec < domain.size
         return domain.get_str(idx_dec)
 
-    def encrypt_table(self, table_name: str) -> str:
+    def _encrypt_table_internal(self, table_name: str) -> str:
         return self.encrypt_str(table_name, self.table_domain)
 
     def decrypt_table(self, table: str) -> str:
         return self.decrypt_str(table, self.table_domain)
 
-    def encrypt_column(self, column_name: str) -> str:
+    def _encrypt_column_internal(self, column_name: str) -> str:
         return self.encrypt_str(column_name, self.column_domain)
 
     def decrypt_column(self, column_name: str) -> str:
         return self.decrypt_str(column_name, self.column_domain)
 
-    def encrypt_literal(self, literal: str) -> str:
+    def _encrypt_literal_internal(self, literal: str) -> str:
         return self.encrypt_str(literal, self.literal_domain)
 
     def decrypt_literal(self, literal: str) -> str:

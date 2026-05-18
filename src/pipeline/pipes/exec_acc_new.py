@@ -42,7 +42,7 @@ STAGES = [
     AddSymbolTable,
     AddSymbolicSchema,
     AddSymbolicQuestion,
-    AddSymbolicLocalSql,
+    # AddSymbolicLocalSql,
     GenerateSymbolicSqlWithLocalExplain,
     UnmaskInstructions,
     ConstructSql,

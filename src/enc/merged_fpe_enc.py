@@ -22,7 +22,7 @@ KEY = "EF4359D8D580AA4F7F036D6F04FC6A94"
 TWEAK = "D8E7920AFA330A73"
 
 
-class MergedPreemptEncryptor(Encryptor):
+class MergedFpeEncryptor(Encryptor):
     domain: StringRepo
 
     def __init__(self, conf: ExperimentConfig):

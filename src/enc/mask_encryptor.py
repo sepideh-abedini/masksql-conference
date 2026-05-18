@@ -1,4 +1,5 @@
 from src.enc.encryptor import Encryptor
+from loguru import logger
 
 
 class MaskEncryptor(Encryptor):
@@ -10,6 +11,7 @@ class MaskEncryptor(Encryptor):
         self.tid = 1
         self.cid = 1
         self.vid = 1
+        logger.info("Mask Encryptor initialized")
 
     def _encrypt_table_internal(self, table: str) -> str:
         symbol = f"[T{self.tid}]"

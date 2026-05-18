@@ -7,7 +7,7 @@ from src.pipeline.stage import requires, provides
 from src.store.dp_repo import Datapoint
 
 
-@requires({'symbolic_question', 'symbolic_schema', 'symbolic_local_sql'})
+@requires({'symbolic_question', 'symbolic_schema'})
 @provides({'symbolic_sql_instructions'})
 class GenerateSymbolicSqlWithLocalExplain(PromptStage):
     def __init__(self, conf: ExperimentConfig):

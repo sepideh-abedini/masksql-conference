@@ -34,6 +34,8 @@ class UnmaskInstructions(PipelineStage):
 
         for symbol, name in symbol_to_actual.items():
             if "." not in symbol:
+                if "[" not in symbol and "]" not in symbol:
+                    sql_instructions = replace_str_punc(sql_instructions, f"[{symbol}]", name)
                 sql_instructions = replace_str_punc(sql_instructions, symbol, name)
 
         for symbol, name in symbol_to_actual.items():
