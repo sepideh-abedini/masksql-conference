@@ -1,4 +1,7 @@
 import re
+
+from src.db.parser import iterate_scopes, traverse_sql
+from src.db.schema_repo import DatabaseSchema
 from src.db.sqlite_facade import SqliteFacade
 
 from loguru import logger
@@ -81,6 +84,16 @@ class PickSql(PromptStage):
             logger.error(f"Invalid pick idx: {picked_idx}")
             return row.pred_sql
         return sqls[picked_idx][0]
+
+    def mask_sql(self, d: Datapoint, sql: str) -> str | None:
+        try:
+            schema = DatabaseSchema.from_yaml(d.state.db_schema)
+            full_sql = iterate_scopes(sql, schema)
+            symbolic_sql = traverse_sql(full_sql, d.state.actual_to_symbol)
+            return symbolic_sql
+        except Exception as e:
+            logger.error(f"Failed to add symbolic local sql: {e}, \n sql={sql}")
+            return None
 
     def _get_prompt(self, dp: Datapoint):
         row = dp.state

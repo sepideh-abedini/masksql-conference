@@ -1,7 +1,7 @@
-idx: mask-new
+idx: mask-new-orig
 static:
   pipe: exec_acc_new
-  ds: 'bird_300_alt'
+  ds: 'bird_300_orig'
   schema_options: 50
   models:
     linking: "qwen/qwen-2.5-7b-instruct@preset/qwen"

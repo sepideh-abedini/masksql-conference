@@ -66,7 +66,8 @@ async def main():
             print('LLM :', dp2.state.pred_res)
             prompt = PROMPT.format(question=dp.input.question, mask=dp.state.pred_sql, llm=dp2.state.pred_sql,
                                    mask_res=dp.state.pred_res, llm_res=dp2.state.pred_res)
-            res = await send_prompt(prompt, model="anthropic/claude-sonnet-4.6")
+            # res = await send_prompt(prompt, model="anthropic/claude-sonnet-4.6")
+            res = "UNKNOWN"
             print("ERR: ", dp.state.pred_err)
             print("analysis:", res)
             new_data = {

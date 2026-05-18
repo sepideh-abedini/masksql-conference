@@ -14,6 +14,7 @@ from pydantic import BaseModel, Field
 class ModelsConfig(BaseModel):
     linking: str
     sql_gen: str
+    ultimate: str = "anthropic/claude-opus-4.7"
 
 
 class StaticConf(BaseModel):
