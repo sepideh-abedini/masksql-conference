@@ -2,7 +2,7 @@ idx: direct-llm-orig
 static:
   #  pipe: exec_acc_old
   pipe: direct
-  #  ds: 'bird_300_alt'
+#  ds: 'bird_300_alt'
   ds: 'bird_300_orig'
   schema_options: 50
   models:
@@ -11,9 +11,5 @@ static:
   direct: llm
 
 dynamic:
-  x1:
-    - y2
-  x2:
-    - z1
-  x3:
-    - k1
+  x:
+    - 1

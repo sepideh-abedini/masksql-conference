@@ -1,12 +1,13 @@
 import numpy as np
 from loguru import logger
 
-from src.old.preempt.lm_enc_new import LmEmbedderNew
+from src.enc.embedder.lm_embedder import LmEuclidianEmbedder
+from src.enc.string_repo import normalize_str
 
 
-class TemEncryptor:
+class TemBeta:
     def __init__(self, per_word_epsilon, beta, vocab_path: str):
-        self.embedder = LmEmbedderNew(vocab_path)
+        self.embedder = LmEuclidianEmbedder(vocab_path)
         self.per_word_epsilon = per_word_epsilon
         self.beta = beta
         self.gamma = self.calculate_gamma()
@@ -54,6 +55,7 @@ class TemEncryptor:
         return -1
 
     def enc_near(self, word):
+        word = normalize_str(word)
         distances = self.embedder.get_all_distances_for(word)
         logger.debug(f"Max dist: {np.max(distances)}")
         logger.debug(f"Min dist: {np.min(distances)}")

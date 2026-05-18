@@ -3,8 +3,9 @@ import os
 from loguru import logger
 from pyfpe_ff3 import FF3Cipher
 
-from src.old.preempt.encryptor import Encryptor
-from src.old.preempt.string_repo import StringRepo, merge_domains
+from src.conf.expr_conf_tpl import ExperimentConfig
+from src.enc.encryptor import Encryptor
+from src.enc.string_repo import StringRepo, merge_domains
 
 
 def pad_num(i: int, size: int) -> str:
@@ -20,19 +21,17 @@ def unpad(s: str) -> int:
 KEY = "EF4359D8D580AA4F7F036D6F04FC6A94"
 TWEAK = "D8E7920AFA330A73"
 
-script_dir = os.path.dirname(os.path.abspath(__file__))
-
 
 class MergedPreemptEncryptor(Encryptor):
     domain: StringRepo
 
-    def __init__(self):
+    def __init__(self, conf: ExperimentConfig):
         logger.info("*" * 10 + "USING MERGED DOMAIN PREEMPT ENCRYPTION" + "*" * 10)
-        table_domain = StringRepo.create(os.path.join(script_dir, "domain/tables.json"), pad_prefix="pad_table",
+        table_domain = StringRepo.create(os.path.join(conf.domain_dir, "tables.json"), pad_prefix="pad_table",
                                          pad_count=75)
-        column_domain = StringRepo.create(os.path.join(script_dir, "domain/columns.json"), pad_prefix="pad_col",
+        column_domain = StringRepo.create(os.path.join(conf.domain_dir, "columns.json"), pad_prefix="pad_col",
                                           pad_count=100)
-        literal_domain = StringRepo.create(os.path.join(script_dir, "domain/literals.json"))
+        literal_domain = StringRepo.create(os.path.join(conf.domain_dir, "literals.json"))
         domain = merge_domains(table_domain, column_domain)
         domain = merge_domains(domain, literal_domain)
         self.domain = domain

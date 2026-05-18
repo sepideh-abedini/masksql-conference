@@ -1,11 +1,6 @@
 import hashlib
-import os
 
-from loguru import logger
-from src.pipe.processor.mask_options import MaskParams
-from src.preempt.encryptor import Encryptor
-
-SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+from src.enc.encryptor import Encryptor
 
 
 def get_hash(s: str, trunc: int = 8) -> str:
@@ -14,8 +9,7 @@ def get_hash(s: str, trunc: int = 8) -> str:
 
 
 class HashEncryptor(Encryptor):
-    def __init__(self, params: MaskParams):
-        logger.info("*" * 10 + "USING HASH ENCRYPTION" + "*" * 10)
+    def __init__(self):
         self.mapping = dict()
 
     def encrypt_str(self, s: str):

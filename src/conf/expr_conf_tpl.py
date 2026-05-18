@@ -23,6 +23,10 @@ class StaticConf(BaseModel):
     schema_options: int
     models: ModelsConfig
     direct: str | None = None
+    domain_dir: str = "data/domain"
+    epsilon: float | None = None
+    beta: float | None = None
+    gamma: float | None = None
 
     @property
     def questions_path(self):
@@ -50,16 +54,13 @@ class StaticConf(BaseModel):
 
 
 class DynamicConf(BaseModel):
-    x1: list[str] = []
-    x2: list[str] = []
-    x3: list[str] = []
+    encryption: str = "mask"
+    x: list[int]
 
 
 class ExperimentConfig(StaticConf):
     idx: str
-    x1: str
-    x2: str
-    x3: str
+    x: int
 
 
 class ExperimentConfigTemplate(BaseModel):

@@ -1,7 +1,7 @@
 import numpy as np
 import tqdm
 
-from src.preempt.embedder import Embedder
+from src.enc.embedder.embedder import Embedder
 
 
 def normalize(x):

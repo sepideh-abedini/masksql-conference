@@ -2,32 +2,34 @@ import os
 
 from loguru import logger
 
-from src.pipe.processor.mask_options import MaskParams
-from src.preempt.encryptor import Encryptor
-from src.preempt.madlib import Madlib
-
-SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+from src.conf.expr_conf_tpl import ExperimentConfig
+from src.enc.encryptor import Encryptor
+from src.enc.tem_gamma import TemGamma
 
 
-class MadlibEncryptor(Encryptor):
-    def __init__(self, params: MaskParams):
+class TemEncryptor(Encryptor):
+    def __init__(self, conf: ExperimentConfig):
         logger.info("*" * 10 + "USING DP ENCRYPTION" + "*" * 10)
-        logger.info("*" * 10 + f"EPSILON = {params.epsilon}" + "*" * 10)
-        logger.info("*" * 10 + f"BETA = {params.beta}" + "*" * 10)
-        tables_vocab_path = os.path.join(SCRIPT_DIR, "domain/tables.padded.json")
-        columns_vocab_path = os.path.join(SCRIPT_DIR, "domain/columns.padded.json")
-        literal_vocab_path = os.path.join(SCRIPT_DIR, "domain/literals.json")
-        self.table_encryptor = Madlib(vocab_path=tables_vocab_path, per_word_epsilon=params.epsilon)
-        self.column_encryptor = Madlib(vocab_path=columns_vocab_path, per_word_epsilon=params.epsilon)
-        self.literal_encryptor = Madlib(vocab_path=literal_vocab_path, per_word_epsilon=params.epsilon)
+        logger.info("*" * 10 + f"EPSILON = {conf.epsilon}" + "*" * 10)
+        logger.info("*" * 10 + f"BETA = {conf.beta}" + "*" * 10)
+        tables_vocab_path = os.path.join(conf.domain_dir, "tables.padded.json")
+        columns_vocab_path = os.path.join(conf.domain_dir, "columns.padded.json")
+        literal_vocab_path = os.path.join(conf.domain_dir, "literals.json")
+        self.table_encryptor = TemGamma(vocab_path=tables_vocab_path, per_word_epsilon=conf.epsilon,
+                                        gamma=conf.gamma)
+        self.column_encryptor = TemGamma(vocab_path=columns_vocab_path, per_word_epsilon=conf.epsilon,
+                                         gamma=conf.gamma)
+        self.literal_encryptor = TemGamma(vocab_path=literal_vocab_path, per_word_epsilon=conf.epsilon,
+                                          gamma=conf.gamma)
         self.table_decs = {}
         self.column_decs = {}
         self.literal_decs = {}
-        logger.info(f"MADLIB encryptor initialized.")
-
 
     def set_per_word_epsilon(self, epsilon: float, num_words: int):
-        logger.info(f"Using PER WORD EPSILON MADLIB {self.table_encryptor.per_word_epsilon}")
+        per_word_epsilon = epsilon / num_words
+        logger.debug(f"Using PER WORD EPSILON {per_word_epsilon} = {epsilon}/{num_words}")
+        for encryptor in [self.table_encryptor, self.column_encryptor, self.literal_encryptor]:
+            encryptor.per_word_epsilon = per_word_epsilon
 
     def encrypt_table(self, table: str) -> str:
         table_enc = self.table_encryptor.enc(table)

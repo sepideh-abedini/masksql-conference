@@ -5,6 +5,8 @@ from pyfpe_ff3 import FF3Cipher
 from src.preempt.encryptor import Encryptor
 from src.preempt.string_repo import StringRepo
 
+from src.conf.expr_conf_tpl import ExperimentConfig
+
 
 def pad_num(i: int, size: int) -> str:
     return str(i).zfill(size)
@@ -19,19 +21,17 @@ def unpad(s: str) -> int:
 KEY = "EF4359D8D580AA4F7F036D6F04FC6A94"
 TWEAK = "D8E7920AFA330A73"
 
-script_dir = os.path.dirname(os.path.abspath(__file__))
-
 
 class PreemptEncryptor(Encryptor):
     table_domain: StringRepo
 
-    def __init__(self):
+    def __init__(self, conf: ExperimentConfig):
         logger.info("*" * 10 + "USING SEPARATE DOMAIN PREEMPT ENCRYPTION" + "*" * 10)
-        self.table_domain = StringRepo.create(os.path.join(script_dir, "domain/tables.json"), pad_prefix="pad_table",
+        self.table_domain = StringRepo.create(os.path.join(conf.domain_dir, "tables.json"), pad_prefix="pad_table",
                                               pad_count=75)
-        self.column_domain = StringRepo.create(os.path.join(script_dir, "domain/columns.json"), pad_prefix="pad_col",
+        self.column_domain = StringRepo.create(os.path.join(conf.domain_dir, "columns.json"), pad_prefix="pad_col",
                                                pad_count=100)
-        self.literal_domain = StringRepo.create(os.path.join(script_dir, "domain/literals.json"))
+        self.literal_domain = StringRepo.create(os.path.join(conf.domain_dir, "literals.json"))
         self.cipher_fn = FF3Cipher(KEY, TWEAK, allow_small_domain=True, radix=10)
 
     def encrypt_str_unsafe(self, s: str, domain: StringRepo) -> str:

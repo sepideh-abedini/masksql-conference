@@ -13,14 +13,19 @@ Problems:
 - Bad Aggregation
 
 
-
+********************************************************************
+LATEST RESULTS:
 300 DS2:
 SLM             :      37.6 41
 MASK NEW-v3     :      59.6 63.6
 MASK NEW-v4     :      63   69
+MASK NEW-v4     :      61   66
+MASK NEW-v4     :      63   69 [GOLD LINKS, No Pad]
 LLM             :      70.3 75
 
 300 ORIG:
-SLM             :      35.3 40.6
-MASK NEW-v3     :      55.33 64.66
-LLM             :      61.33 70.66
+SLM             :      37.0 42.3
+MASK NEW-v3     :      49.33 56
+MASK NEW-v4     :      53.33 60.00
+MASK NEW-v4     :      55.33 64.66 [Gold Links, No Pad]
+LLM             :      61.33 69.66

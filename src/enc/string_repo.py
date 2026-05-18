@@ -1,10 +1,11 @@
 import math
 
 from natsort import natsorted
-from ut.json_utils import read_json, write_json
+
+from src.utils.json_utils import write_json, read_json
 
 
-def normalize(s: str) -> str:
+def normalize_str(s: str) -> str:
     return s.strip().strip("'").strip("\"").strip("%").lower()
 
 
@@ -37,7 +38,7 @@ class StringRepo:
         return pads
 
     def get_idx(self, s: str) -> int:
-        s = normalize(s)
+        s = normalize_str(s)
         # s = s.lower().strip()
         return self.reverse[s]
 

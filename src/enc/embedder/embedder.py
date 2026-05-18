@@ -6,7 +6,7 @@ import numpy as np
 from loguru import logger
 from sentence_transformers import SentenceTransformer
 
-from ut.json_utils import read_json
+from src.utils.json_utils import read_json
 
 
 class Embedder(ABC):
