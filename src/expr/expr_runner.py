@@ -14,8 +14,6 @@ from loguru import logger
 
 from src.utils.time_utils import Timer, timed
 
-LIMIT = int(os.environ.get("LIMIT", "5"))
-
 MAX_CONC = int(os.environ.get("MAX_CONC", "10"))
 
 
@@ -25,14 +23,15 @@ class ExperimentRunner:
     data_repo: DatapointRepository
 
     def __init__(self, conf_path: str):
-        tpl = ExperimentConfigTemplate.load(conf_path)
-        confs = tpl.instances()
         self.conf_repo = ConfigRepository()
         self.data_repo = DatapointRepository()
+
+        tpl = ExperimentConfigTemplate.load(conf_path)
         plan = self.conf_repo.read(tpl.idx)
         if plan:
             logger.info(f"Plan exists for {tpl.idx} created@{plan.created}")
         else:
+            confs = tpl.instances(self.data_repo)
             plan = ExperimentPlan(idx=tpl.idx, template=tpl, confs=confs)
             self.conf_repo.create(plan)
             logger.info(f"New plan created for {tpl.idx}")
@@ -40,24 +39,6 @@ class ExperimentRunner:
         for conf in plan.confs:
             logger.info(f"\t Sub confs: {conf.idx}")
         self.plan = plan
-
-    def filter_dps(self, data: list[Datapoint]) -> list[Datapoint]:
-        bad_ids = set(read_json("bad_ids.json"))
-        # data = list(filter(lambda x: (x.input.idx if isinstance(x, Datapoint) else x['idx']) in bad_ids, data))
-        print(f"Data size: {len(data)}")
-        return data
-
-    def read_data(self, conf: ExperimentConfig) -> list[Datapoint]:
-        data = read_json(conf.questions_path)
-
-        data = self.filter_dps(data)
-        data = data[:LIMIT]
-        dps = []
-        for d in data:
-            dp = Datapoint(eid=conf.idx, did=d['idx'], input=d, state=dict())
-            dps.append(dp)
-        logger.info(f"[{conf.idx}] Num datapoints: {len(dps)}")
-        return dps
 
     def get_pipeline(self, conf: ExperimentConfig) -> Pipeline:
         pipe_factory = PipelineFactory()
@@ -71,7 +52,6 @@ class ExperimentRunner:
     @timed
     async def run_expr(self, conf: ExperimentConfig):
         logger.info(f"[{conf.idx}] Running experiment")
-        dps = self.read_data(conf)
         pipe = self.get_pipeline(conf)
         # await apply_async(pipe.run, dps, desc="Running pipeline")
         tasks = []
@@ -81,8 +61,11 @@ class ExperimentRunner:
             async with semaphore:
                 return await pipe.run(dp)
 
+        dps = self.data_repo.read_ids(conf.dp_ids)
+
         for dp in dps:
             tasks.append(run_limited(dp))
+
         results = await tqdm_asyncio.gather(
             *tasks,
             total=len(tasks),

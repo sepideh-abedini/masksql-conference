@@ -29,3 +29,16 @@ def timed(fn):
             logger.info(f"{fn.__name__} took {elapsed:.2f}s")
 
     return wrapper
+
+
+def timed_sync(fn):
+    @wraps(fn)
+    def wrapper(*args, **kwargs):
+        timer = Timer.start()
+        try:
+            return fn(*args, **kwargs)
+        finally:
+            elapsed = timer.lap()
+            logger.info(f"{fn.__name__} took {elapsed:.2f}s")
+
+    return wrapper

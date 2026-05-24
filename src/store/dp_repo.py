@@ -2,6 +2,7 @@ import redis
 from pydantic import BaseModel
 
 from src.store.state import State
+from src.utils.time_utils import timed, timed_sync
 
 
 class InputData(BaseModel):
@@ -17,6 +18,7 @@ class InputData(BaseModel):
 class Datapoint(BaseModel):
     eid: str
     did: str
+    order: int
     stage: int = 0
     input: InputData
     state: State = State()
@@ -76,3 +78,12 @@ class DatapointRepository:
 
     def delete(self, idx: str) -> bool:
         return self.r.delete(idx) > 0
+
+    @timed_sync
+    def read_ids(self, dp_ids: list[str]) -> list[Datapoint]:
+        dps = []
+        for idx in dp_ids:
+            dp = self.read(idx)
+            if dp is not None:
+                dps.append(dp)
+        return dps

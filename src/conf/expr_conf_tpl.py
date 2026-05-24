@@ -4,11 +4,18 @@ import os.path
 from datetime import datetime, timezone
 from itertools import product
 from pathlib import Path
+from random import shuffle
 from typing import Any, Optional
 from zoneinfo import ZoneInfo
 
 import yaml
+from loguru import logger
 from pydantic import BaseModel, Field
+
+from src.store.dp_repo import Datapoint, DatapointRepository
+from src.utils.json_utils import read_json
+
+LIMIT = int(os.environ.get("LIMIT", "5"))
 
 
 class ModelsConfig(BaseModel):
@@ -61,6 +68,7 @@ class DynamicConf(BaseModel):
 class ExperimentConfig(StaticConf):
     idx: str
     x: int
+    dp_ids: list[str]
 
 
 class ExperimentConfigTemplate(BaseModel):
@@ -78,20 +86,44 @@ class ExperimentConfigTemplate(BaseModel):
         data = ExperimentConfigTemplate.read_yaml(path)
         return ExperimentConfigTemplate.model_validate(data)
 
-    def instances(self) -> list[ExperimentConfig]:
+    def filter_dps(self, data: list[Datapoint]) -> list[Datapoint]:
+        # bad_ids = set(read_json("bad_ids.json"))
+        # data = list(filter(lambda x: (x.input.idx if isinstance(x, Datapoint) else x['idx']) in bad_ids, data))
+        data = data[:LIMIT]
+        return data
+
+    def read_data(self, dp_repo: DatapointRepository, conf_idx) -> list[Datapoint]:
+        data = read_json(self.static.questions_path)
+        data = self.filter_dps(data)
+        shuffle(data)
+        dps = []
+        for i, d in enumerate(data):
+            dp = Datapoint(order=i, eid=conf_idx, did=d['idx'], input=d, state=dict())
+            dps.append(dp)
+            dp_repo.create(dp)
+        logger.info(f"Datapoints initialized for {conf_idx}: {len(data)}")
+        return dps
+
+    def instances(self, dp_repo: DatapointRepository) -> list[ExperimentConfig]:
         dynamic_values = self.dynamic.model_dump(exclude_defaults=True)
 
         keys = list(dynamic_values.keys())
         values = [dynamic_values[key] for key in keys]
 
-        return [
-            ExperimentConfig(
-                idx=f"{self.idx}:{i}",
+        confs = []
+        for i, combo in enumerate(product(*values)):
+            conf_idx = f"{self.idx}:{i}"
+            dps = self.read_data(dp_repo, conf_idx)
+            dp_ids = list(map(lambda x: x.idx, dps))
+            conf = ExperimentConfig(
+                idx=conf_idx,
                 **self.static.dict(),
                 **dict(zip(keys, combo)),
+                dp_ids=dp_ids
             )
-            for i, combo in enumerate(product(*values))
-        ]
+            confs.append(conf)
+
+        return confs
 
 
 class ExperimentPlan(BaseModel):

@@ -1,9 +1,11 @@
 import os
 import sys
+from ctypes.wintypes import SHORT
 
 from loguru import logger
 
 LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO")
+SHOW_PIPE_LOGS = False
 
 
 def configure_logging():
@@ -11,14 +13,32 @@ def configure_logging():
         logger.remove(0)
     except Exception:
         pass
-    logger.add(sys.stderr, level=LOG_LEVEL, colorize=True, enqueue=True,
-               filter=lambda record: record["extra"].get("type") != "pipe",
-               format="<green>{time:HH:mm:ss}[{process.id}] | </green><level> {level}: {message}</level>")
+
+    def stdout_filter(record):
+        is_pipe = record["extra"].get("type") == "pipe"
+        if is_pipe and not SHOW_PIPE_LOGS:
+            return False
+
+        return True
+
 
     logger.add(
-        "logs/prompts.log",
-        level="DEBUG",
+        sys.stderr,
+        level=LOG_LEVEL,
+        colorize=True,
         enqueue=True,
-        filter=lambda record: record["extra"].get("type") == "prompt",
-        format="{message}",
+        filter=stdout_filter,
+        format="<green>{time:HH:mm:ss}[{process.id}] | </green><level>{level}: {message}</level>"
     )
+
+    # logger.add(sys.stderr, level=LOG_LEVEL, colorize=True, enqueue=True,
+    #            filter=lambda record: record["extra"].get("type") != "pipe",
+    #            format="<green>{time:HH:mm:ss}[{process.id}] | </green><level> {level}: {message}</level>")
+    #
+    # logger.add(
+    #     "logs/prompts.log",
+    #     level="DEBUG",
+    #     enqueue=True,
+    #     filter=lambda record: record["extra"].get("type") == "prompt",
+    #     format="{message}",
+    # )
