@@ -63,6 +63,6 @@ class Pipeline:
                 updated.stage = stage_num
                 pipe_logger.info(f"Stage {stage} done for {updated.idx}")
                 self.crud.upsert(updated)
-                logger.info(f"Performed {dp.idx} -> {stage_num}-{stage.name}")
-            logger.trace(f"FINISH {dp.idx} -> {stage_num}-{stage.name}")
+                pipe_logger.info(f"Performed {dp.idx} -> {stage_num}-{stage.name}")
+            pipe_logger.info(f"FINISH {dp.idx} -> {stage_num}-{stage.name}")
         return updated

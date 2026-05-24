@@ -1,17 +1,18 @@
-import hashlib
-import json
 import os.path
-from datetime import datetime, timezone
+from datetime import datetime
 from itertools import product
 from pathlib import Path
 from random import shuffle
-from typing import Any, Optional
+from typing import Any
 from zoneinfo import ZoneInfo
 
 import yaml
 from loguru import logger
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
+from pydantic import Field
 
+from src.store.conf_idx import ConfigIdx, TemplateIdx
+from src.store.dp_idx import DatapointIdx
 from src.store.dp_repo import Datapoint, DatapointRepository
 from src.utils.json_utils import read_json
 
@@ -66,13 +67,13 @@ class DynamicConf(BaseModel):
 
 
 class ExperimentConfig(StaticConf):
-    idx: str
+    idx: ConfigIdx
     x: int
-    dp_ids: list[str]
+    dp_ids: list[DatapointIdx]
 
 
 class ExperimentConfigTemplate(BaseModel):
-    idx: str
+    idx: TemplateIdx
     static: StaticConf
     dynamic: DynamicConf
 
@@ -92,16 +93,18 @@ class ExperimentConfigTemplate(BaseModel):
         data = data[:LIMIT]
         return data
 
-    def read_data(self, dp_repo: DatapointRepository, conf_idx) -> list[Datapoint]:
+    def read_data(self, dp_repo: DatapointRepository, template_idx: str, index: int) -> list[Datapoint]:
         data = read_json(self.static.questions_path)
         data = self.filter_dps(data)
         shuffle(data)
         dps = []
         for i, d in enumerate(data):
-            dp = Datapoint(order=i, eid=conf_idx, did=d['idx'], input=d, state=dict())
+            dp = Datapoint(
+                idx=DatapointIdx(template_idx=template_idx, index=index, input_idx=d['idx']), order=i,
+                input=d, state=dict())
             dps.append(dp)
             dp_repo.create(dp)
-        logger.info(f"Datapoints initialized for {conf_idx}: {len(data)}")
+        # logger.info(f"Datapoints initialized for {conf_idx}: {len(data)}")
         return dps
 
     def instances(self, dp_repo: DatapointRepository) -> list[ExperimentConfig]:
@@ -112,11 +115,10 @@ class ExperimentConfigTemplate(BaseModel):
 
         confs = []
         for i, combo in enumerate(product(*values)):
-            conf_idx = f"{self.idx}:{i}"
-            dps = self.read_data(dp_repo, conf_idx)
+            dps = self.read_data(dp_repo, self.idx, i)
             dp_ids = list(map(lambda x: x.idx, dps))
             conf = ExperimentConfig(
-                idx=conf_idx,
+                idx=ConfigIdx(template_idx=self.idx, index=i),
                 **self.static.dict(),
                 **dict(zip(keys, combo)),
                 dp_ids=dp_ids
@@ -127,7 +129,7 @@ class ExperimentConfigTemplate(BaseModel):
 
 
 class ExperimentPlan(BaseModel):
-    idx: str
+    tpl_idx: TemplateIdx
     created: str = Field(
         default_factory=lambda: datetime.now(ZoneInfo("America/Toronto")).strftime("%Y-%m-%d %H:%M"))
     template: ExperimentConfigTemplate

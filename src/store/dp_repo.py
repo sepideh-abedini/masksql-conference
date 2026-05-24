@@ -1,12 +1,13 @@
 import redis
 from pydantic import BaseModel
 
+from src.store.dp_idx import InputDataIdx, DatapointIdx
 from src.store.state import State
-from src.utils.time_utils import timed, timed_sync
+from src.utils.time_utils import timed_sync
 
 
 class InputData(BaseModel):
-    idx: str
+    idx: InputDataIdx
     db_id: str
     question: str
     evidence: str = ""
@@ -16,16 +17,11 @@ class InputData(BaseModel):
 
 
 class Datapoint(BaseModel):
-    eid: str
-    did: str
+    idx: DatapointIdx
     order: int
     stage: int = 0
     input: InputData
     state: State = State()
-
-    @property
-    def idx(self):
-        return f"{self.eid}:{self.did}"
 
 
 class DatapointRepository:
@@ -36,7 +32,7 @@ class DatapointRepository:
     def create(self, obj: Datapoint) -> bool:
         return bool(
             self.r.hset(
-                obj.idx,
+                obj.idx.serialize_to_string(),
                 mapping={
                     "stage": obj.stage,
                     "payload": obj.model_dump_json(),
@@ -44,8 +40,8 @@ class DatapointRepository:
             )
         )
 
-    def read(self, idx: str) -> Datapoint | None:
-        payload = self.r.hget(idx, "payload")
+    def read(self, idx: DatapointIdx) -> Datapoint | None:
+        payload = self.r.hget(idx.serialize_to_string(), "payload")
         if payload is None:
             return None
         return Datapoint.model_validate_json(payload)
@@ -68,7 +64,7 @@ class DatapointRepository:
 
     def upsert(self, obj: Datapoint) -> bool:
         res = self.r.hset(
-            obj.idx,
+            obj.idx.serialize_to_string(),
             mapping={
                 "stage": obj.stage,
                 "payload": obj.model_dump_json(),
@@ -80,7 +76,7 @@ class DatapointRepository:
         return self.r.delete(idx) > 0
 
     @timed_sync
-    def read_ids(self, dp_ids: list[str]) -> list[Datapoint]:
+    def read_ids(self, dp_ids: list[DatapointIdx]) -> list[Datapoint]:
         dps = []
         for idx in dp_ids:
             dp = self.read(idx)

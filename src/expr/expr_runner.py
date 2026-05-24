@@ -32,10 +32,10 @@ class ExperimentRunner:
             logger.info(f"Plan exists for {tpl.idx} created@{plan.created}")
         else:
             confs = tpl.instances(self.data_repo)
-            plan = ExperimentPlan(idx=tpl.idx, template=tpl, confs=confs)
+            plan = ExperimentPlan(tpl_idx=tpl.idx, template=tpl, confs=confs)
             self.conf_repo.create(plan)
             logger.info(f"New plan created for {tpl.idx}")
-        logger.info(f"Using plan: {plan.idx}")
+        logger.info(f"Using plan: {plan.tpl_idx}")
         for conf in plan.confs:
             logger.info(f"\t Sub confs: {conf.idx}")
         self.plan = plan

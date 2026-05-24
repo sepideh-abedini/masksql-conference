@@ -19,3 +19,4 @@ tmp
 .env*
 .junie
 local
+*.tar.gz

@@ -3,6 +3,7 @@ from typing import Dict, Any, ClassVar
 
 from src.conf.expr_conf_tpl import ExperimentConfig
 from src.store.dp_repo import Datapoint, State
+from loguru import logger
 
 
 class PipelineExecException(Exception):
@@ -43,6 +44,7 @@ class PipelineStage(ABC):
 
     def __init__(self, conf: ExperimentConfig):
         self.conf = conf
+        logger.info(f"Created stage {self.name}")
 
     @property
     def name(self) -> str:
