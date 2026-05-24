@@ -23,3 +23,6 @@ class ConfigIdx(BaseModel):
     @model_serializer
     def serialize_to_string(self) -> str:
         return f"{self.template_idx}:{self.index}"
+
+    def __str__(self):
+        return self.serialize_to_string()

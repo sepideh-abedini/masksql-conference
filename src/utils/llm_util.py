@@ -115,3 +115,10 @@ def extract_sql(text: str) -> str:
     except Exception as e:
         logger.warning(f"Failed to extract sql: {text}, error={e}")
         return text.strip()
+
+
+def extract_int(text: str) -> Optional[int]:
+    if match := re.search(r"\d+", text):
+        number = int(match.group())
+        return number
+    return None

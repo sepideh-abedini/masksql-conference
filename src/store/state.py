@@ -38,3 +38,5 @@ class State(BaseModel):
     rea: int | None = None
     tc_original: list[str] | None = None
     final_sql: str | None = None
+
+    slm_db_id: str | None = None

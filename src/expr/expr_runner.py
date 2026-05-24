@@ -79,18 +79,19 @@ class ExperimentRunner:
 
     async def report(self):
         for conf in self.plan.confs:
-            dps = self.data_repo.list_expr_dps(conf.idx)
-            dps = self.filter_dps(dps)
-            print("DPS for report:", len(dps))
-            states = list(map(lambda dp: dp.state.dict(), dps))
-            df = pd.DataFrame(states)
-            logger.info(f"Experiment: {conf.idx}")
-            logger.info(f"\tFound {len(dps)} datapoints")
-            logger.info(df.columns)
-            if "exec_acc" in df.columns:
-                logger.info(f"\tExec acc: {df['exec_acc'].mean()}")
-                logger.info(f"\tExec (non-NA): {df['exec_acc'].notna().sum()}")
-
-            if "rea" in df.columns:
-                logger.info(f"\tREA: {df['rea'].mean()}")
-                logger.info(f"\tREA (non-NA): {df['rea'].notna().sum()}")
+            pass
+            # dps = self.data_repo.list_expr_dps(conf.idx)
+            # dps = self.filter_dps(dps)
+            # print("DPS for report:", len(dps))
+            # states = list(map(lambda dp: dp.state.dict(), dps))
+            # df = pd.DataFrame(states)
+            # logger.info(f"Experiment: {conf.idx}")
+            # logger.info(f"\tFound {len(dps)} datapoints")
+            # logger.info(df.columns)
+            # if "exec_acc" in df.columns:
+            #     logger.info(f"\tExec acc: {df['exec_acc'].mean()}")
+            #     logger.info(f"\tExec (non-NA): {df['exec_acc'].notna().sum()}")
+            #
+            # if "rea" in df.columns:
+            #     logger.info(f"\tREA: {df['rea'].mean()}")
+            #     logger.info(f"\tREA (non-NA): {df['rea'].notna().sum()}")
