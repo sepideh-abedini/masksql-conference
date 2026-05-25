@@ -7,6 +7,7 @@ from src.pipeline.pipes.new.add_symb_schema import AddSymbolicSchema
 from src.pipeline.pipes.new.det_mask import AddSymbolicQuestion
 from src.pipeline.pipes.new.find_db_id_slm import FindDbIdSlm
 from src.pipeline.pipes.new.link_db_id import LinkDbId
+from src.pipeline.pipes.new.scramble_question import ScrambleLinks
 from src.pipeline.pipes.new.symb_table import AddSymbolTable
 from src.pipeline.pipes.utils.print_datapoint import PrintDatapoint
 from src.pipeline.pipes.utils.snapshot import Snapshot
@@ -22,6 +23,7 @@ STAGES = [
     AddSymbolicSchema,
     AddSymbolicQuestion,
     FindDbIdSlm,
+    ScrambleLinks,
     PrintDatapoint,
     Snapshot
 ]

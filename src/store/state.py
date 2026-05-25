@@ -40,3 +40,4 @@ class State(BaseModel):
     final_sql: str | None = None
 
     slm_db_id: str | None = None
+    scrambled_links: dict[str, str] | None = None

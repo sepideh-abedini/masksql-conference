@@ -1,7 +1,6 @@
 import os
 import random
 import re
-from random import choices
 from typing import Dict
 
 from src.conf.expr_conf_tpl import ExperimentConfig
