@@ -14,9 +14,11 @@ wheels/
 .env
 .python-version
 *.log
-data
 tmp
 .env*
 .junie
 local
 *.tar.gz
+*.txt
+*.tar
+/*.json

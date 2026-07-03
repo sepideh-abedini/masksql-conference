@@ -57,8 +57,8 @@ class AddSymbolicQuestion(PipelineStage):
             symbolic_question = self.su.replace_str_lemma(question, question_term, value_symbol)
         else:
             symbolic_question = replace_str_punc(question, question_term, value_symbol)
-        if question != symbolic_question:
-            symbolic_question = f"{symbolic_question}; {evidence}"
+        # if question != symbolic_question:
+        #     symbolic_question = f"{symbolic_question}; {evidence}"
         return symbolic_question, value_symbol
 
     def add_tables_of_columns(self, schema_links: Dict[str, str], filtered_schema_links: Dict[str, str]):

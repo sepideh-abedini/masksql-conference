@@ -59,6 +59,20 @@ def extract_literals(sql):
     return literals
 
 
+def is_rel_expr_exact(literal_node):
+    node = literal_node.parent
+    if isinstance(node, exp.EQ):
+        return node.left == literal_node or node.right == literal_node
+
+    if isinstance(node, exp.NEQ):
+        return node.left == literal_node or node.right == literal_node
+
+    if isinstance(node, exp.In):
+        return node.this == literal_node
+
+    return False
+
+
 def find_related_column(literal_node):
     parent = literal_node.parent
 

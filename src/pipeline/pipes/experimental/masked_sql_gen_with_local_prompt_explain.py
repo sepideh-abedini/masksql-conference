@@ -2,7 +2,6 @@ MASKED_GEN_SQL_WITH_LOCAL_EXPLAIN_PROMPT = """
 You are a SQL planning assistant.
 (1) NL Question: a natural-language question about a dataset and 
 (2) DB Schema: the database’s schema expressed in YAML
-(3) Local SQL: a locally generated SQL query
 
 Produce a numbered, step-by-step list of instructions for writing the correct SQL query.
 

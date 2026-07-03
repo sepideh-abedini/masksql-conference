@@ -13,7 +13,7 @@ class State(BaseModel):
     actual_to_symbol: dict[str, str] | None = None
     symbol_to_actual: dict[str, str] | None = None
     symbolic_schema: str | None = None
-    masked_terms: dict[str, str] | None = None
+    masked_terms: list[str] | None = None
     symbolic_question: str | None = None
     masked: int | None = None
     symbol_to_value: dict[str, str] | None = None
@@ -31,6 +31,11 @@ class State(BaseModel):
     pred_res: list[tuple] | None = None
 
     #     Experimental
+    conc_exec_acc: int | None = None
+    conc_res: list[tuple] | None = None
+    conc_err: str | None = None
+
+    #     Experimental
     local_sql: str | None = None
     symbolic_local_sql: str | None = None
     symbolic_sql_instructions: str | None = None
@@ -38,6 +43,19 @@ class State(BaseModel):
     rea: int | None = None
     tc_original: list[str] | None = None
     final_sql: str | None = None
+    analysis: str | None = None
+    dup_fixed: str | None = None
+    repaired_symbolic_sql_instructions: str | None = None
+    tmp_llm_gen: str | None = None
+    unmasked_tmp_llm_gen: str | None = None
+    filtered_db_schema: str | None = None
+    unfiltered_db_schema: str | None = None
+    extra_join_tables: list[str] | None = None
+    filtered_extra_join_tables: list[str] | None = None
+    repair_sql: str | None = None
+    distinct_sql: str | None = None
+    symbolic_join_hint: str | None = None
+    join_hint: str | None = None
 
     slm_db_id: str | None = None
     scrambled_links: dict[str, str] | None = None

@@ -20,6 +20,27 @@ def round_nums(res):
     return result
 
 
+def lower_strs(res: list[tuple]):
+    if res is None:
+        return res
+    result = []
+    for row in res:
+        vals = []
+        for v in row:
+            if isinstance(v, str):
+                v = v.lower()
+            vals.append(v)
+        result.append(tuple(vals))
+    return result
+
+
+def normalize_res(res):
+    normalizers = [round_nums, lower_strs]
+    for normalizer in normalizers:
+        res = normalizer(res)
+    return res
+
+
 @requires({'pred_sql'})
 @provides({'exec_acc', 'gold_res', 'pred_res', 'pred_err'})
 class CalcExecAcc(PipelineStage):
@@ -44,8 +65,8 @@ class CalcExecAcc(PipelineStage):
         try:
             gold_res, gold_err = self.dbf.execute_with_timeout(db_id, gold, 5)
             pred_res, err = self.dbf.execute_with_timeout(db_id, pred, 5)
-            gold_res = round_nums(gold_res)
-            pred_res = round_nums(pred_res)
+            gold_res = normalize_res(gold_res)
+            pred_res = normalize_res(pred_res)
             logger.trace(f"Query executed {d.idx}")
             if gold_res is None or gold_err is not None:
                 logger.error(f"Gold is wrong for {d.idx}!")

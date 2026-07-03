@@ -13,12 +13,13 @@ from src.pipeline.stage import requires, provides, StateUpdate
 from src.prompts.pick_sql_prompt import PICK_SQL_PROMPT_V1
 from src.prompts.pick_sql_prompt_v2 import PICK_SQL_PROMPT_V2
 from src.prompts.repair_sql_prompt import REPAIR_SQL_PROMPT_V6
+from src.prompts.workshop.repair_sql_prompt_workshop import REPAIR_SQL_PROMPT_WORKSHOP
 from src.store.dp_repo import Datapoint
 from src.utils.llm_util import extract_sql
 
 
 @requires({'db_schema', 'concrete_sql', 'pre_repair_err', 'pre_repair_res'})
-@provides({'pred_sql'})
+@provides({'repair_sql'})
 class RepairSQL(PromptStage):
 
     def __init__(self, conf: ExperimentConfig):
@@ -40,7 +41,7 @@ class RepairSQL(PromptStage):
         err = row.pre_repair_err
         pred_res = row.pre_repair_res[:50] if row.pre_repair_res is not None else []
         exec_res = f"Execution Result: {pred_res}, Execution Error: {err}"
-        prompt = REPAIR_SQL_PROMPT_V7.format(question=question, schema=schema, sql=sql, exec_res=exec_res)
+        prompt = REPAIR_SQL_PROMPT_WORKSHOP.format(question=question, schema=schema, sql=sql, exec_res=exec_res)
         return prompt
 
 
@@ -64,7 +65,7 @@ def extract_num(text):
     return None
 
 
-@requires({'local_sql', 'concrete_sql', 'pred_sql'})
+@requires({'local_sql', 'concrete_sql', 'repair_sql', 'distinct_sql'})
 @provides({'pred_sql'})
 class PickSql(PromptStage):
     def __init__(self, conf: ExperimentConfig):
@@ -74,15 +75,15 @@ class PickSql(PromptStage):
 
     def _process_output(self, dp: Datapoint, output: str):
         row = dp.state
-        sqls = self.state[dp.idx]
+        sqls = self.state[dp.idx.serialize_to_string()]
         picked_idx = extract_num(output)
         if picked_idx is None:
             logger.error(f"Failed to num from: {output}")
-            return row.pred_sql
+            return row.repair_sql
         picked_idx = int(picked_idx)
         if picked_idx >= len(sqls):
             logger.error(f"Invalid pick idx: {picked_idx}")
-            return row.pred_sql
+            return row.repair_sql
         return sqls[picked_idx][0]
 
     def mask_sql(self, d: Datapoint, sql: str) -> str | None:
@@ -99,7 +100,7 @@ class PickSql(PromptStage):
         row = dp.state
         question = dp.input.question
         schema = row.db_schema
-        sqls = self.state[dp.idx]
+        sqls = self.state[dp.idx.serialize_to_string()]
         sql_options = dict()
         sql_results = dict()
         for i, q in enumerate(sqls):
@@ -116,7 +117,7 @@ class PickSql(PromptStage):
     async def _process_internal(self, d: Datapoint) -> StateUpdate:
         row = d.state
         db_id = d.input.db_id
-        queries = [row.local_sql, row.concrete_sql, row.pred_sql]
+        queries = [row.local_sql, row.concrete_sql, row.repair_sql, row.distinct_sql]
 
         valid_qs = []
         for q in queries:
@@ -129,9 +130,9 @@ class PickSql(PromptStage):
             return {'pred_sql': valid_qs[0][0]}
         if len(valid_qs) == 0:
             logger.info(f"No valid query for {d.idx}")
-            return {'pred_sql': row.pred_sql}
+            return {'pred_sql': row.repair_sql}
 
-        self.state[d.idx] = valid_qs
+        self.state[d.idx.serialize_to_string()] = valid_qs
 
         logger.info(f"Picking from {len(valid_qs)} options for {d.idx}")
         return await super()._process_internal(d)

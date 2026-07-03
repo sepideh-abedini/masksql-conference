@@ -8,6 +8,7 @@ from src.utils.json_utils import read_json
 class AddResd(PipelineStage):
     def __init__(self, conf: ExperimentConfig):
         super().__init__(conf)
+        print("Reading RESD from ", conf.resd_path)
         self.resd = read_json(conf.resd_path)
 
     async def _process_internal(self, d: Datapoint) -> StateUpdate:

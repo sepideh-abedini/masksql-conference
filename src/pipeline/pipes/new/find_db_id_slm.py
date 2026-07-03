@@ -15,7 +15,7 @@ from src.store.dp_repo import Datapoint
 @provides({'slm_db_id'})
 class FindDbIdSlm(PromptStage):
     def __init__(self, conf: ExperimentConfig):
-        super().__init__(conf, conf.models.linking)
+        super().__init__(conf, conf.models.sql_gen)
         self.schema_repo = DatabaseSchemaRepo(conf.tables_path)
         self.schemas_dict, self.db_ids_dict = self.get_schema_options(conf.schema_options_path)
 

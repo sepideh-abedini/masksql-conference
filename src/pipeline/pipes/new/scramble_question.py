@@ -15,7 +15,7 @@ from src.utils.llm_util import extract_object
 @provides({'scrambled_links'})
 class ScrambleLinks(PromptStage):
     def __init__(self, conf: ExperimentConfig):
-        super().__init__(conf, conf.models.linking)
+        super().__init__(conf, conf.models.sql_gen)
         self.schemas = self.get_synth_schemas(conf.schema_options_path)
 
     def get_synth_schemas(self, synth_tables_path: str) -> Dict[str, DatabaseSchema]:

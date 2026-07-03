@@ -1,9 +1,8 @@
 FIX_DUPS_PROMPT = """
 You are an SQL database expert tasked with correcting a SQL query. 
 Your main goal is to inspect the question, SQL query and its execution result and
-determine whether the query needs DISTINCT keyword, because duplicate rows exists in the result.
+determine whether the query needs DISTINCT keyword.
 You should only change the query if its incorrect, otherwise return the same query.
-You are also given a boolean that indicates whether results include duplicate rows.
 
 **Output Format:** 
 Present your corrected query as a single line of SQL code. 

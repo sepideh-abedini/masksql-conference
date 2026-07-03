@@ -10,7 +10,9 @@ from openai.types import CompletionUsage
 
 VLM_ARCH = os.environ.get("VLM_ARCH")
 TIMEOUT = int(os.environ.get("OPENAI_TIMEOUT", "60"))
-MAX_COMPLETION_TOKENS = int(os.environ.get("MAX_COMPLETION_TOKENS", "1000"))
+MAX_COMPLETION_TOKENS = int(os.environ.get("MAX_COMPLETION_TOKENS"))
+
+logger.info(f"MAX COMPLETION TOKENS: {MAX_COMPLETION_TOKENS}")
 
 prompt_logger = logger.bind(type="prompt")
 
@@ -47,10 +49,12 @@ async def send_prompt(prompt, model=os.getenv("OPENAI_MODEL")) -> str:
             ],
             max_completion_tokens=MAX_COMPLETION_TOKENS,
             timeout=TIMEOUT,
-            extra_body={"usage": {"include": True}, },
+            # extra_body={"usage": {"include": True}, },
             temperature=0.0
         )
         content = response.choices[0].message.content
+        # if response.choices[0].finish_reason == "stop":
+        #     raise RuntimeError(f"Insufficient max tokens: {MAX_COMPLETION_TOKENS}")
         if content is None:
             raise RuntimeError(f"Content is none!")
     except Exception as e:

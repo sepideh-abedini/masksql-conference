@@ -5,7 +5,7 @@ from ctypes.wintypes import SHORT
 from loguru import logger
 
 LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO")
-SHOW_PIPE_LOGS = False
+SHOW_PIPE_LOGS = bool(os.getenv("PIPE_LOGS", 0))
 
 
 def configure_logging():

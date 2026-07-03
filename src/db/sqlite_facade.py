@@ -46,3 +46,21 @@ class SqliteFacade:
             return res, None
         except Exception as e:
             return None, str(e)
+
+    def get_values_in_column(self, db_id: str, table: str, column: str, limit: int = 5) -> List[str]:
+        if limit > 0:
+            sql = f"SELECT DISTINCT {column} FROM {table} WHERE {column} IS NOT NULL LIMIT {limit}"
+        else:
+            sql = f"SELECT DISTINCT {column} FROM {table} WHERE {column} IS NOT NULL"
+        result, err = self.__exec_query_sync(db_id, sql)
+        if err:
+            logger.error(f"Extracting values failed: {err} {sql}")
+            return []
+        if len(result) >= 1000:
+            result = result[:1000]
+        if result is None:
+            return []
+        values = []
+        for t in result:
+            values.append(t[0])
+        return values

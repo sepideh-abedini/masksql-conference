@@ -6,7 +6,7 @@ from src.pipeline.stage import PipelineStage, requires, provides, StateUpdate
 from src.store.dp_repo import Datapoint, State
 
 
-@requires({'padded_db_schema', 'actual_to_symbol'})
+@requires({'db_schema', 'actual_to_symbol'})
 @provides({'symbolic_schema', 'symbol_to_actual'})
 class AddSymbolicSchema(PipelineStage):
 
@@ -17,7 +17,7 @@ class AddSymbolicSchema(PipelineStage):
 
     async def _process_internal(self, d: Datapoint) -> StateUpdate:
         row = d.state
-        schema = DatabaseSchema.from_yaml(row.padded_db_schema)
+        schema = DatabaseSchema.from_yaml(row.db_schema)
         actual_to_symbol = row.actual_to_symbol
 
         symbolic_schema = self.get_symb_schema(schema, actual_to_symbol)
@@ -70,6 +70,6 @@ class AddSymbolicSchema(PipelineStage):
             for col_name, col_data in columns.items():
                 col_ref = f"{table_name}.{col_name}"
                 col_symbol = symbol_table[col_ref]
-                reverse_dict[f"{table_symbol}.{col_symbol}"] = col_name
+                reverse_dict[f"{table_symbol}.{col_symbol}"] = col_ref
                 reverse_dict[col_symbol] = col_name
         return reverse_dict

@@ -1,6 +1,6 @@
 PICK_SQL_PROMPT_V2 = """
 ### Role
-You are a precision SQL Auditor. Your task is to select the most accurate SQL query from a provided list based on a natural language question and a database schema.
+You are a precision SQL Auditor. Your task is to select the best SQL query from a provided list based on the given natural language question and database schema.
 
 ### Context
 Question: {question}
@@ -17,7 +17,12 @@ Database Schema:
 ### Task
 1. Analyze the Question and Schema to determine the required logic (joins, filters, aggregations).
 2. Compare the Candidate Queries and their executions results against this logic.
-3. Identify the index of the query that matches the user's intent exactly.
+3. Identify the index of the query that best matches the user's intent.
+
+
+### Calibration Instructions:
+- MAKE SURE TO USE THE RIGHT AGGREGATION FUNCTIONS BASED ON THE WHAT REQUESTED IN THE QUESTION
+- DO NOT INCLUDE EXTRA COLUMNS BEYOND WHAT REQUESTED IN THE QUESTION
 
 ### Constraint
 - Output ONLY the integer index. 

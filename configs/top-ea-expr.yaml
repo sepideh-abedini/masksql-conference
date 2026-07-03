@@ -1,0 +1,15 @@
+# This is the configuration file for the top-ea-expr experiment.
+# It achieves EA ~= LLM,
+# It uses gold links + fixed resd outputs + some fixes to gold SQLs
+idx: tmp-expr-ds2-300-v2
+static:
+  pipe: top_ea_pipe
+  ds: 'bird_300_alt_v2'
+  schema_options: 50
+  models:
+    linking: "qwen/qwen-2.5-7b-instruct@preset/qwen"
+    sql_gen: "openai/gpt-4.1-mini"
+
+dynamic:
+  x:
+    - 1

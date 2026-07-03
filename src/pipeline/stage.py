@@ -2,8 +2,10 @@ from abc import abstractmethod, ABC
 from typing import Dict, Any, ClassVar
 
 from src.conf.expr_conf_tpl import ExperimentConfig
-from src.store.dp_repo import Datapoint, State
+from src.store.dp_repo import  State
 from loguru import logger
+
+from src.store.dp_repo_new import Datapoint
 
 
 class PipelineExecException(Exception):

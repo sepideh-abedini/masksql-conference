@@ -18,6 +18,7 @@ class PromptStage(PipelineStage, ABC):
     def __init__(self, conf: ExperimentConfig, model: str):
         super().__init__(conf)
         self.model = model
+        logger.info(f"[Stage]: {self.name} initialized with model {self.model}")
         if len(self.provides) != 1:
             raise InvalidPipelineException(
                 f"PromptStage {self.name} must provide exactly one property, but provided {self.provides}")

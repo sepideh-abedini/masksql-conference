@@ -2,6 +2,7 @@ from src.conf.expr_conf_tpl import ExperimentConfig
 from src.pipeline.pipes.llm.prompt_stage import PromptStage
 from src.pipeline.stage import requires, provides
 from src.prompts.detect_values_prompt import DETECT_VALUES_PROMPT
+from src.prompts.workshop.detect_values_prompt_workshop import DETECT_VALUES_PROMPT_WORKSHOP
 from src.store.dp_repo import Datapoint
 from src.utils.llm_util import extract_object
 
@@ -28,4 +29,4 @@ class DetectValues(PromptStage):
     def _get_prompt(self, dp: Datapoint) -> str:
         schema_items = dp.state.schema_items
         question = dp.input.question
-        return DETECT_VALUES_PROMPT.format(question=question, schema_items=schema_items)
+        return DETECT_VALUES_PROMPT_WORKSHOP.format(question=question, schema_items=schema_items)

@@ -2,6 +2,7 @@ from src.conf.expr_conf_tpl import ExperimentConfig
 from src.pipeline.pipes.llm.prompt_stage import PromptStage
 from src.pipeline.stage import requires, provides, PipelineExecException
 from src.prompts.schema_link_prompt import SCHEMA_LINK_PROMPT
+from src.prompts.workshop.schema_link_prompt_workshop import SCHEMA_LINK_PROMPT_WORKSHOP
 from src.store.dp_repo import Datapoint
 from src.utils.llm_util import extract_object
 from loguru import logger
@@ -42,7 +43,8 @@ class LinkSchema(PromptStage):
             else:
                 if not schema_item or schema_item.lower() not in [i.lower() for i in schema_items]:
                     match, score = find_most_similar(schema_item.lower(), [i.lower() for i in schema_items])
-                    logger.error(f"Invalid schema link {question_term} -> {schema_item}, schema item not exists: most similar: {match} - {score}")
+                    logger.error(
+                        f"Invalid schema link {question_term} -> {schema_item}, schema item not exists: most similar: {match} - {score}")
                     continue
                     # raise PipelineExecException(f"Invalid schema link {question_term} -> {schema_item}, schema item not exists: most similar: {match} - {score}")
             refined_links[question_term] = schema_item
@@ -52,4 +54,4 @@ class LinkSchema(PromptStage):
         question = dp.input.question
         schema_items = dp.state.schema_items
         value_list = dp.state.values
-        return SCHEMA_LINK_PROMPT.format(schema_items=schema_items, question=question, value_List=value_list)
+        return SCHEMA_LINK_PROMPT_WORKSHOP.format(schema_items=schema_items, question=question, value_List=value_list)

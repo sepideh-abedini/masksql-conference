@@ -8,7 +8,6 @@ from src.utils.json_utils import write_json
 load_dotenv()
 
 from src.store.dp_repo import DatapointRepository
-from src.utils.llm_util import send_prompt
 
 PROMPT = """
 You are given a correct and incorrect query.

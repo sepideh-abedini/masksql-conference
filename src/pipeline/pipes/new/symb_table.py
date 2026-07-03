@@ -5,13 +5,13 @@ from src.pipeline.stage import PipelineStage, requires, provides, StateUpdate
 from src.store.dp_repo import Datapoint, State
 
 
-@requires({'padded_db_schema'})
+@requires({'db_schema'})
 @provides({'actual_to_symbol'})
 class AddSymbolTable(PipelineStage):
 
     def __init__(self, conf: ExperimentConfig):
         super().__init__(conf)
-        self.schema_repo = DatabaseSchemaRepo(conf.tables_path)
+        self.schema_repo = DatabaseSchemaRepo(conf.tables_path, conf.database_dir)
         self.enc_factory = EncryptorFactory(conf)
 
     def table_symbol(self, idx):
@@ -22,7 +22,7 @@ class AddSymbolTable(PipelineStage):
 
     async def _process_internal(self, d: Datapoint) -> StateUpdate:
         row = d.state
-        schema = DatabaseSchema.from_yaml(row.padded_db_schema)
+        schema = DatabaseSchema.from_yaml(row.db_schema)
         encryptor = self.enc_factory.create()
         symbol_to_actual = dict()
         actual_to_symbol = dict()

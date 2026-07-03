@@ -3,6 +3,9 @@ from typing import Dict, Union
 
 import yaml
 
+from regex_data.t2 import extract_date_format
+from src.db.sqlite_facade import SqliteFacade
+
 
 def normalize(name: str) -> str:
     name = name.lower()
@@ -67,6 +70,7 @@ class DatabaseSchema:
 
 
 class DatabaseSchemaRepo:
+    dbf: SqliteFacade
     dbs: Dict[str, DatabaseSchema]
 
     def load_json(self, tables_json_path):
@@ -88,6 +92,7 @@ class DatabaseSchemaRepo:
                         table_name = normalize(db['table_names_original'][table_idx])
                         col_name = normalize(col[1])
                         column_type = db['column_types'][i]
+                        column_type = self.get_col_type_hint(table_name, col_name, column_type, db['db_id'])
                         if i in pks:
                             schema.tables[table_name][col_name] = {"type": column_type, "primary_key": True}
                         else:
@@ -115,7 +120,16 @@ class DatabaseSchemaRepo:
 
                 self.dbs[db['db_id']] = schema
 
-    def __init__(self, tables_path: str):
+    def get_col_type_hint(self, table, col, col_type, db_id):
+        if col_type == "date":
+            vals = self.dbf.get_values_in_column(db_id, table, col, limit=10)
+            val = vals[0]
+            date_format = extract_date_format(val)
+            col_type = f"date:{date_format}"
+        return col_type
+
+    def __init__(self, tables_path: str, db_dir: str):
+        self.dbf = SqliteFacade(db_dir)
         self.dbs = {}
         if tables_path.endswith(".json"):
             self.load_json(tables_path)

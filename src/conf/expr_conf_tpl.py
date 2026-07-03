@@ -13,10 +13,12 @@ from pydantic import Field
 
 from src.store.conf_idx import ConfigIdx, TemplateIdx
 from src.store.dp_idx import DatapointIdx
-from src.store.dp_repo import Datapoint, DatapointRepository
+from src.store.dp_repo_new import DatapointRepositoryNew, Datapoint
 from src.utils.json_utils import read_json
 
+START = int(os.environ.get("START", "0"))
 LIMIT = int(os.environ.get("LIMIT", "5"))
+FILTER_DPS = bool(int(os.environ.get("FILTER_DPS", "0")))
 
 
 class ModelsConfig(BaseModel):
@@ -88,12 +90,15 @@ class ExperimentConfigTemplate(BaseModel):
         return ExperimentConfigTemplate.model_validate(data)
 
     def filter_dps(self, data: list[Datapoint]) -> list[Datapoint]:
-        # bad_ids = set(read_json("bad_ids.json"))
-        # data = list(filter(lambda x: (x.input.idx if isinstance(x, Datapoint) else x['idx']) in bad_ids, data))
-        data = data[:LIMIT]
+        if FILTER_DPS:
+            logger.info("Filtering bad datapoints")
+            bad_ids = set(read_json("bad_ids.json"))
+            data = list(filter(lambda x: x['idx'] in bad_ids, data))
+        else:
+            data = data[START:START + LIMIT]
         return data
 
-    def read_data(self, dp_repo: DatapointRepository, template_idx: str, index: int) -> list[Datapoint]:
+    def read_data(self, dp_repo: DatapointRepositoryNew, template_idx: str, index: int) -> list[Datapoint]:
         data = read_json(self.static.questions_path)
         data = self.filter_dps(data)
         shuffle(data)
@@ -107,7 +112,7 @@ class ExperimentConfigTemplate(BaseModel):
         # logger.info(f"Datapoints initialized for {conf_idx}: {len(data)}")
         return dps
 
-    def instances(self, dp_repo: DatapointRepository) -> list[ExperimentConfig]:
+    def instances(self, dp_repo: DatapointRepositoryNew) -> list[ExperimentConfig]:
         dynamic_values = self.dynamic.model_dump(exclude_defaults=True)
 
         keys = list(dynamic_values.keys())

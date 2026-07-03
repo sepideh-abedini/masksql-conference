@@ -1,8 +1,8 @@
-idx: direct-expr-1
+idx: direct-bird-300-alt-v2-1
 static:
   #  pipe: exec_acc_old
   pipe: direct
-  ds: 'bird_300_alt'
+  ds: 'bird_300_alt_v2'
   schema_options: 50
   models:
     linking: "qwen/qwen-2.5-7b-instruct@preset/qwen"

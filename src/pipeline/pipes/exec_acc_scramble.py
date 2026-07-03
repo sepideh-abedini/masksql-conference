@@ -25,5 +25,5 @@ STAGES = [
     FindDbIdSlm,
     ScrambleLinks,
     PrintDatapoint,
-    Snapshot
+    # Snapshot
 ]

@@ -10,10 +10,17 @@ from src.pipeline.pipes.experimental.construct_sql_prompt import CONSTRUCT_SQL_P
 from src.pipeline.pipes.experimental.construct_sql_prompt_v2 import CONSTRUCT_SQL_PROMPT_V2
 from src.pipeline.pipes.llm.prompt_stage import PromptStage
 from src.pipeline.stage import requires, provides
+from src.pipeline.tmp_stages.final_fix import fix_double_single_quotes
 from src.store.dp_repo import Datapoint
 from src.utils.llm_util import extract_sql
 
 from loguru import logger
+
+
+def fix_single_quote_in_str(sql):
+    if r"\'" in sql:
+        sql = sql.replace(r"\'", "''")
+    return sql
 
 
 @requires({'db_schema', 'sql_instructions'})
@@ -24,8 +31,8 @@ class ConstructSql(PromptStage):
         self.dbf = SqliteFacade(conf.database_dir)
 
     def post_process(self, dp: Datapoint, sql: str):
+        sql = fix_single_quote_in_str(sql)
         sql = fix_inconsistent_column_names(sql, dp.state.schema_items)
-        # sql = sqlglot.transpile(sql, read="tsql", write="sqlite")[0]
         return sql
 
     def _process_output(self, dp: Datapoint, output: str):
@@ -42,6 +49,7 @@ class ConstructSql(PromptStage):
         schema = row.db_schema
         instructions = row.sql_instructions
         prompt = CONSTRUCT_SQL_PROMPT_V2.format(question=question, schema=schema, instructions=instructions)
+        print(prompt)
         return prompt
 
 

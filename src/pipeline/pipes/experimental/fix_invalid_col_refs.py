@@ -8,8 +8,8 @@ from src.store.dp_repo import Datapoint
 from loguru import logger
 
 
-@requires({'pred_sql', 'db_schema'})
-@provides({'pred_sql'})
+@requires({'repair_sql', 'db_schema'})
+@provides({'repair_sql'})
 class FixInvalidColumnReferences(PipelineStage):
 
     def __init__(self, conf: ExperimentConfig):
@@ -17,15 +17,15 @@ class FixInvalidColumnReferences(PipelineStage):
 
     async def _process_internal(self, d: Datapoint) -> Dict[str, Any]:
         row = d.state
-        pred_sql = row.pred_sql
+        repair_sql = row.repair_sql
         schema = DatabaseSchema.from_yaml(row.db_schema)
         try:
-            pred_sql = iterate_scopes(pred_sql, schema)
+            repair_sql = iterate_scopes(repair_sql, schema)
         except Exception as e:
             logger.debug(f"Failed to fix col references: {e}")
         try:
-            pred_sql = fix_inconsistent_column_names(pred_sql, row.schema_items)
+            repair_sql = fix_inconsistent_column_names(repair_sql, row.schema_items)
         except Exception as e:
             logger.debug(f"Failed to fix col references: {e}")
 
-        return {'pred_sql': pred_sql}
+        return {'repair_sql': repair_sql}

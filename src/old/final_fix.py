@@ -73,11 +73,3 @@ def final_fix_sql(row, sql: str) -> str:
     return sql
 
 
-class FinalFix(PipelineStage):
-
-    async def _process_internal(self, dp: Datapoint) -> State:
-        row = dp.state
-        sql = row['pred_sql']
-        sql = final_fix_sql(row, sql)
-        row['pred_sql'] = sql
-        return row

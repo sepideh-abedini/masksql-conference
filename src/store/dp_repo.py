@@ -2,6 +2,7 @@ import redis
 from pydantic import BaseModel
 
 from src.store.dp_idx import InputDataIdx, DatapointIdx
+from src.store.dp_repo_new import Datapoint
 from src.store.state import State
 from src.utils.time_utils import timed_sync
 
@@ -16,13 +17,13 @@ class InputData(BaseModel):
     query: str
 
 
-class Datapoint(BaseModel):
-    idx: DatapointIdx
-    order: int
-    stage: int = 0
-    input: InputData
-    state: State = State()
-
+# class Datapoint(BaseModel):
+#     idx: DatapointIdx
+#     order: int
+#     stage: int = 0
+#     input: InputData
+#     state: State = State()
+#
 
 class DatapointRepository:
     def __init__(self, host="localhost", port=6379):

@@ -9,7 +9,7 @@ from src.utils.llm_util import extract_sql
 
 
 @requires({'db_schema', 'pred_sql'})
-@provides({'pred_sql'})
+@provides({'dup_fixed'})
 class FixDuplicates(PromptStage):
     def __init__(self, conf: ExperimentConfig):
         super().__init__(conf, conf.models.linking)
@@ -37,4 +37,4 @@ class FixDuplicates(PromptStage):
             if len(pred_res_set) != len(pred_res):
                 logger.info(f"Duplicate rows detected: {d.idx}")
                 return await super()._process_internal(d)
-        return {'pred_sql': d.state.pred_sql}
+        return {'dup_fixed': d.state.pred_sql}

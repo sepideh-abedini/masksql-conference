@@ -25,12 +25,27 @@ class UnmaskInstructions(PipelineStage):
             f"\'{value_symbol[1:-1]}\'"
         ]
 
+    def fix_invalid_col_refs(self, sql_instructions: str) -> str:
+        # Replacing [t1].[t2].[c] -> [t2].[c]
+        updated_text = sql_instructions
+
+        pattern = r"(.*)(\[\w+\])\.(\[\w+\])\.(\[\w+\])(.*)"
+        while re.search(pattern, updated_text, re.IGNORECASE | re.DOTALL):
+            m = re.match(pattern, updated_text, re.IGNORECASE | re.DOTALL)
+            if len(m.groups()) == 5:
+                updated_text = re.sub(pattern, r'\1\3.\4\5', updated_text)
+        return updated_text
+
     async def _process_internal(self, d: Datapoint) -> StateUpdate:
         row = d.state
         question = d.input.question
         symbol_to_actual = row.symbol_to_actual
         symbol_to_value = row.symbol_to_value
         sql_instructions = row.symbolic_sql_instructions
+
+        for symbol, name in symbol_to_actual.items():
+            if "." in symbol:
+                sql_instructions = replace_str_punc(sql_instructions, symbol, name)
 
         for symbol, name in symbol_to_actual.items():
             if "." not in symbol:
@@ -58,6 +73,8 @@ class UnmaskInstructions(PipelineStage):
                     sql_instructions,
                     flags=re.IGNORECASE
                 )
+
+        sql_instructions = self.fix_invalid_col_refs(sql_instructions)
         updates = {
             'sql_instructions': sql_instructions
         }

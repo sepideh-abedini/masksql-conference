@@ -18,6 +18,10 @@ def replace_str(text: str, src: str, dst: str) -> str:
     return result
 
 
+def fix_sql_brackets(sql: str) -> str:
+    return re.sub(r"\[\[([^\[\]]+)\]\]", r"[\1]", sql)
+
+
 def replace_str_punc(text: str, src: str, dst: str) -> str:
     try:
         result = re.sub(
@@ -28,6 +32,17 @@ def replace_str_punc(text: str, src: str, dst: str) -> str:
         )
     except Exception as e:
         logger.error(f"Failed to replace {src} -> {dst} in {text}")
+        result = text
+    return result
+
+
+def replace_str_punc_once(text: str, src: str, dst: str) -> str:
+    try:
+        result = re.sub(
+            r"(?<![\w]){}(?!\w)".format(re.escape(src)), dst, text, flags=re.IGNORECASE, count=1
+        )
+    except Exception as e:
+        logger.error(f"Failed to replace {src} -> {dst} in {text}: {e}")
         result = text
     return result
 

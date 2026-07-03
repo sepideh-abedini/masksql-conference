@@ -1,12 +1,15 @@
-idx: mask-new-tmp
+#idx: mask-new-bird-orig-gpt-4.1-300
+idx: mask-new-bird-ds2-gpt-4.1-300
 static:
   pipe: exec_acc_new
-#  ds: 'bird_300_orig'
+  #  ds: 'bird_300_orig'
   ds: 'bird_300_alt'
+  #  ds: 'workshop'
   schema_options: 50
   models:
     linking: "qwen/qwen-2.5-7b-instruct@preset/qwen"
     sql_gen: "openai/gpt-4.1-mini"
+#    sql_gen: "openai/gpt-4.1"
 
 dynamic:
   x:
