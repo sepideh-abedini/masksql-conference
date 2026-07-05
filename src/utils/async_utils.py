@@ -1,18 +1,25 @@
 import asyncio
 import os
 
-from tqdm.asyncio import tqdm
+from tqdm.asyncio import tqdm, tqdm_asyncio
 
 ASYNC_BATCH = int(os.environ.get("ASYNC_BATCH", 1))
 
 
-async def apply_async(fun, items, desc=""):
-    semaphore = asyncio.Semaphore(ASYNC_BATCH)
+async def apply_async(fun, dps, desc=""):
+    tasks = []
+    semaphore = asyncio.Semaphore(10)
 
-    async def sem_task(item):
+    async def run_limited(dp):
         async with semaphore:
-            return await fun(item)
+            return await fun(dp)
 
-    tasks = [asyncio.create_task(sem_task(item)) for item in items]
-    results = await tqdm.gather(*tasks, total=len(items), desc=desc)
+    for dp in dps:
+        tasks.append(run_limited(dp))
+
+    results = await tqdm_asyncio.gather(
+        *tasks,
+        total=len(tasks),
+        desc=desc,
+    )
     return results

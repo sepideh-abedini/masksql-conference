@@ -1,3 +1,5 @@
+from typing import Literal
+
 import redis
 from natsort import natsorted
 from pydantic import BaseModel, computed_field

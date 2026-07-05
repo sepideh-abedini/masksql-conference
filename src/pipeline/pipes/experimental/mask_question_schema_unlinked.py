@@ -49,7 +49,7 @@ class Sequencer:
 class AddSymbolicSchemaAndQuestion(PipelineStage):
     def __init__(self, conf: ExperimentConfig):
         super().__init__(conf)
-        self.schema_repo = DatabaseSchemaRepo(conf.tables_path)
+        self.schema_repo = DatabaseSchemaRepo(conf.tables_path, conf.database_dir)
 
     async def _process_internal(self, d: Datapoint) -> StateUpdate:
         row = d.state

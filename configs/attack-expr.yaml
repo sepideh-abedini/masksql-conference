@@ -1,11 +1,14 @@
-idx: attack-expr
+idx: tmp-expr-ds2-20-schema-attack-1
+
 static:
-  pipe: tmp_pipe
-  ds: 'bird_300_alt'
+  pipe: schema_attack
+  ds: 'bird_300_alt_v2'
+  database_dir: "local/databases"
   schema_options: 50
   models:
     linking: "qwen/qwen-2.5-7b-instruct@preset/qwen"
     sql_gen: "openai/gpt-4.1-mini"
+  batch_size: 4
 
 dynamic:
   x:

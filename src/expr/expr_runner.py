@@ -2,6 +2,7 @@ import asyncio
 import os
 import sys
 
+import pandas as pd
 from loguru import logger
 from tqdm.asyncio import tqdm_asyncio
 
@@ -9,17 +10,13 @@ from src.conf.expr_conf_tpl import ExperimentConfig, ExperimentConfigTemplate, E
 from src.expr.expr_debug import report_expr_dps
 from src.pipeline.pipe_factory import PipelineFactory
 from src.pipeline.pipeline import Pipeline
-from src.scores.metrics import METRICS
-from src.scores.score_calculator import ScoreCalculator
 from src.store.conf_repo import ConfigRepository
-from src.store.dp_repo_new import DatapointRepositoryNew, Datapoint
+from src.store.dp_repo_new import DatapointRepositoryNew
 from src.utils.time_utils import timed
 
 MAX_CONC = int(os.environ.get("MAX_CONC", "10"))
 
 OVERRIDE_STAGE = int(os.environ.get('OVERRIDE_STAGE', sys.maxsize))
-
-
 
 
 class ExperimentRunner:
@@ -68,6 +65,7 @@ class ExperimentRunner:
                 return await self.pipe.run(dp)
 
         dps = self.data_repo.read_ids(conf.dp_ids, OVERRIDE_STAGE)
+        logger.info(f"{pd.Series(list(map(lambda dp: dp.stage, dps))).value_counts()}")
 
         for dp in dps:
             tasks.append(run_limited(dp))

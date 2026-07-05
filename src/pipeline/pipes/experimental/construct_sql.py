@@ -49,7 +49,6 @@ class ConstructSql(PromptStage):
         schema = row.db_schema
         instructions = row.sql_instructions
         prompt = CONSTRUCT_SQL_PROMPT_V2.format(question=question, schema=schema, instructions=instructions)
-        print(prompt)
         return prompt
 
 

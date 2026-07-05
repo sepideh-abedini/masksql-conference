@@ -8,6 +8,7 @@ from src.pipeline.pipes.llm.prompt_stage import PromptStage
 from src.pipeline.stage import requires, provides
 
 from src.store.dp_repo import Datapoint
+from loguru import logger
 
 
 @requires({'symbolic_question', 'symbolic_schema'})
@@ -19,8 +20,9 @@ class GenerateSymbolicInstructionsExtra(PromptStage):
     def _process_output(self, dp: Datapoint, output: str):
         instructions = extract_code_block(output)
         if instructions is None:
-            # return ""
-            raise RuntimeError(f"Failed to extract instructions from: {output}")
+            logger.error(f"Failed to extract instructions from: {output}")
+            return ""
+            # raise RuntimeError(f"Failed to extract instructions from: {output}")
         return instructions
 
     def _get_prompt(self, dp: Datapoint) -> str:

@@ -34,4 +34,9 @@ class PipelineFactory:
             else:
                 raise Exception(f"Invalid type in the pipeline stages: {stage_class}")
 
-        return Pipeline(conf, stages)
+        pipe = Pipeline(conf, stages)
+        for i, stage in enumerate(pipe.stages):
+            stage_num = i + 1
+            logger.info(f"[{conf.idx}] \t{stage_num}: {stage.name}")
+        pipe.validate()
+        return pipe

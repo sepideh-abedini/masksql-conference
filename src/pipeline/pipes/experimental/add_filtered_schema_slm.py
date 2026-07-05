@@ -59,7 +59,7 @@ class AddFilteredSchemaSlm(PipelineStage):
             schema_tables = set(schema.tables.keys())
             filtered_extra_join_tables = set(filtered_extra_join_tables)
             filtered_tables = schema_tables.difference(extra_join_tables).union(filtered_extra_join_tables)
-            logger.info(
+            logger.debug(
                 f"Tables filtering:\nschema tables:{schema_tables}\nextra tables: {extra_join_tables}\nfiltered extra tables:{filtered_extra_join_tables}\nfiltered_tables:{filtered_tables}")
             filtered_schema = filter_schema_tables(schema, schema_items, list(filtered_tables))
         return {

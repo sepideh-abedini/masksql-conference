@@ -39,6 +39,7 @@ class StaticConf(BaseModel):
     beta: float | None = None
     gamma: float | None = None
     encryption: str = "mask"
+    batch_size: int = 1
 
     @property
     def questions_path(self):
@@ -92,6 +93,7 @@ class ExperimentConfigTemplate(BaseModel):
             bad_ids = set(read_json("bad_ids.json"))
             data = list(filter(lambda x: x['idx'] in bad_ids, data))
         else:
+            logger.info(f"Limiting datapoints [{len(data)}] to: {START}:{START + LIMIT}")
             data = data[START:START + LIMIT]
         return data
 
@@ -106,7 +108,7 @@ class ExperimentConfigTemplate(BaseModel):
                 input=d, state=dict())
             dps.append(dp)
             dp_repo.create(dp)
-        # logger.info(f"Datapoints initialized for {conf_idx}: {len(data)}")
+        logger.info(f"Datapoints initialized for {template_idx}: {len(data)}")
         return dps
 
     def instances(self, dp_repo: DatapointRepositoryNew) -> list[ExperimentConfig]:

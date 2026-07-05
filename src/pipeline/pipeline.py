@@ -8,6 +8,7 @@ from src.pipeline.invalid_pipeline_exception import InvalidPipelineException
 from src.pipeline.stage import PipelineStage
 from src.store.dp_repo_new import DatapointRepositoryNew, Datapoint
 from src.store.state import State
+from src.utils.async_utils import apply_async
 
 OVERRIDE_STAGE = int(os.environ.get('OVERRIDE_STAGE', sys.maxsize))
 
@@ -68,3 +69,7 @@ class Pipeline:
                 raise Exception(f"Stage {i}:{stage.name} failed for {dp.idx}!") from e
 
         return updated
+
+    async def run_all(self, dps: list[Datapoint]) -> list[Datapoint]:
+        dps = await apply_async(self.run, dps, desc="Pipeline")
+        return dps

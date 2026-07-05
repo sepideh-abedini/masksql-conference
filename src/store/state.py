@@ -61,3 +61,5 @@ class State(BaseModel):
 
     slm_db_id: str | None = None
     scrambled_links: dict[str, str] | None = None
+
+    free_text: str | None = None

@@ -8,6 +8,7 @@ from src.pipeline.pipes.experimental.fix_eq_literals import FixEqLiterals
 from src.pipeline.pipes.experimental.fix_invalid_col_refs import FixInvalidColumnReferences
 from src.pipeline.pipes.experimental.gen_masked_instructions_extra import GenerateSymbolicInstructionsExtra
 from src.pipeline.pipes.experimental.llm_join_hints import LlmJoinHint
+from src.pipeline.pipes.experimental.mask_question_schema_unlinked import AddSymbolicSchemaAndQuestion
 from src.pipeline.pipes.experimental.match_literals import MatchLiteralsWithQuestion
 from src.pipeline.pipes.experimental.rank_schema_resd import RankSchemaResd
 from src.pipeline.pipes.experimental.slm_table_filter import SlmTableFilter
@@ -36,8 +37,9 @@ STAGES = [
     copy_from_input('gold_schema_links', 'schema_links'),
     #####################################
     AddSymbolTable,
-    AddSymbolicSchemaWorkshop,
-    AddSymbolicQuestionWorkshop,
+    # AddSymbolicSchemaWorkshop,
+    # AddSymbolicQuestionWorkshop,
+    AddSymbolicSchemaAndQuestion,
     #####################################
     LlmJoinHint,
     unmask_symbolic_output("symbolic_join_hint", "join_hint"),

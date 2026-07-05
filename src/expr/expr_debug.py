@@ -23,8 +23,14 @@ def report_dps_scores(dps: list[Datapoint]):
 
 def debug_expr_dps(dps: list[Datapoint], scores_df: DataFrame):
     pass
-    # for dp in dps:
-    #     idx = dp.input.idx
+    for dp in dps:
+        idx = dp.input.idx
+        # print("-" * 100)
+        # print("IDX:", idx)
+        # print("Question:", dp.input.question)
+        # print("Masked  :", dp.state.symbolic_question)
+        # print("Schema  :", dp.state.symbolic_schema)
+        # print("Instr  :", dp.state.sql_instructions)
     #     score = scores_df.loc[idx, 'SchemaLinkRecall']
     #     if score < 1:
     #         print("-" * 50)
