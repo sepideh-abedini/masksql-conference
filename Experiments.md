@@ -86,3 +86,7 @@
   CalcExecAcc,
   CalcExecAccConc,
   Snapshot,
+
+- Next, we focused on including the linking step
+- We have 4 steps for linking
+- We start by adding each, and trying to make each achieve high recall

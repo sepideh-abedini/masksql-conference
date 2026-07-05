@@ -7,6 +7,7 @@ static:
   ds: 'bird_300_alt_v2'
   #  ds: 'bird_300_orig'
   schema_options: 50
+  database_dir: "local/databases"
   models:
     linking: "qwen/qwen-2.5-7b-instruct@preset/qwen"
     sql_gen: "openai/gpt-4.1-mini"

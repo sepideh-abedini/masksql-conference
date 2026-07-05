@@ -10,14 +10,17 @@
 #idx: tmp-expr-ds2-50-bad-5 #LATEST
 #idx: tmp-expr-ds2-50-bad-gpt-4.1-mini #LATEST
 #idx: tmp-expr-ds2-300-v2 #BEST
-idx: tmp-expr-ds2-300-v2-1
+#idx: tmp-expr-ds2-300-v2-1
 #idx: tmp-expr-ds2-300-v2-no-llm
+idx: tmp-expr-ds2-50-linking
+
 static:
   pipe: tmp_pipe
   #  ds: 'bird_300_wshop'
   #  ds: 'bird_300_alt'
   ds: 'bird_300_alt_v2'
   #  ds: 'bird_300_orig'
+  database_dir: "local/databases"
   schema_options: 50
   models:
     linking: "qwen/qwen-2.5-7b-instruct@preset/qwen"

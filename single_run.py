@@ -1,9 +1,11 @@
 import asyncio
+import os
 
 from dotenv import load_dotenv
 from tqdm.asyncio import tqdm_asyncio
 
 from src.pipeline.pipeline import Pipeline
+from src.stage.debug_printer import DebugPrinter
 from src.store.dp_idx import DatapointIdx
 from src.store.dp_repo_new import DatapointRepositoryNew, Datapoint
 from src.utils.json_utils import read_json
@@ -123,7 +125,8 @@ bad_ids = [
     # "bird_1057"
     # "bird_1136"
     # "bird_1177"
-    "bird_1218"
+    # "bird_1218"
+    "bird_164"
 ]
 
 
@@ -136,7 +139,6 @@ def read_data(dp_repo: DatapointRepositoryNew, questions_path: str, template_idx
             input=d, state=dict())
         dps.append(dp)
         dp_repo.create(dp)
-    # logger.info(f"Datapoints initialized for {conf_idx}: {len(data)}")
     return dps
 
 
@@ -152,39 +154,14 @@ async def run_single(idx: str, tpl_idx: str, conf_file: str, questions_file: str
     dp = repo.read_key(key)
     if dp is None:
         raise Exception(f"Datapoint not found: {key}")
-    print(dp.input.idx)
-    print(dp.input.question)
     dp = dp.model_copy(update={"eid": f"single-run", "stage": 0})
     res = await p.run(dp)
-    print("#" * 100)
-    print("Symb Schema: ", res.state.symbolic_schema)
-    print("Unfiltered Tables: ", res.state.extra_join_tables)
-    print("Filtered Tables: ", res.state.filtered_extra_join_tables)
-    print("Schema: ", res.state.db_schema)
-    print("Filtered Schema: ", res.state.filtered_db_schema)
-    print("---")
-    print("Schema links", res.state.schema_links)
-    print("Value links", res.state.value_links)
-    print("Join: ", res.state.join_hint)
-    print("Inst Symb:\n", res.state.symbolic_sql_instructions)
-    print("Inst:\n", res.state.sql_instructions)
-    print("*" * 10)
-    print("SQL CONC: ", res.state.concrete_sql)
-    print("SQL LOCL: ", res.state.local_sql)
-    print("SQL REPR: ", res.state.repair_sql)
-    print("SQL DIST: ", res.state.distinct_sql)
-    print("*" * 10)
-    print("SQL PICK: ", res.state.pred_sql)
-    print("Gold: ", res.input.query)
-    print("Pred RES: ", res.state.pred_res)
-    print("Pred Err: ", res.state.pred_err)
-    print("Gold RES: ", res.state.gold_res)
-    print("SQues:", res.state.symbolic_question)
-    print("Quest:", res.input.question)
-    print(res.idx)
-    print(res.input.db_id)
-    print(f"EA [{res.idx.input_idx}]:", res.state.exec_acc)
-    print(f"CEA [{res.idx.input_idx}]:", res.state.conc_exec_acc)
+
+    debug_printer = DebugPrinter(dp)
+    debug_printer.add("IDX", res.input.idx)
+    debug_printer.add("DB ID", res.input.db_id)
+    debug_printer.add("Values", res.state.values)
+    debug_printer.print()
 
 
 async def run_ids(ids: list[str], tpl_idx: str, conf_file: str, questions_file: str):
@@ -196,7 +173,6 @@ async def run_ids(ids: list[str], tpl_idx: str, conf_file: str, questions_file: 
             return await run_single(idx, tpl_idx, conf_file, questions_file)
 
     for idx in ids:
-        # tasks.append(run_single(idx, tpl_idx, conf_file, questions_file))
         tasks.append(run_limited(idx))
 
     results = await tqdm_asyncio.gather(
@@ -204,36 +180,14 @@ async def run_ids(ids: list[str], tpl_idx: str, conf_file: str, questions_file: 
         total=len(tasks),
         desc="Processing",
     )
-    # await asyncio.gather(*tasks)
 
 
 async def main():
     conf_file = "configs/tmp-expr.yaml"
     questions_file = "data/bird_300_alt_v2/questions.json"
-    tpl_idx = "tmp-expr-ds2-300-new"
-
-    # await run_single("bird_717", tpl_idx, conf_file, questions_file)
+    tpl_idx = "tmp-expr-ds2-50-linking"
     await run_ids(bad_ids, tpl_idx, conf_file, questions_file)
 
-    # idx = "mask-new:0:bird_717"
-    # idx = "bird_717"
-    # key = f"{dps[0].idx.template_idx}:{dps[0].idx.index}:{idx}:0"
-    # dp = repo.read_key(key)
-    # print(dp.input.idx)
-    # print(dp.input.question)
-    # dp = dp.model_copy(update={"eid": f"single-run", "stage": 0})
-    # res = await p.run(dp)
-    # print(res.idx)
-    # print(res.state.schema_items)
-    # print(res.state.local_sql)
-    # print(res.state.concrete_sql)
-    # print(res.state.pred_sql)
-    # print(res.state.pred_err)
-    # print(res.state.pred_res)
-    # print(res.state.exec_acc)
-
-
-#
 
 if __name__ == '__main__':
     asyncio.run(main())

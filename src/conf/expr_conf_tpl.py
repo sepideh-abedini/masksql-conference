@@ -30,6 +30,7 @@ class ModelsConfig(BaseModel):
 class StaticConf(BaseModel):
     pipe: str
     ds: str
+    database_dir: str
     schema_options: int
     models: ModelsConfig
     direct: str | None = None
@@ -50,10 +51,6 @@ class StaticConf(BaseModel):
     @property
     def schema_options_path(self):
         return os.path.join("data", self.ds, "extra", f"schemas_{self.schema_options}")
-
-    @property
-    def database_dir(self):
-        return os.path.join("data", "databases")
 
     @property
     def resd_path(self):

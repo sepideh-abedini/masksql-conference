@@ -44,6 +44,8 @@ class SqliteFacade:
             res = cursor.fetchall()
             conn.close()
             return res, None
+        except sqlite3.OperationalError as e:
+            raise Exception(f"SQLite query failed: {e}\n\tQuery:{query}\n\tDBID:{db_id}\n\tDB:{db_path}")
         except Exception as e:
             return None, str(e)
 
