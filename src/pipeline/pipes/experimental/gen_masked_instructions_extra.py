@@ -17,7 +17,6 @@ class GenerateSymbolicInstructionsExtra(PromptStage):
         super().__init__(conf, conf.models.sql_gen)
 
     def _process_output(self, dp: Datapoint, output: str):
-        print(f"RAW INSTRUCTIONS OUTPUT:\n{output}")
         instructions = extract_code_block(output)
         if instructions is None:
             # return ""

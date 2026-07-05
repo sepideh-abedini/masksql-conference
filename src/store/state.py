@@ -56,6 +56,8 @@ class State(BaseModel):
     distinct_sql: str | None = None
     symbolic_join_hint: str | None = None
     join_hint: str | None = None
+    db_schema_value_samples: str | None = None
+    schema_links_iter: list[str] | None = None
 
     slm_db_id: str | None = None
     scrambled_links: dict[str, str] | None = None

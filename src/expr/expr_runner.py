@@ -2,20 +2,24 @@ import asyncio
 import os
 import sys
 
-import pandas as pd
 from loguru import logger
 from tqdm.asyncio import tqdm_asyncio
 
 from src.conf.expr_conf_tpl import ExperimentConfig, ExperimentConfigTemplate, ExperimentPlan
+from src.expr.expr_debug import report_expr_dps
 from src.pipeline.pipe_factory import PipelineFactory
 from src.pipeline.pipeline import Pipeline
+from src.scores.metrics import METRICS
+from src.scores.score_calculator import ScoreCalculator
 from src.store.conf_repo import ConfigRepository
-from src.store.dp_repo_new import DatapointRepositoryNew
+from src.store.dp_repo_new import DatapointRepositoryNew, Datapoint
 from src.utils.time_utils import timed
 
 MAX_CONC = int(os.environ.get("MAX_CONC", "10"))
 
 OVERRIDE_STAGE = int(os.environ.get('OVERRIDE_STAGE', sys.maxsize))
+
+
 
 
 class ExperimentRunner:
@@ -80,22 +84,5 @@ class ExperimentRunner:
             await self.run_expr(conf)
 
     async def report(self):
-        for conf in self.plan.confs:
-            # pass
-            last_stage = len(self.pipe.stages)
-            dps = self.data_repo.list_expr_dps(conf.idx.serialize_to_string(), last_stage)
-            # dps = self.filter_dps(dps)
-            print("DPS for report:", len(dps))
-            states = list(map(lambda dp: dp.state.dict(), dps))
-            df = pd.DataFrame(states)
-            logger.info(f"Experiment: {conf.idx}")
-            logger.info(f"\tFound {len(dps)} datapoints")
-            logger.info(df.columns)
-            if "exec_acc" in df.columns:
-                logger.info(f"\tExec acc: {df['exec_acc'].mean()}")
-                logger.info(f"\tExec (non-NA): {df['exec_acc'].notna().sum()}")
-
-            if "rea" in df.columns:
-                logger.info(f"\tREA: {df['rea'].mean()}")
-                logger.info(f"\tREA (non-NA): {df['rea'].notna().sum()}")
+        report_expr_dps(self.plan, self.pipe)
 #

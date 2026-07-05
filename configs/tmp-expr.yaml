@@ -12,7 +12,8 @@
 #idx: tmp-expr-ds2-300-v2 #BEST
 #idx: tmp-expr-ds2-300-v2-1
 #idx: tmp-expr-ds2-300-v2-no-llm
-idx: tmp-expr-ds2-50-linking
+#idx: tmp-expr-ds2-50-linking
+idx: tmp-expr-ds2-100-150-linked
 
 static:
   pipe: tmp_pipe

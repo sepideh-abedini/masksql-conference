@@ -23,3 +23,4 @@ class DebugPrinter:
         print("#" * 50 + " DEBUGGER " + "#" * 50)
         for label, value in self.items:
             print(f'{label:<{self.justify_length}}: {value}')
+        print("#" * 50 + "##########" + "#" * 50 + "\n")

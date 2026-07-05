@@ -1,0 +1,28 @@
+import random
+from abc import ABC, abstractmethod
+
+import pandas as pd
+from loguru import logger
+from pandas._libs.missing import NAType
+
+from src.store.dp_repo_new import Datapoint
+
+
+class Metric(ABC):
+    def __init__(self):
+        pass
+
+    @property
+    def name(self):
+        return self.__class__.__name__
+
+    def calc(self, dp: Datapoint) -> float | NAType:
+        try:
+            return self._calc_internal(dp)
+        except Exception as e:
+            logger.error(f"Failed to calculate metric {self.name}: {e}")
+            return pd.NA
+
+    @abstractmethod
+    def _calc_internal(self, dp: Datapoint) -> float:
+        pass

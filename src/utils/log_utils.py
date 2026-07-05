@@ -5,7 +5,8 @@ from ctypes.wintypes import SHORT
 from loguru import logger
 
 LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO")
-SHOW_PIPE_LOGS = bool(os.getenv("PIPE_LOGS", 0))
+SHOW_PIPE_LOGS = bool(int(os.getenv("PIPE_LOGS", 0)))
+SHOW_PROMPT_LOGS = bool(int(os.getenv("PROMPT_LOGS", 0)))
 
 
 def configure_logging():
@@ -19,8 +20,11 @@ def configure_logging():
         if is_pipe and not SHOW_PIPE_LOGS:
             return False
 
-        return True
+        is_prompt = record["extra"].get("type") == "prompt"
+        if is_prompt and not SHOW_PROMPT_LOGS:
+            return False
 
+        return True
 
     logger.add(
         sys.stderr,

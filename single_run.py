@@ -1,10 +1,14 @@
 import asyncio
 import os
 
+import pandas as pd
 from dotenv import load_dotenv
 from tqdm.asyncio import tqdm_asyncio
 
+from src.expr.expr_runner import report_dps_scores
 from src.pipeline.pipeline import Pipeline
+from src.scores.metrics import ValueRecall
+from src.scores.score_calculator import ScoreCalculator
 from src.stage.debug_printer import DebugPrinter
 from src.store.dp_idx import DatapointIdx
 from src.store.dp_repo_new import DatapointRepositoryNew, Datapoint
@@ -17,7 +21,7 @@ load_dotenv()
 
 from src.pipeline.pipe_factory import PipelineFactory
 
-from src.conf.expr_conf_tpl import ExperimentConfigTemplate
+from src.conf.expr_conf_tpl import ExperimentConfigTemplate, ExperimentConfig
 from src.store.dp_repo import DatapointRepository
 
 all_bad_ids = [
@@ -126,7 +130,8 @@ bad_ids = [
     # "bird_1136"
     # "bird_1177"
     # "bird_1218"
-    "bird_164"
+    # "bird_164"
+    "bird_183"
 ]
 
 
@@ -160,8 +165,14 @@ async def run_single(idx: str, tpl_idx: str, conf_file: str, questions_file: str
     debug_printer = DebugPrinter(dp)
     debug_printer.add("IDX", res.input.idx)
     debug_printer.add("DB ID", res.input.db_id)
-    debug_printer.add("Values", res.state.values)
+    debug_printer.add("Question", res.input.question)
+    debug_printer.add("Schema links", res.state.schema_links)
+    debug_printer.add("Gold Links", res.input.gold_schema_links)
+    # debug_printer.add("Schema", res.state.db_schema)
+    # debug_printer.add("Schema Samples", res.state.db_schema_value_samples)
     debug_printer.print()
+
+    report_dps_scores([res])
 
 
 async def run_ids(ids: list[str], tpl_idx: str, conf_file: str, questions_file: str):

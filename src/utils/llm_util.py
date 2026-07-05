@@ -60,7 +60,7 @@ async def send_prompt(prompt, model=os.getenv("OPENAI_MODEL")) -> str:
     except Exception as e:
         logger.error(f"LM prompt failed:{e}\n{prompt}")
         raise e
-    logger.info(f"Prompt sent for {model}")
+    prompt_logger.info(f"Prompt sent for {model}")
     return content
 
 

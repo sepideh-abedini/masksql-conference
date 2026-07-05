@@ -1,5 +1,6 @@
 #idx: direct-llm-bird-ds2-300-v2-3
-idx: direct-llm-bird-ds2-300-v2-calib
+#idx: direct-llm-bird-ds2-300-v2-calib
+idx: direct-llm-bird-ds2-100-150
 static:
   #  pipe: exec_acc_old
   pipe: direct
