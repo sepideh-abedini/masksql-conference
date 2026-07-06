@@ -11,7 +11,7 @@ class CopySchemaLinks(PipelineStage):
         super().__init__(conf)
         self.schema_links = read_json_to_dict(conf.schema_links, 'idx')
 
-    async def _process_internal(self, d: Datapoint) -> StateUpdate:
+    async def _process_internal_single(self, d: Datapoint) -> StateUpdate:
         idx = d.input.idx
         if d.input.idx not in self.schema_links:
             raise RuntimeError(f"IDX = {d.input.idx} not found in schema_links.json")

@@ -29,7 +29,7 @@ class AddDistinct(PipelineStage):
         super().__init__(conf)
         self.dbf = SqliteFacade(conf.database_dir)
 
-    async def _process_internal(self, d: Datapoint) -> StateUpdate:
+    async def _process_internal_single(self, d: Datapoint) -> StateUpdate:
         sql = d.state.repair_sql
         try:
             sql_res, sql_err = self.dbf.execute_with_timeout(d.input.db_id, sql, 10)

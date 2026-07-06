@@ -34,7 +34,7 @@ async def test_calc_exec_acc(conf, dp):
         ]
         
         stage = CalcExecAcc(conf)
-        updated_dp = await stage.process(dp)
+        updated_dp = await stage.process_single(dp)
         
         assert updated_dp.state.exec_acc == 1
         assert updated_dp.state.gold_res == [(1,), (2,)]

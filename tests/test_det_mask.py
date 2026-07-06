@@ -37,7 +37,7 @@ def dp():
 @pytest.mark.asyncio
 async def test_add_symbolic_question(conf, dp):
     stage = AddSymbolicQuestion(conf)
-    updated_dp = await stage.process(dp)
+    updated_dp = await stage.process_single(dp)
     
     assert updated_dp.state.symbolic_question is not None
     # John is replaced by [V1], student by [T1], sid by [C1]

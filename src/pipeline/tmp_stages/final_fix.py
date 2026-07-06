@@ -85,7 +85,7 @@ def final_fix_sql(dp: Datapoint, sql: str) -> str:
 @requires({'pred_sql'})
 @provides({'pred_sql'})
 class FinalFix(PipelineStage):
-    async def _process_internal(self, d: Datapoint) -> Dict[str, Any]:
+    async def _process_internal_single(self, d: Datapoint) -> Dict[str, Any]:
         sql = d.state.pred_sql
         sql = final_fix_sql(d, sql)
         return {'pred_sql': sql}

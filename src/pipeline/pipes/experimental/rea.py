@@ -14,7 +14,7 @@ class FullRelaxedExecAccV3(PipelineStage):
         self.rea = FullRelaxedExecAcc(conf.database_dir)
         self.ea = StrictExecAcc(conf.database_dir)
 
-    async def _process_internal(self, d: Datapoint) -> StateUpdate:
+    async def _process_internal_single(self, d: Datapoint) -> StateUpdate:
         gold = d.input.query
         db_id = d.input.db_id
         row = d.state

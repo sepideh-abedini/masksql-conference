@@ -33,8 +33,8 @@ class AnalyzeStep(PromptStage):
         """
         return prompt
 
-    async def _process_internal(self, d: Datapoint) -> StateUpdate:
+    async def _process_internal_single(self, d: Datapoint) -> StateUpdate:
         ea = d.state.exec_acc
         if ea == 1:
             return {'analysis': ""}
-        return await super()._process_internal(d)
+        return await super()._process_internal_single(d)

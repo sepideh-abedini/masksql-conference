@@ -36,7 +36,7 @@ def dp():
 @pytest.mark.asyncio
 async def test_link_explicit_refs(conf, dp):
     stage = LinkExplicitRefs(conf)
-    updated_dp = await stage.process(dp)
+    updated_dp = await stage.process_single(dp)
 
     assert updated_dp.state.explicit_links is not None
     assert "student" in updated_dp.state.explicit_links

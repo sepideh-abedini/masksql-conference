@@ -16,7 +16,7 @@ class AssignChunkId(PipelineStage):
         self.conf_repo = ConfigRepository()
         self.chunks = dict()
 
-    async def _process_internal(self, d: Datapoint) -> Dict[str, Any]:
+    async def _process_internal_single(self, d: Datapoint) -> Dict[str, Any]:
         conf = self.conf_repo.get_dp_conf(d)
         total_dps = len(conf.dp_ids)
         assert total_dps > 0

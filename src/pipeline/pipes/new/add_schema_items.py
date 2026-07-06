@@ -11,7 +11,7 @@ class AddSchemaItems(PipelineStage):
         super().__init__(conf)
         self.schema_repo = DatabaseSchemaRepo(conf.tables_path)
 
-    async def _process_internal(self, d: Datapoint) -> StateUpdate:
+    async def _process_internal_single(self, d: Datapoint) -> StateUpdate:
         row = d.input
 
         schema = self.schema_repo.dbs[row.db_id]

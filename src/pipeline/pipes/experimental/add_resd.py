@@ -11,7 +11,7 @@ class AddResd(PipelineStage):
         print("Reading RESD from ", conf.resd_path)
         self.resd = read_json(conf.resd_path)
 
-    async def _process_internal(self, d: Datapoint) -> StateUpdate:
+    async def _process_internal_single(self, d: Datapoint) -> StateUpdate:
         for r in self.resd:
             if r['idx'] == d.input.idx:
                 tc_original = r['tc_original']

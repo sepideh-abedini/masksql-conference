@@ -20,7 +20,7 @@ class DebugStep(PipelineStage):
         super().__init__(conf)
         self.dbf = SqliteFacade(conf.database_dir)
 
-    async def _process_internal(self, d: Datapoint) -> StateUpdate:
+    async def _process_internal_single(self, d: Datapoint) -> StateUpdate:
         row = d.state
         gold = d.input.query
         pred = row.pred_sql

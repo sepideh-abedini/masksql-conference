@@ -41,7 +41,7 @@ async def test_padder(conf, dp):
         mock_calc.return_value = [2, 5]
         
         stage = Padder(conf)
-        updated_dp = await stage.process(dp)
+        updated_dp = await stage.process_single(dp)
         
         assert updated_dp.state.db_schema is not None
         assert updated_dp.state.db_schema_orig is not None

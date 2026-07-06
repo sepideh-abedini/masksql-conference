@@ -35,7 +35,7 @@ class CalcExecAccConc(PipelineStage):
             acc = 0
         return acc
 
-    async def _process_internal(self, d: Datapoint) -> StateUpdate:
+    async def _process_internal_single(self, d: Datapoint) -> StateUpdate:
         row = d.state
         gold = d.input.query
         pred = row.concrete_sql

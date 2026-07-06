@@ -71,7 +71,7 @@ async def main():
     ]
     # os.environ['OVERRIDE_STAGE'] = '20'
     for step in steps:
-        dp = await step.process(dp)
+        dp = await step.process_single(dp)
     # print("--------------")
     # print(dp.state.unfiltered_db_schema)
     print("--------------")

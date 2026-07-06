@@ -32,7 +32,7 @@ async def test_repair_sql(conf, dp):
         mock_send.return_value = "```sql\nSELECT sid FROM students WHERE firstname = 'John'\n```"
         
         stage = RepairSQL(conf)
-        updated_dp = await stage.process(dp)
+        updated_dp = await stage.process_single(dp)
         
         assert updated_dp.state.pred_sql is not None
         assert "SELECT" in updated_dp.state.pred_sql.upper()

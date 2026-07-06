@@ -44,7 +44,7 @@ def dp():
 @pytest.mark.asyncio
 async def test_add_symbolic_schema(conf, dp):
     stage = AddSymbolicSchema(conf)
-    updated_dp = await stage.process(dp)
+    updated_dp = await stage.process_single(dp)
     
     assert updated_dp.state.symbolic_schema is not None
     symb_schema = DatabaseSchema.from_yaml(updated_dp.state.symbolic_schema)

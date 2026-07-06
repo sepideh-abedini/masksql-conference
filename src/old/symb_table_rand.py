@@ -22,7 +22,7 @@ class AddSymbolTableRand(PipelineStage):
     def col_symbol(self, idx):
         return f"[C{idx}]"
 
-    async def _process_internal(self, d: Datapoint) -> Datapoint:
+    async def _process_internal_single(self, d: Datapoint) -> Datapoint:
         row = d.state
         schema = DatabaseSchema.from_yaml(row['schema'])
         tid = 0
@@ -59,7 +59,7 @@ class AddValueSymbolTable(PipelineStage):
         super().__init__(conf)
         self.schema_repo = DatabaseSchemaRepo(tables_path)
 
-    async def _process_internal(self, d: Datapoint) -> Datapoint:
+    async def _process_internal_single(self, d: Datapoint) -> Datapoint:
         row = d.state
         vid = 1
         value_links = row['value_links']

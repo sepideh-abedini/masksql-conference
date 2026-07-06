@@ -21,7 +21,7 @@ class LinkDbId(PipelineStage):
     def __init__(self, conf: ExperimentConfig):
         super().__init__(conf)
 
-    async def _process_internal(self, d: Datapoint) -> StateUpdate:
+    async def _process_internal_single(self, d: Datapoint) -> StateUpdate:
         row = d.state
         db_id = d.input.db_id
         question = d.input.question

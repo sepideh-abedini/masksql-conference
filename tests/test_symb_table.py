@@ -34,7 +34,7 @@ def dp():
 @pytest.mark.asyncio
 async def test_add_symbol_table(conf, dp):
     stage = AddSymbolTable(conf)
-    updated_dp = await stage.process(dp)
+    updated_dp = await stage.process_single(dp)
     
     mapping = updated_dp.state.actual_to_symbol
     assert mapping is not None

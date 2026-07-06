@@ -51,7 +51,7 @@ class AddSymbolicSchemaAndQuestion(PipelineStage):
         super().__init__(conf)
         self.schema_repo = DatabaseSchemaRepo(conf.tables_path, conf.database_dir)
 
-    async def _process_internal(self, d: Datapoint) -> StateUpdate:
+    async def _process_internal_single(self, d: Datapoint) -> StateUpdate:
         row = d.state
         schema = DatabaseSchema.from_yaml(row.db_schema)
 

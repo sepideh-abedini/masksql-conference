@@ -9,7 +9,7 @@ class CopyTransformer(PipelineStage):
         self.src = src
         self.dst = dst
 
-    async def _process_internal(self, d: Datapoint):
+    async def _process_internal_single(self, d: Datapoint):
         src_value = self.get_prop(row, self.src)
         self.set_prop(row, self.dst, src_value)
         return row

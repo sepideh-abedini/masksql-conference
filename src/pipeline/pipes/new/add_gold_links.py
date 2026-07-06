@@ -89,7 +89,7 @@ class AddGoldLinks(PipelineStage):
                 vars.append(f"{t_ref_var}.{c_ref}")
             return vars
 
-    async def _process_internal(self, d: Datapoint) -> StateUpdate:
+    async def _process_internal_single(self, d: Datapoint) -> StateUpdate:
         row = d.state
         question = d.input.question
         db_id = d.input.db_id

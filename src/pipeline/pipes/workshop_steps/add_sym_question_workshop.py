@@ -92,7 +92,7 @@ class AddSymbolicQuestionWorkshop(PipelineStage):
                         updated_schema_links[question_term] = schema_item
         return updated_schema_links
 
-    async def _process_internal(self, d: Datapoint) -> StateUpdate:
+    async def _process_internal_single(self, d: Datapoint) -> StateUpdate:
         schema = DatabaseSchema.from_yaml(d.state.db_schema)
         self.vid: int = 1
         self.value_dict: dict[str, str] = {}

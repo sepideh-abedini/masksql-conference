@@ -2,11 +2,10 @@ import os
 import sys
 
 from src.conf.expr_conf_tpl import ExperimentConfig, ExperimentConfigTemplate
-from src.pipeline.batch_pipeline import BatchPipeline
 from src.pipeline.pipe_factory import PipelineFactory
 from src.pipeline.pipeline import Pipeline
 from src.store.dp_repo_new import DatapointRepositoryNew, Datapoint
-from src.utils.async_utils import apply_async
+from src.utils.async_utils import run_async
 from src.utils.time_utils import timed
 
 MAX_CONC = int(os.environ.get("MAX_CONC", "10"))
@@ -21,32 +20,37 @@ def get_conf(conf_path):
     return confs[0]
 
 
+def batch_dps(dps: list[Datapoint], batch_size: int) -> list[list[Datapoint]]:
+    batch_dict = dict()
+    for dp in dps:
+        batch_idx = dp.order // batch_size
+        batch_dict.setdefault(batch_idx, []).append(dp)
+    return list(batch_dict.values())
+
+
 class PipeRunner:
     conf: ExperimentConfig
     data_repo: DatapointRepositoryNew
     pipe: Pipeline
-    batch_pipe: BatchPipeline
 
     def __init__(self, conf_path: str):
         self.conf = get_conf(conf_path)
         self.pipe = PipelineFactory().get_pipeline(self.conf)
 
-    def batch_dps(self, dps) -> list[Datapoint]:
-        pass
-
     @timed
     async def run(self):
         data_repo = DatapointRepositoryNew()
 
-        dps = data_repo.read_ids(self.conf.dp_ids, OVERRIDE_STAGE)
-
-        await self.pipe.run_all(dps)
-
-        dps = data_repo.read_ids(self.conf.dp_ids, OVERRIDE_STAGE)
-
-        batch_dps = self.batch_dps(dps)
+        await self.pipe.run_all(self.conf.dp_ids)
 
         await self.report()
+
+        # dps = data_repo.read_ids(self.conf.dp_ids, OVERRIDE_STAGE)
+
+        # batches = batch_dps(dps, self.conf.batch_size)
+
+        # for i, batch in enumerate(batches):
+        #     print(i, list(map(lambda d: d.input.idx, batch)))
 
     async def report(self):
         repo = DatapointRepositoryNew()

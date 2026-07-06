@@ -5,7 +5,7 @@ from typing import Any
 from loguru import logger
 
 from src.conf.expr_conf_tpl import ExperimentConfig
-from src.pipeline.pipeline import InvalidPipelineException
+from src.pipeline.invalid_pipeline_exception import InvalidPipelineException
 from src.pipeline.stage import PipelineStage, StateUpdate
 from src.store.dp_repo import Datapoint, State
 from src.utils.llm_util import send_prompt
@@ -50,7 +50,7 @@ class PromptStage(PipelineStage, ABC):
     def _get_prompt(self, dp: Datapoint) -> str:
         pass
 
-    async def _process_internal(self, d: Datapoint) -> StateUpdate:
+    async def _process_internal_single(self, d: Datapoint) -> StateUpdate:
         prompt = self._get_prompt(d)
         res = await self._prompt_llm(d, prompt)
         return {self.prop_name: res}

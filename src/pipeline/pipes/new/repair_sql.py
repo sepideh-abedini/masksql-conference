@@ -114,7 +114,7 @@ class PickSql(PromptStage):
                                            options=sql_options.keys())
         return prompt
 
-    async def _process_internal(self, d: Datapoint) -> StateUpdate:
+    async def _process_internal_single(self, d: Datapoint) -> StateUpdate:
         row = d.state
         db_id = d.input.db_id
         queries = [row.local_sql, row.concrete_sql, row.repair_sql, row.distinct_sql]
@@ -135,4 +135,4 @@ class PickSql(PromptStage):
         self.state[d.idx.serialize_to_string()] = valid_qs
 
         logger.info(f"Picking from {len(valid_qs)} options for {d.idx}")
-        return await super()._process_internal(d)
+        return await super()._process_internal_single(d)

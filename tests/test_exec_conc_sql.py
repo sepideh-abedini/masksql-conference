@@ -30,7 +30,7 @@ async def test_execute_concrete_sql(conf, dp):
         mock_instance.exec_query_sync.return_value = ([(1,), (2,)], None)
         
         stage = ExecuteConcreteSql(conf)
-        updated_dp = await stage.process(dp)
+        updated_dp = await stage.process_single(dp)
         
         assert updated_dp.state.pre_repair_acc == 1
         assert updated_dp.state.pre_repair_res == [(1,), (2,)]

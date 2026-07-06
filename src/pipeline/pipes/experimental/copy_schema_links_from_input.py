@@ -10,7 +10,7 @@ class CopySchemaLinksFromGold(PipelineStage):
     def __init__(self, conf: ExperimentConfig):
         super().__init__(conf)
 
-    async def _process_internal(self, d: Datapoint) -> StateUpdate:
+    async def _process_internal_single(self, d: Datapoint) -> StateUpdate:
         value_links = d.input.gold_value_links
         return {
             'values': value_links.keys(),

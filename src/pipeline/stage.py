@@ -2,7 +2,7 @@ from abc import abstractmethod, ABC
 from typing import Dict, Any, ClassVar
 
 from src.conf.expr_conf_tpl import ExperimentConfig
-from src.store.dp_repo import  State
+from src.store.dp_repo import State
 from loguru import logger
 
 from src.store.dp_repo_new import Datapoint
@@ -40,6 +40,7 @@ type StateUpdate = Dict[str, Any]
 class PipelineStage(ABC):
     __stage_num: int
     conf: ExperimentConfig
+    batch_size: int = 1
 
     requires: ClassVar[frozenset[str]] = frozenset()
     provides: ClassVar[frozenset[str]] = frozenset()
@@ -55,9 +56,18 @@ class PipelineStage(ABC):
     def __str__(self):
         return f"{self.name}"
 
-    async def process(self, d: Datapoint) -> Datapoint:
+    async def process_batch(self, dps: list[Datapoint]) -> list[Datapoint]:
+        for d in dps:
+            self.validate_state_requirements(d.state)
+        updates_list = await self._process_internal_batch(dps)
+        for d, updates in zip(dps, updates_list):
+            self.validate_state_updates(updates)
+            d.state = update_and_validate(d.state, updates)
+        return dps
+
+    async def process_single(self, d: Datapoint) -> Datapoint:
         self.validate_state_requirements(d.state)
-        state_updates = await self._process_internal(d)
+        state_updates = await self._process_internal_single(d)
         self.validate_state_updates(state_updates)
         d.state = update_and_validate(d.state, state_updates)
         return d
@@ -73,5 +83,11 @@ class PipelineStage(ABC):
                 f"Invalid state updates in stage {self.name}: {set(updates.keys())}, expected: {self.provides}")
 
     @abstractmethod
-    async def _process_internal(self, d: Datapoint) -> Dict[str, Any]:
-        pass
+    async def _process_internal_single(self, d: Datapoint) -> Dict[str, Any]:
+        return dict()
+
+    async def _process_internal_batch(self, dps: list[Datapoint]) -> list[Dict[str, Any]]:
+        updates = []
+        for d in dps:
+            updates.append(await self._process_internal_single(d))
+        return updates

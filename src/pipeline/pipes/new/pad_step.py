@@ -81,7 +81,7 @@ class Padder(PipelineStage):
             padder.add_table(updated_schema, cols)
         return updated_schema
 
-    async def _process_internal(self, d: Datapoint) -> StateUpdate:
+    async def _process_internal_single(self, d: Datapoint) -> StateUpdate:
         row = d.state
         schema = DatabaseSchema.from_yaml(row.db_schema)
         orig_seq = schema.col_seq

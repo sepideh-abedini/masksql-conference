@@ -36,7 +36,7 @@ class UnmaskInstructions(PipelineStage):
                 updated_text = re.sub(pattern, r'\1\3.\4\5', updated_text)
         return updated_text
 
-    async def _process_internal(self, d: Datapoint) -> StateUpdate:
+    async def _process_internal_single(self, d: Datapoint) -> StateUpdate:
         row = d.state
         question = d.input.question
         symbol_to_actual = row.symbol_to_actual

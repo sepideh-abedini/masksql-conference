@@ -76,7 +76,7 @@ class FixEqLiterals(PipelineStage):
         self.dbf = SqliteFacade(conf.database_dir)
         self.str_matcher = StrMatcher()
 
-    async def _process_internal(self, d: Datapoint) -> StateUpdate:
+    async def _process_internal_single(self, d: Datapoint) -> StateUpdate:
         row = d.state
         question = d.input.question
         db_id = d.input.db_id

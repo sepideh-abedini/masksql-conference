@@ -13,7 +13,7 @@ class SchemaAttack(PipelineStage):
         self.batches = dict()
         self.batch_size = 4
 
-    async def _process_internal(self, d: Datapoint) -> Dict[str, Any]:
+    async def _process_internal_single(self, d: Datapoint) -> Dict[str, Any]:
         batch_idx = d.order // self.batch_size
         if batch_idx not in self.batches:
             self.batches[batch_idx] = []

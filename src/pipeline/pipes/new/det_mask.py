@@ -87,7 +87,7 @@ class AddSymbolicQuestion(PipelineStage):
                         updated_schema_links[question_term] = schema_item
         return updated_schema_links
 
-    async def _process_internal(self, d: Datapoint) -> StateUpdate:
+    async def _process_internal_single(self, d: Datapoint) -> StateUpdate:
         row = d.state
         encryptor = self.enc_factory.create()
         self.value_dict = dict()

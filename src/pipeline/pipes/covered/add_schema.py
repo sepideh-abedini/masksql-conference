@@ -11,6 +11,6 @@ class AddSchema(PipelineStage):
         super().__init__(conf)
         self.schema_repo = DatabaseSchemaRepo(conf.tables_path, conf.database_dir)
 
-    async def _process_internal(self, d: Datapoint) -> StateUpdate:
+    async def _process_internal_single(self, d: Datapoint) -> StateUpdate:
         schema = self.schema_repo.dbs[d.input.db_id]
         return {'db_schema': schema.to_yaml()}

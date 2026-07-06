@@ -35,7 +35,7 @@ def dp():
 @pytest.mark.asyncio
 async def test_add_concrete_sql(conf, dp):
     stage = AddConcreteSql(conf)
-    updated_dp = await stage.process(dp)
+    updated_dp = await stage.process_single(dp)
     
     assert updated_dp.state.concrete_sql is not None
     # Depending on implementation, it might be students.sid or students.sid

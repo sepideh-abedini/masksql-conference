@@ -19,7 +19,7 @@ def copy_from_input(src: str, dst: str, mapper: Callable[[Any], Any] = lambda x:
             self.dst = dst
             self.mapper = mapper
 
-        async def _process_internal(self, d: Datapoint) -> StateUpdate:
+        async def _process_internal_single(self, d: Datapoint) -> StateUpdate:
             value = getattr(d.input, self.src)
             value = self.mapper(value)
             return {self.dst: value}
@@ -42,7 +42,7 @@ def copy_from_state(src: str, dst: str) -> type[PipelineStage]:
             self.src = src
             self.dst = dst
 
-        async def _process_internal(self, d: Datapoint) -> StateUpdate:
+        async def _process_internal_single(self, d: Datapoint) -> StateUpdate:
             value = getattr(d.state, self.src)
             return {self.dst: value}
 
@@ -63,7 +63,7 @@ def constant_fill(dst: str, const_value: Any) -> type[PipelineStage]:
             self.const_value = const_value
             self.dst = dst
 
-        async def _process_internal(self, d: Datapoint) -> StateUpdate:
+        async def _process_internal_single(self, d: Datapoint) -> StateUpdate:
             return {self.dst: self.const_value}
 
     SetPropConstant.__name__ = f"SetPropConstant_{dst}_to_{const_value}"

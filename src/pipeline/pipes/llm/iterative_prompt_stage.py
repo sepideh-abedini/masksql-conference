@@ -32,7 +32,7 @@ class IterativePromptStage(PromptStage, ABC):
     def _process_res_list(self, dp: Datapoint, res_list: list) -> Any:
         pass
 
-    async def _process_internal(self, d: Datapoint) -> StateUpdate:
+    async def _process_internal_single(self, d: Datapoint) -> StateUpdate:
         res_list = []
         for i in range(self.num_itrs):
             logger.info(f"Iteration {i + 1} of {self.num_itrs}")

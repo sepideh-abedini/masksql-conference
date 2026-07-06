@@ -10,7 +10,7 @@ from src.store.dp_repo import Datapoint
 @requires({'repair_sql', 'db_schema'})
 @provides({'repair_sql'})
 class MatchLiteralsWithQuestion(PipelineStage):
-    async def _process_internal(self, d: Datapoint) -> StateUpdate:
+    async def _process_internal_single(self, d: Datapoint) -> StateUpdate:
         row = d.state
         sql = row.repair_sql
         try:

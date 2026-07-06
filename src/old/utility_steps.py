@@ -14,7 +14,7 @@ class AddConstantProp(PipelineStage):
         self.prop = prop
         self.const_value = const_value
 
-    async def _process_internal(self, d: Datapoint) -> Datapoint:
+    async def _process_internal_single(self, d: Datapoint) -> Datapoint:
         d.state[self.prop] = self.const_value
         return d
 
@@ -25,7 +25,7 @@ class Counter(PipelineStage):
         self.label = label
         self.count = 0
 
-    async def _process_internal(self, d: Datapoint) -> Datapoint:
+    async def _process_internal_single(self, d: Datapoint) -> Datapoint:
         self.count += 1
         return d
 
@@ -35,7 +35,7 @@ class FilterProps(PipelineStage):
         super().__init__(conf)
         self.props = props
 
-    async def _process_internal(self, d: Datapoint) -> Datapoint:
+    async def _process_internal_single(self, d: Datapoint) -> Datapoint:
         new_state = {}
         for prop in self.props:
             if prop in d.state:
@@ -49,7 +49,7 @@ class RenameProps(PipelineStage):
         super().__init__(conf)
         self.rename_map = rename_map
 
-    async def _process_internal(self, d: Datapoint) -> Datapoint:
+    async def _process_internal_single(self, d: Datapoint) -> Datapoint:
         for old_prop, new_prop in self.rename_map.items():
             if old_prop in d.state:
                 d.state[new_prop] = d.state.pop(old_prop)

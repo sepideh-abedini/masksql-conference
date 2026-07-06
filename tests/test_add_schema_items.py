@@ -30,7 +30,7 @@ def dp():
 @pytest.mark.asyncio
 async def test_add_schema_items_integration(conf, dp):
     stage = AddSchemaItems(conf)
-    updated_dp = await stage.process(dp)
+    updated_dp = await stage.process_single(dp)
 
     schema_items = updated_dp.state.schema_items
 

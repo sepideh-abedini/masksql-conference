@@ -28,7 +28,7 @@ def dp():
 @pytest.mark.asyncio
 async def test_link_db_id(conf, dp):
     stage = LinkDbId(conf)
-    updated_dp = await stage.process(dp)
+    updated_dp = await stage.process_single(dp)
 
     assert updated_dp.state.db_id_refs is not None
     assert "school" in updated_dp.state.db_id_refs

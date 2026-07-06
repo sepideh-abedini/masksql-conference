@@ -25,7 +25,7 @@ class AddConcreteSql(PipelineStage):
             f"\'{value_symbol[1:-1]}\'"
         ]
 
-    async def _process_internal(self, d: Datapoint) -> StateUpdate:
+    async def _process_internal_single(self, d: Datapoint) -> StateUpdate:
         row = d.state
         symbol_to_actual = row.symbol_to_actual
         symbol_to_value = row.symbol_to_value

@@ -15,7 +15,7 @@ class FixInvalidColumnReferences(PipelineStage):
     def __init__(self, conf: ExperimentConfig):
         super().__init__(conf)
 
-    async def _process_internal(self, d: Datapoint) -> Dict[str, Any]:
+    async def _process_internal_single(self, d: Datapoint) -> Dict[str, Any]:
         row = d.state
         repair_sql = row.repair_sql
         schema = DatabaseSchema.from_yaml(row.db_schema)

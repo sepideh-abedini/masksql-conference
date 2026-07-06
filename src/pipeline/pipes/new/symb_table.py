@@ -20,7 +20,7 @@ class AddSymbolTable(PipelineStage):
     def col_symbol(self, idx):
         return f"[C{idx}]"
 
-    async def _process_internal(self, d: Datapoint) -> StateUpdate:
+    async def _process_internal_single(self, d: Datapoint) -> StateUpdate:
         row = d.state
         schema = DatabaseSchema.from_yaml(row.db_schema)
         encryptor = self.enc_factory.create()

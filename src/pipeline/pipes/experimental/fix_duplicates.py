@@ -30,11 +30,11 @@ class FixDuplicates(PromptStage):
         prompt = FIX_DUPS_PROMPT.format(question=question, schema=schema, sql=sql, exec_res=exec_res)
         return prompt
 
-    async def _process_internal(self, d: Datapoint) -> StateUpdate:
+    async def _process_internal_single(self, d: Datapoint) -> StateUpdate:
         pred_res = d.state.pred_res
         if pred_res is not None:
             pred_res_set = set(map(lambda x: tuple(x), pred_res))
             if len(pred_res_set) != len(pred_res):
                 logger.info(f"Duplicate rows detected: {d.idx}")
-                return await super()._process_internal(d)
+                return await super()._process_internal_single(d)
         return {'dup_fixed': d.state.pred_sql}

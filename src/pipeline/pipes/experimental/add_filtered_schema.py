@@ -16,7 +16,7 @@ class AddFilteredSchema(PipelineStage):
         super().__init__(conf)
         self.schema_repo = DatabaseSchemaRepo(conf.tables_path, conf.database_dir)
 
-    async def _process_internal(self, d: Datapoint) -> StateUpdate:
+    async def _process_internal_single(self, d: Datapoint) -> StateUpdate:
         row = d.state
         schema = self.schema_repo.dbs[d.input.db_id]
         schema_items = row.schema_items

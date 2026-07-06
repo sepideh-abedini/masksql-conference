@@ -13,6 +13,6 @@ class ReadonlyStage(PipelineStage):
     async def read(self, d: Datapoint):
         pass
 
-    async def _process_internal(self, d: Datapoint) -> StateUpdate:
+    async def _process_internal_single(self, d: Datapoint) -> StateUpdate:
         await self.read(d)
         return dict()
