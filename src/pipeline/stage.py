@@ -6,6 +6,7 @@ from src.store.dp_repo import State
 from loguru import logger
 
 from src.store.dp_repo_new import Datapoint
+from src.utils.async_utils import run_async, run_async_single_arg
 
 
 class PipelineExecException(Exception):
@@ -56,10 +57,10 @@ class PipelineStage(ABC):
     def __str__(self):
         return f"{self.name}"
 
-    async def process_batch(self, dps: list[Datapoint]) -> list[Datapoint]:
+    async def process_batch(self, dps: list[Datapoint], batch_index: int) -> list[Datapoint]:
         for d in dps:
             self.validate_state_requirements(d.state)
-        updates_list = await self._process_internal_batch(dps)
+        updates_list = await self._process_internal_batch(dps, batch_index)
         for d, updates in zip(dps, updates_list):
             self.validate_state_updates(updates)
             d.state = update_and_validate(d.state, updates)
@@ -86,8 +87,6 @@ class PipelineStage(ABC):
     async def _process_internal_single(self, d: Datapoint) -> Dict[str, Any]:
         return dict()
 
-    async def _process_internal_batch(self, dps: list[Datapoint]) -> list[Dict[str, Any]]:
-        updates = []
-        for d in dps:
-            updates.append(await self._process_internal_single(d))
+    async def _process_internal_batch(self, dps: list[Datapoint], batch_index: int) -> list[Dict[str, Any]]:
+        updates = await run_async_single_arg(self._process_internal_single, dps)
         return updates

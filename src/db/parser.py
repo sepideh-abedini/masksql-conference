@@ -65,7 +65,7 @@ def iterate_scopes(sql, schema: DatabaseSchema):
 
 
 def fix_inconsistent_column_names(sql: str, schema_items: list[str]):
-    ast = parse_one(sql, read="tsql")
+    ast = parse_one(sql, read="mysql")
     for node in ast.walk():
         if isinstance(node, exp.Column):
             col_identifier = node.sql()

@@ -8,7 +8,7 @@ static:
   models:
     linking: "qwen/qwen-2.5-7b-instruct@preset/qwen"
     sql_gen: "openai/gpt-4.1-mini"
-  batch_size: 4
+  batch_size: 10
 
 dynamic:
   x:

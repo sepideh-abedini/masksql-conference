@@ -1,0 +1,50 @@
+from abc import abstractmethod, ABC
+from typing import Dict, Any, ClassVar
+
+from src.conf.expr_conf_tpl import ExperimentConfig
+from src.pipeline.stage import PipelineExecException, update_and_validate
+from src.store.dp_repo import State
+from loguru import logger
+
+from src.store.dp_repo_new import Datapoint
+
+
+class PipelineBatchStage(ABC):
+    __stage_num: int
+    conf: ExperimentConfig
+
+    requires: ClassVar[frozenset[str]] = frozenset()
+    provides: ClassVar[frozenset[str]] = frozenset()
+
+    def __init__(self, conf: ExperimentConfig):
+        self.conf = conf
+        logger.info(f"Created stage {self.name}")
+
+    @property
+    def name(self) -> str:
+        return f"{self.__class__.__name__}"
+
+    def __str__(self):
+        return f"{self.name}"
+
+    async def process(self, dps: list[Datapoint]) -> list[Datapoint]:
+        for d in dps:
+            self.validate_state_requirements(d.state)
+        state_updates_list = await self._process_internal(dps)
+        for d, state_updates in zip(dps, state_updates_list):
+            d.state = update_and_validate(d.state, state_updates)
+        return dps
+
+    def validate_state_requirements(self, state: State):
+        for prop in self.requires:
+            if getattr(state, prop) is None:
+                raise PipelineExecException(f"Missing required state property: {prop} in Stage {self.name}")
+
+    def validate_state_updates(self, updates: Dict[str, Any]):
+        if set(updates.keys()) != self.provides:
+            raise PipelineExecException(
+                f"Invalid state updates in stage {self.name}: {set(updates.keys())}, expected: {self.provides}")
+
+    @abstractmethod
+    async def _process_internal(self, dps: list[Datapoint]) -> list[Dict[str, Any]]:
+        pass

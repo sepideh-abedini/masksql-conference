@@ -1,8 +1,5 @@
-from typing import Literal
-
 import redis
-from natsort import natsorted
-from pydantic import BaseModel, computed_field
+from pydantic import BaseModel
 
 from src.store.dp_idx import InputDataIdx, DatapointIdx
 from src.store.state import State
@@ -25,7 +22,7 @@ class InputData(BaseModel):
 class Datapoint(BaseModel):
     idx: DatapointIdx
     order: int
-    stage: int = 0
+    stage: int = -1
     input: InputData
     state: State = State()
 
@@ -62,18 +59,23 @@ class DatapointRepositoryNew:
             return None
         return Datapoint.model_validate_json(payload)
 
-    def read_latest(self, idx: str, override_stage: int = OVERRIDE_STAGE) -> Datapoint | None:
+    def read_latest(self, idx: str) -> Datapoint | None:
         keys = self.r.keys(f"{idx}:*")
-        last_key = natsorted(keys)[-1]
+        last_key = sorted(keys, key=lambda k: int(k.split(":")[-1]))[-1]
         payload = self.r.get(last_key)
         if payload is None:
             return None
         dp = Datapoint.model_validate_json(payload)
-        if dp.stage < override_stage:
-            return dp
-        payload = self.r.get(f"{idx}:{override_stage}")
-        dp = Datapoint.model_validate_json(payload)
         return dp
+
+    def read_latest_override(self, idx: str) -> Datapoint | None:
+        override_data = self.r.get(f"{idx}:{OVERRIDE_STAGE - 1}")
+        if override_data is not None:
+            override_data = Datapoint.model_validate_json(override_data)
+        latest_data = self.read_latest(idx)
+        if override_data is not None and latest_data.stage >= OVERRIDE_STAGE - 1:
+            return override_data
+        return latest_data
 
     def list_expr_dps(self, eid: str, stage: int) -> list[Datapoint]:
         keys = self.r.keys(f"{eid}:*:{stage}")
@@ -92,17 +94,16 @@ class DatapointRepositoryNew:
     def delete(self, idx: str) -> bool:
         return self.r.delete(idx) > 0
 
-    @timed_sync
-    def read_ids(self, dp_ids: list[DatapointIdx], override_stage: int = OVERRIDE_STAGE) -> list[Datapoint]:
+    def read_ids(self, dp_ids: list[DatapointIdx]) -> list[Datapoint]:
         dps = []
         for idx in dp_ids:
-            latest_dp = self.read_latest(idx.serialize_to_string(), override_stage)
-            override_dp = self.read(idx.serialize_to_string(), override_stage)
-            if latest_dp.stage < override_stage:
-                dp = latest_dp
-            elif override_dp is not None:
-                dp = override_dp
-            else:
-                dp = latest_dp
-            dps.append(dp)
+            latest_dp = self.read_latest(idx.serialize_to_string())
+            dps.append(latest_dp)
+        return dps
+
+    def read_ids_override(self, dp_ids: list[DatapointIdx]) -> list[Datapoint]:
+        dps = []
+        for idx in dp_ids:
+            latest_dp = self.read_latest_override(idx.serialize_to_string())
+            dps.append(latest_dp)
         return dps

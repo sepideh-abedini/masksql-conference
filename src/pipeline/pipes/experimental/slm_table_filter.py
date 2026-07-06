@@ -40,7 +40,7 @@ class SlmTableFilter(PromptStage):
                 if not t.startswith("[") and not t.endswith("]"):
                     t = f"[{t}]"
                 if t not in schema.tables:
-                    logger.error(f"Filtered table not in schema: {t}:{tables}, schema tables:{schema.tables.keys()}")
+                    logger.debug(f"Filtered table not in schema: {t}:{tables}, schema tables:{schema.tables.keys()}")
                     return None
                 if t in extra_join_tables:
                     formatted_tables.append(t)

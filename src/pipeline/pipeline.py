@@ -1,8 +1,11 @@
-from collections import deque
+import os
+import sys
 from itertools import repeat
 from queue import PriorityQueue
 
 from loguru import logger
+
+OVERRIDE_STAGE = int(os.environ.get('OVERRIDE_STAGE', sys.maxsize))
 
 from src.conf.expr_conf_tpl import ExperimentConfig
 from src.pipeline.stage import PipelineStage
@@ -21,7 +24,7 @@ def to_batches(dps: list[Datapoint], batch_size: int) -> list[list[Datapoint]]:
     return list(batch_dict.values())
 
 
-class Pipeline:
+class BatchPipeline:
     conf: ExperimentConfig
     stages: list[PipelineStage]
 
@@ -32,20 +35,24 @@ class Pipeline:
         self.task_queue = PriorityQueue()
 
     async def run_all(self, ids: list[DatapointIdx]):
-        dps = self.crud.read_ids(ids)
-        for stage in self.stages:
-            await self.run_stage(stage, dps)
+        dps = self.crud.read_ids_override(ids)
+        for i, stage in enumerate(self.stages):
+            await self.run_stage(i, stage, dps)
+            dps = self.crud.read_ids(ids)
 
-    async def run_stage(self, stage: PipelineStage, dps: list[Datapoint]):
+    async def run_stage(self, stage_index, stage: PipelineStage, dps: list[Datapoint]):
         batches = to_batches(dps, stage.batch_size)
-        args = list(zip(repeat(stage), batches))
+        args = list(zip(repeat(stage_index), repeat(stage), batches, range(len(batches))))
         await run_async(self.run_batch, args, desc=f"Running stage {stage.name}")
-        # for batch in batches:
-        #     await self.run_batch(stage, batch)
 
-    async def run_batch(self, stage: PipelineStage, batch: list[Datapoint]):
-        updated_batch = await stage.process_batch(batch)
+    async def run_batch(self, stage_index, stage: PipelineStage, batch: list[Datapoint], batch_index: int) -> list[
+        Datapoint]:
+        min_batch_stage = min(list(map(lambda dp: dp.stage, batch)))
+        if stage_index < OVERRIDE_STAGE and stage_index <= min_batch_stage:
+            return batch
+        updated_batch = await stage.process_batch(batch, batch_index)
         for updated_dp in updated_batch:
+            updated_dp.stage = stage_index
             self.crud.upsert(updated_dp)
         return updated_batch
 

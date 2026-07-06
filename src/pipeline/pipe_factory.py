@@ -4,7 +4,8 @@ from typing import Type
 from loguru import logger
 
 from src.conf.expr_conf_tpl import ExperimentConfig
-from src.pipeline.pipeline import Pipeline
+from src.pipeline.pipeline import BatchPipeline
+from src.pipeline.pipeline_bak import Pipeline
 from src.pipeline.stage import PipelineStage
 from src.stage.stage_factory import StageFactory
 
@@ -22,7 +23,7 @@ class PipelineFactory:
             logger.error(e)
             raise Exception(f"Pipeline not found: {pipe_name} inside {pipe_module}")
 
-    def get_pipeline(self, conf: ExperimentConfig) -> Pipeline:
+    def get_pipeline(self, conf: ExperimentConfig) -> BatchPipeline:
         stages_classes = self.get_stages(conf.pipe)
         stages = []
         for stage_class in stages_classes:
@@ -34,7 +35,7 @@ class PipelineFactory:
             else:
                 raise Exception(f"Invalid type in the pipeline stages: {stage_class}")
 
-        pipe = Pipeline(conf, stages)
+        pipe = BatchPipeline(conf, stages)
         for i, stage in enumerate(pipe.stages):
             stage_num = i + 1
             logger.info(f"[{conf.idx}] \t{stage_num}: {stage.name}")

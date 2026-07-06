@@ -3,7 +3,8 @@ import sys
 
 from src.conf.expr_conf_tpl import ExperimentConfig, ExperimentConfigTemplate
 from src.pipeline.pipe_factory import PipelineFactory
-from src.pipeline.pipeline import Pipeline
+from src.pipeline.pipeline import BatchPipeline
+from src.pipeline.pipeline_bak import Pipeline
 from src.store.dp_repo_new import DatapointRepositoryNew, Datapoint
 from src.utils.async_utils import run_async
 from src.utils.time_utils import timed
@@ -31,7 +32,7 @@ def batch_dps(dps: list[Datapoint], batch_size: int) -> list[list[Datapoint]]:
 class PipeRunner:
     conf: ExperimentConfig
     data_repo: DatapointRepositoryNew
-    pipe: Pipeline
+    pipe: BatchPipeline
 
     def __init__(self, conf_path: str):
         self.conf = get_conf(conf_path)
@@ -54,8 +55,7 @@ class PipeRunner:
 
     async def report(self):
         repo = DatapointRepositoryNew()
-        last_stage = len(self.pipe.stages)
-        dps = repo.list_expr_dps(self.conf.idx.serialize_to_string(), last_stage)
+        dps = repo.read_ids(self.conf.dp_ids)
         for dp in dps:
-            print(dp.idx, dp.state.free_text)
+            print(dp.input.idx, dp.state.free_text)
         print("DPS: ", len(dps))
