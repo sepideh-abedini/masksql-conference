@@ -8,8 +8,8 @@ from src.store.dp_repo import Datapoint
 from src.utils.llm_util import extract_object
 
 
-# @requires({'schema_items'})
-@requires({'db_schema_value_samples'})
+@requires({'schema_items'})
+# @requires({'db_schema_value_samples'})
 @provides({'values'})
 class DetectValues(PromptStage):
     def __init__(self, conf: ExperimentConfig):
@@ -32,6 +32,6 @@ class DetectValues(PromptStage):
         schema_items = dp.state.schema_items
         question = dp.input.question
         db_schema_value_samples = dp.state.db_schema_value_samples
-        # return DETECT_VALUES_PROMPT_WORKSHOP.format(question=question, schema_items=schema_items)
-        return DETECT_VALUES_PROMPT_WORKSHOP_VALUE_SAMPLES.format(question=question,
-                                                                  schema_value_samples=db_schema_value_samples)
+        return DETECT_VALUES_PROMPT_WORKSHOP.format(question=question, schema_items=schema_items)
+        # return DETECT_VALUES_PROMPT_WORKSHOP_VALUE_SAMPLES.format(question=question,
+        #                                                           schema_value_samples=db_schema_value_samples)

@@ -22,3 +22,4 @@ local
 *.txt
 *.tar
 /*.json
+*.zip

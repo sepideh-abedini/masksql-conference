@@ -6,7 +6,7 @@ from src.pipeline.pipes.experimental.masked_sql_gen_with_local_prompt_explain im
 from src.pipeline.pipes.experimental.slm_table_filter_prompt import SLM_TABLE_FILTER_PROMPT
 from src.pipeline.pipes.experimental.tmp_llm_gen_prompt import TMP_LLM_GEN_PROMPT
 from src.pipeline.pipes.llm.prompt_stage import PromptStage
-from src.pipeline.stage import requires, provides
+from src.pipeline.stage import requires, provides, StateUpdate
 
 from src.store.dp_repo import Datapoint
 
@@ -28,7 +28,6 @@ class SlmTableFilter(PromptStage):
         super().__init__(conf, conf.models.linking)
 
     def _process_output(self, dp: Datapoint, output: str):
-        # print(f"Join hint output:\n{output}")
         tables = extract_code_block(output)
         schema = DatabaseSchema.from_yaml(dp.state.db_schema)
         extra_join_tables = set(dp.state.extra_join_tables)
@@ -40,7 +39,7 @@ class SlmTableFilter(PromptStage):
                 if not t.startswith("[") and not t.endswith("]"):
                     t = f"[{t}]"
                 if t not in schema.tables:
-                    logger.debug(f"Filtered table not in schema: {t}:{tables}, schema tables:{schema.tables.keys()}")
+                    logger.error(f"Filtered table not in schema: {t}:{tables}, schema tables:{schema.tables.keys()}")
                     return None
                 if t in extra_join_tables:
                     formatted_tables.append(t)
@@ -48,11 +47,16 @@ class SlmTableFilter(PromptStage):
         except Exception as e:
             logger.error(f"Failed to eval tables: {tables}, error: {e}")
             return None
-        return tables
 
     def _get_prompt(self, dp: Datapoint) -> str:
         row = dp.state
         question = dp.input.question
         schema = DatabaseSchema.from_yaml(row.db_schema)
         extra_join_tables = dp.state.extra_join_tables
-        return SLM_TABLE_FILTER_PROMPT.format(question=question, schema=schema.to_yaml(), tables=extra_join_tables)
+        return SLM_TABLE_FILTER_PROMPT.format(question=question, schema=schema.to_ddl(), tables=extra_join_tables)
+
+    async def _process_internal_single(self, d: Datapoint) -> StateUpdate:
+        extra_join_tables = d.state.extra_join_tables
+        if len(extra_join_tables) == 0:
+            return {'filtered_extra_join_tables': []}
+        return await super()._process_internal_single(d)

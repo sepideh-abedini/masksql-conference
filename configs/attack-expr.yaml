@@ -1,4 +1,5 @@
-idx: tmp-expr-ds2-20-schema-attack-1
+#idx: tmp-expr-ds2-20-schema-attack-1
+idx: tmp-expr-ds2-schema-attack-linked
 
 static:
   pipe: schema_attack

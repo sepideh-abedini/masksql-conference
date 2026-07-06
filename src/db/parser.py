@@ -49,14 +49,14 @@ def iterate_scopes(sql, schema: DatabaseSchema):
             #     continue
             if col_table in matching_tables:
                 continue
-            logger.debug(f"Found invalid col: {col_table} {col}")
+            logger.info(f"Found invalid col: {col_table} {col}")
             if len(matching_tables) == 1:
                 logger.debug(f"Found matching table: {matching_tables} {col}")
                 matching_table = matching_tables.pop()
                 if matching_table in to_alias:
                     matching_table = to_alias[matching_table]
                 col.set("table", exp.to_identifier(matching_table))
-                logger.debug(f"Changed table: {col_table} -> {matching_table} {col}")
+                logger.info(f"Changed table: {col_table} -> {matching_table} {col}")
                 fixed = True
 
         if fixed:

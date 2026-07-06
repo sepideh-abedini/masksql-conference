@@ -60,6 +60,11 @@ async def send_prompt(prompt, model=os.getenv("OPENAI_MODEL")) -> str:
     except Exception as e:
         logger.error(f"LM prompt failed:{e}\n{prompt}")
         raise e
+    prompt_logger.info("#" * 100)
+    prompt_logger.info(f"Prompt:\n{prompt}")
+    prompt_logger.info("*" * 50)
+    prompt_logger.info(f"Response:\n{content}")
+    prompt_logger.info("#" * 100)
     prompt_logger.info(f"Prompt sent for {model}")
     return content
 
@@ -117,7 +122,7 @@ def extract_sql(text: str) -> str:
             return res[0].strip()
         return text.strip()
     except Exception as e:
-        logger.warning(f"Failed to extract sql: {text}, error={e}")
+        logger.error(f"Failed to extract sql: {text}, error={e}")
         return text.strip()
 
 

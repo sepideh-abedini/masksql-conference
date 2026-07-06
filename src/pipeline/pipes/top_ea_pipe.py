@@ -40,7 +40,7 @@ STAGES = [
     AddSymbolicQuestionWorkshop,
     #####################################
     LlmJoinHint,
-    unmask_symbolic_output("symbolic_join_hint", "join_hint"),
+    # unmask_symbolic_output("symbolic_join_hint", "join_hint"),
     GenerateSymbolicInstructionsExtra,
     UnmaskInstructions,
     ConstructSql,

@@ -5,6 +5,7 @@ You are a SQL planning assistant.
 (3) Candidate tables
 
 Among the candidate tables, select the tables that are needed to answer the question, including those involved in joins.
+Explain your reasoning first, then output the tables in a JSON list in a ```json```.
 
 Note:
 - Put the list in a ```json``` block.
@@ -14,11 +15,10 @@ Note:
 Inputs:
 NL Question: {question}
 
-DB Schema: {schema}
+DB Schema: 
+{schema}
 
 Candidate Tables: {tables}
 
 Output:
-Reasoning:
-Join list:
 """

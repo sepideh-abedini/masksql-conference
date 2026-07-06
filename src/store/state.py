@@ -1,6 +1,11 @@
 from pydantic import BaseModel
 
 
+class SchemaAttackData(BaseModel):
+    gold_choice: int
+    attacker_choice: int
+
+
 class State(BaseModel):
     db_schema: str | None = None
     padded_db_schema: str | None = None
@@ -14,6 +19,7 @@ class State(BaseModel):
     symbol_to_actual: dict[str, str] | None = None
     symbolic_schema: str | None = None
     masked_terms: list[str] | None = None
+    masked_terms_dict: dict[str, str] | None = None
     symbolic_question: str | None = None
     masked: int | None = None
     symbol_to_value: dict[str, str] | None = None
@@ -29,6 +35,8 @@ class State(BaseModel):
     pred_err: str | None = None
     gold_res: list[tuple] | None = None
     pred_res: list[tuple] | None = None
+
+    schema_attack: SchemaAttackData | None = None
 
     #     Experimental
     conc_exec_acc: int | None = None
@@ -58,6 +66,7 @@ class State(BaseModel):
     join_hint: str | None = None
     db_schema_value_samples: str | None = None
     schema_links_iter: list[str] | None = None
+    orig_db_schema: str | None = None
 
     slm_db_id: str | None = None
     scrambled_links: dict[str, str] | None = None

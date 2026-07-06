@@ -37,13 +37,13 @@ class BatchPipeline:
     async def run_all(self, ids: list[DatapointIdx]):
         dps = self.crud.read_ids_override(ids)
         for i, stage in enumerate(self.stages):
-            await self.run_stage(i, stage, dps)
-            dps = self.crud.read_ids(ids)
+            dps = await self.run_stage(i, stage, dps)
 
     async def run_stage(self, stage_index, stage: PipelineStage, dps: list[Datapoint]):
         batches = to_batches(dps, stage.batch_size)
         args = list(zip(repeat(stage_index), repeat(stage), batches, range(len(batches))))
-        await run_async(self.run_batch, args, desc=f"Running stage {stage.name}")
+        batch_results = await run_async(self.run_batch, args, desc=f"Running stage {stage_index}: {stage.name}")
+        return sum(batch_results, [])
 
     async def run_batch(self, stage_index, stage: PipelineStage, batch: list[Datapoint], batch_index: int) -> list[
         Datapoint]:

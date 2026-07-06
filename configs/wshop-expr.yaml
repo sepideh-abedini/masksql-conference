@@ -1,0 +1,20 @@
+idx: tmp-expr-ds2-300-workshop
+
+static:
+  pipe: wshop_pipe
+  #  ds: 'bird_300_wshop'
+  #  ds: 'bird_300_alt'
+  ds: 'bird_300_alt_v2'
+  #  ds: 'bird_300_orig'
+  database_dir: "local/databases"
+  schema_options: 50
+  models:
+    linking: "qwen/qwen-2.5-7b-instruct@preset/qwen"
+    #    sql_gen: "qwen/qwen-2.5-7b-instruct@preset/qwen"
+    sql_gen: "openai/gpt-4.1-mini"
+#    sql_gen: "openai/gpt-4.1"
+#    sql_gen: "openai/gpt-5-chat"
+
+dynamic:
+  x:
+    - 1

@@ -9,7 +9,7 @@ from tqdm.asyncio import tqdm_asyncio
 from src.conf.expr_conf_tpl import ExperimentConfig, ExperimentConfigTemplate, ExperimentPlan
 from src.expr.expr_debug import report_expr_dps
 from src.pipeline.pipe_factory import PipelineFactory
-from src.pipeline.pipeline import Pipeline
+from src.pipeline.pipeline_bak import Pipeline
 from src.store.conf_repo import ConfigRepository
 from src.store.dp_repo_new import DatapointRepositoryNew
 from src.utils.time_utils import timed

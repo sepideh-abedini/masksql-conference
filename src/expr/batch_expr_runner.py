@@ -1,12 +1,15 @@
 import os
+from loguru import logger
 import sys
 
 from src.conf.expr_conf_tpl import ExperimentConfig, ExperimentConfigTemplate
+from src.expr.expr_debug import report_dps_scores
 from src.pipeline.pipe_factory import PipelineFactory
 from src.pipeline.pipeline import BatchPipeline
 from src.pipeline.pipeline_bak import Pipeline
 from src.store.dp_repo_new import DatapointRepositoryNew, Datapoint
 from src.utils.async_utils import run_async
+from src.utils.json_utils import read_json
 from src.utils.time_utils import timed
 
 MAX_CONC = int(os.environ.get("MAX_CONC", "10"))
@@ -53,9 +56,14 @@ class PipeRunner:
         # for i, batch in enumerate(batches):
         #     print(i, list(map(lambda d: d.input.idx, batch)))
 
+    def filter_dps(self, dps: list[Datapoint]) -> list[Datapoint]:
+        data = read_json("data/bird_300_alt_v2/questions.json")
+        ids = set(map(lambda d: d['idx'], data))
+        dps = list(filter(lambda d: "bird_" in d.input.idx in ids, dps))
+        return dps
+
     async def report(self):
         repo = DatapointRepositoryNew()
-        dps = repo.read_ids(self.conf.dp_ids)
-        for dp in dps:
-            print(dp.input.idx, dp.state.free_text)
-        print("DPS: ", len(dps))
+        dps = repo.read_ids(self.conf.dp_ids, len(self.pipe.stages) - 1)
+        # dps = self.filter_dps(dps)
+        report_dps_scores(dps)

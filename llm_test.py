@@ -10,14 +10,14 @@ async def main():
     prompt = "What is the capital of France?"
     print("Prompt:", prompt, "\n")
     for model in [
-        # "gpt-4.1-mini",
-        # "gpt-4.1",
-        # "gpt-4o-mini",
-        # "gpt-5.4",
-        # "gpt-5.4-nano",
-        "gpt-5-mini",
-        # "gpt-5-chat-latest",
-        # "gpt-5.1-chat-latest",
+        "gpt-4.1-mini",
+    #     # "gpt-4.1",
+    #     # "gpt-4o-mini",
+    #     # "gpt-5.4",
+    #     # "gpt-5.4-nano",
+    #     "gpt-5-mini",
+    #     # "gpt-5-chat-latest",
+    #     # "gpt-5.1-chat-latest",
     ]:
         try:
             model_id = f"openai/{model}"

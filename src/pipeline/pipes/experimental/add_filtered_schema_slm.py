@@ -24,7 +24,9 @@ def filter_schema_tables(schema: DatabaseSchema, schema_items: list[str], tables
             continue
         res.tables[t] = dict()
         for c, cd in cols.items():
-            if isinstance(cd, dict):
+            if f"{t}.{c}" in columns:
+                res.tables[t][c] = cd
+            elif isinstance(cd, dict):
                 if "foreign_key" in cd:
                     ref = cd['foreign_key']
                     ref_table = ref.split(".")[0]
@@ -34,8 +36,6 @@ def filter_schema_tables(schema: DatabaseSchema, schema_items: list[str], tables
                         # res.tables[ref_table][ref_col] = schema.tables[ref_table][ref_col]
                 elif "primary_key" in cd:
                     res.tables[t][c] = cd
-            elif f"{t}.{c}" in columns:
-                res.tables[t][c] = cd
     return res
 
 

@@ -100,6 +100,7 @@ class AddSymbolicQuestionWorkshop(PipelineStage):
         schema_links = d.state.schema_links
         question = d.input.question
         symbol_table = d.state.actual_to_symbol
+        db_id_refs = d.state.db_id_refs
         updated_schema_links = self.add_tables_of_columns(
             schema_links, filtered_schema_links
         )
@@ -137,7 +138,7 @@ class AddSymbolicQuestionWorkshop(PipelineStage):
                 masked_terms.append(question_term)
                 masked += 1
             except Exception as e:
-                logger.warning(f" Mask failed {question_term}: {e}")
+                logger.error(f" Mask failed {question_term}: {e}")
 
         for question_term in sorted_schema_terms:
             schema_items = updated_schema_links[question_term]
@@ -148,7 +149,18 @@ class AddSymbolicQuestionWorkshop(PipelineStage):
                 masked_terms.append(question_term)
                 masked += 1
             except Exception as e:
-                logger.warning(f" Mask failed {question_term}: {e}")
+                logger.error(f" Mask failed {question_term}: {e}")
+
+        symbol = "[DB_NAME]"
+        for question_term in db_id_refs:
+            try:
+                prev_q = symbolic_question
+                symbolic_question = replace_str_punc(symbolic_question, question_term, symbol)
+                if prev_q != symbolic_question:
+                    masked_terms[question_term] = symbol
+                    masked += 1
+            except Exception as e:
+                logger.error(f"Failed to mask {question_term}:{symbol}, error={e} ")
 
         updates = {
             "symbolic_question": symbolic_question,

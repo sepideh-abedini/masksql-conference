@@ -14,7 +14,7 @@ from src.store.dp_repo import Datapoint
 
 
 @requires({'db_schema'})
-@provides({'padded_db_schema'})
+@provides({'padded_db_schema', 'orig_db_schema'})
 class Padder(PipelineStage):
     def __init__(self, conf: ExperimentConfig):
         super().__init__(conf)
@@ -92,6 +92,7 @@ class Padder(PipelineStage):
             padded_schema = schema
             logger.warning(f"{cover} doesnt cover {orig_seq}, skipping!")
         updates = {
+            'orig_db_schema': row.db_schema,
             'padded_db_schema': padded_schema.to_yaml()
         }
         return updates

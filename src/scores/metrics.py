@@ -45,8 +45,18 @@ class ExecAcc(Metric):
         ea = dp.state.exec_acc
         return ea
 
+
+class SchemaReid(Metric):
+
+    def _calc_internal(self, dp: Datapoint) -> float:
+        if dp.state.schema_attack.attacker_choice == dp.state.schema_attack.gold_choice:
+            return 1.0
+        return 0
+
+
 METRICS = [
     # ValueRecall(),
     # SchemaLinkRecall()
-    ExecAcc()
+    ExecAcc(),
+    SchemaReid()
 ]

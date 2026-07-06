@@ -23,6 +23,7 @@ FILTER_DPS = bool(int(os.environ.get("FILTER_DPS", "0")))
 
 class ModelsConfig(BaseModel):
     linking: str
+    schema_linking: str
     sql_gen: str
     ultimate: str = "anthropic/claude-opus-4.7"
 
@@ -108,7 +109,7 @@ class ExperimentConfigTemplate(BaseModel):
                 input=d, state=dict())
             dps.append(dp)
             dp_repo.create(dp)
-        logger.info(f"Datapoints initialized for {template_idx}: {len(data)}")
+        logger.info(f"Datapoints initialized for {template_idx}: {self.static.questions_path} {len(data)}")
         return dps
 
     def instances(self, dp_repo: DatapointRepositoryNew) -> list[ExperimentConfig]:

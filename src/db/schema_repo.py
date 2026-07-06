@@ -5,6 +5,7 @@ import yaml
 
 from regex_data.t2 import extract_date_format
 from src.db.sqlite_facade import SqliteFacade
+from src.utils.sql_util import table_to_ddl
 
 
 def normalize(name: str) -> str:
@@ -23,6 +24,14 @@ class DatabaseSchema:
 
     def to_yaml(self) -> str:
         return yaml.dump(self.tables)
+
+    def to_ddl(self):
+        table_specs = []
+        for table_name, columns in self.tables.items():
+            table_spec = table_to_ddl(table_name, columns)
+            table_specs.append(table_spec)
+        ddl = ";\n".join(table_specs)
+        return ddl
 
     def to_sqlglot_schema(self):
         mapping = dict()

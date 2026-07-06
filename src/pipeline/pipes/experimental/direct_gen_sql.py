@@ -4,7 +4,6 @@ from loguru import logger
 
 from src.conf.expr_conf_tpl import ExperimentConfig
 from src.pipeline.pipes.experimental.direct_sql_gen_prompt import DIRECT_SQL_GEN_PROMPT
-from src.pipeline.pipes.experimental.direct_sql_gen_prompt_calib import DIRECT_SQL_GEN_PROMPT_CALIB
 from src.pipeline.pipes.llm.prompt_stage import PromptStage
 from src.pipeline.stage import provides, requires
 from src.store.dp_repo import Datapoint
@@ -53,4 +52,4 @@ class DirectGenSql(PromptStage):
     def _get_prompt(self, dp: Datapoint) -> str:
         question = dp.input.question
         schema = dp.state.db_schema
-        return DIRECT_SQL_GEN_PROMPT_CALIB.format(question=question, schema=schema)
+        return DIRECT_SQL_GEN_PROMPT.format(question=question, schema=schema)

@@ -2,7 +2,9 @@ from typing import Dict, Union, List, Tuple, Any
 
 from loguru import logger
 
+from regex_data.t2 import extract_date_format
 from src.conf.expr_conf_tpl import ExperimentConfig
+from src.db.schema_repo import DatabaseSchema
 from src.enc.encryptor import Encryptor
 from src.enc.encryptor_factory import EncryptorFactory
 from src.pipeline.stage import PipelineStage, StateUpdate, requires, provides
@@ -11,7 +13,7 @@ from src.utils.utils import replace_str_punc
 
 
 @requires({'schema_links', 'db_id_refs', 'value_links', 'actual_to_symbol'})
-@provides({'masked_terms', 'symbolic_question', 'masked', 'symbol_to_value', 'masked_to_links'})
+@provides({'masked_terms', 'masked_terms_dict', 'symbolic_question', 'masked', 'symbol_to_value', 'masked_to_links'})
 class AddSymbolicQuestion(PipelineStage):
     def __init__(self, conf: ExperimentConfig):
         super().__init__(conf)
@@ -39,7 +41,7 @@ class AddSymbolicQuestion(PipelineStage):
     def symbolize_value(self, encryptor: Encryptor, question: str, question_term: str, col_refs: str | List[str],
                         updated_schema_links: Dict[str, str],
                         filtered_value_links: Dict[str, str],
-                        symbol_table: Dict[str, str], lemma: bool) -> Tuple[str, str]:
+                        symbol_table: Dict[str, str], schema: DatabaseSchema) -> Tuple[str, str]:
         value_symbol = encryptor.encrypt_literal(question_term)
         if not isinstance(col_refs, list):
             col_refs = [col_refs]
@@ -51,14 +53,18 @@ class AddSymbolicQuestion(PipelineStage):
                 column_symbol = col_ref
             column_symbols.append(column_symbol)
         column_symbol = ",".join(column_symbols)
+        col_ref = col_refs[0]
+        table_name = col_ref.split(".")[0]
+        col_name = col_ref.split(".")[1]
         evidence = f"{value_symbol} is a value of the column {column_symbol}"
+        col_data = schema.tables[table_name][col_name]
+        if isinstance(col_data, str) and "date" in col_data:
+            date_format = extract_date_format(question_term)
+            evidence += f" and is in the format {date_format}"
         self.value_dict[value_symbol] = question_term
-        if lemma:
-            symbolic_question = self.su.replace_str_lemma(question, question_term, value_symbol)
-        else:
-            symbolic_question = replace_str_punc(question, question_term, value_symbol)
-        # if question != symbolic_question:
-        #     symbolic_question = f"{symbolic_question}; {evidence}"
+        symbolic_question = replace_str_punc(question, question_term, value_symbol)
+        if question != symbolic_question:
+            symbolic_question = f"{symbolic_question}; {evidence}"
         return symbolic_question, value_symbol
 
     def add_tables_of_columns(self, schema_links: Dict[str, str], filtered_schema_links: Dict[str, str]):
@@ -91,6 +97,7 @@ class AddSymbolicQuestion(PipelineStage):
         row = d.state
         encryptor = self.enc_factory.create()
         self.value_dict = dict()
+        schema = DatabaseSchema.from_yaml(row.db_schema)
         filtered_schema_links = row.schema_links
         schema_links = row.schema_links
         db_id_refs = row.db_id_refs
@@ -126,7 +133,7 @@ class AddSymbolicQuestion(PipelineStage):
                     encryptor,
                     symbolic_question, question_term, schema_items,
                     updated_schema_links,
-                    filtered_value_links, symbol_table, lemma=False)
+                    filtered_value_links, symbol_table, schema)
                 if prev_q != symbolic_question:
                     masked_terms[question_term] = symbol
                     masked_to_link[question_term] = schema_items
@@ -165,7 +172,8 @@ class AddSymbolicQuestion(PipelineStage):
             "symbolic_question": symbolic_question,
             "symbol_to_value": self.value_dict,
             "masked": masked,
-            "masked_terms": masked_terms,
+            "masked_terms": list(masked_terms.keys()),
+            "masked_terms_dict": masked_terms,
             "masked_to_links": masked_to_link
         }
         return updates

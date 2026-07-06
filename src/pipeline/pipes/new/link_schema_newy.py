@@ -20,7 +20,7 @@ def find_most_similar(query, items):
 
 @requires({'schema_items', 'values'})
 @provides({'schema_links'})
-class LinkSchema(PromptStage):
+class LinkSchemaNew(PromptStage):
     def __init__(self, conf: ExperimentConfig):
         super().__init__(conf, conf.models.linking)
 

@@ -29,7 +29,7 @@ class GenerateSymbolicInstructionsExtra(PromptStage):
         row = dp.state
         symbolic_question = row.symbolic_question
         symbolic_schema = row.symbolic_schema
-        join_hint = row.join_hint
+        join_hint = row.symbolic_join_hint
         # symbolic_local_sql = row.symbolic_local_sql
         symbolic_local_sql = ""
         return MASKED_GEN_SQL_EXPLAIN_PROMPT_EXTRA.format(question=symbolic_question, schema=symbolic_schema,

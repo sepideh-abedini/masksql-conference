@@ -4,6 +4,7 @@ from src.conf.expr_conf_tpl import ExperimentConfig
 from src.db.schema_repo import DatabaseSchemaRepo, DatabaseSchema
 from src.pipeline.stage import PipelineStage, requires, provides, StateUpdate
 from src.store.dp_repo import Datapoint, State
+from loguru import logger
 
 
 @requires({'db_schema', 'actual_to_symbol'})
@@ -32,6 +33,9 @@ class AddSymbolicSchemaWorkshop(PipelineStage):
             symbolic_col_data = col_data.copy()
             foreign_col_ref = symbolic_col_data["foreign_key"]
             table_name = foreign_col_ref.split(".")[0]
+            if table_name not in symbol_table or foreign_col_ref not in symbol_table:
+                logger.error(f"Invalid FK {foreign_col_ref}: table {table_name} not found in symbol table, removing fk relationship!")
+                return col_data['type']
             table_symbol = self.get_table_symbol(table_name, symbol_table)
             column_name = foreign_col_ref.split(".")[1]
             column_symbol = self.get_col_symbol(table_name, column_name, symbol_table)

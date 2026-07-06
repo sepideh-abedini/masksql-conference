@@ -16,13 +16,23 @@
 #idx: tmp-expr-ds2-100-150-linked
 #idx: tmp-expr-ds2-100-150-unlinked
 #idx: tmp-expr-ds2-300-unlinked
-idx: tmp-expr-ds2-20-schema-attack-1
+#idx: tmp-expr-ds2-20-schema-attack-1
+#idx: tmp-expr-ds2-50-linking-test
+#idx: tmp-expr-ds2-300-linking-test
+#idx: tmp-expr-ds2-300-no-instr
+#idx: tmp-expr-ds2-300-instr
+#idx: tmp-expr-ds2-300-real-links-20
+#idx: tmp-expr-ds2-300-real-links
+#idx: tmp-expr-ds2-300-1003-real-resd-1
+#idx: tmp-expr-ds2-300-1003-real-resd-rand-2-final-padding-1
+idx: tmp-expr-bird-300-alt-v3-full
 
 static:
-  pipe: schema_attack
+  pipe: tmp_pipe
   #  ds: 'bird_300_wshop'
   #  ds: 'bird_300_alt'
-  ds: 'bird_300_alt_v2'
+  #  ds: 'bird_300_alt_v2'
+  ds: 'bird_300_alt_v3'
   #  ds: 'bird_300_orig'
   database_dir: "local/databases"
   schema_options: 50
@@ -30,9 +40,11 @@ static:
     linking: "qwen/qwen-2.5-7b-instruct@preset/qwen"
     #    sql_gen: "qwen/qwen-2.5-7b-instruct@preset/qwen"
     sql_gen: "openai/gpt-4.1-mini"
+  batch_size: 10
 #    sql_gen: "openai/gpt-4.1"
 #    sql_gen: "openai/gpt-5-chat"
-
+#    sql_gen: "openai/gpt-5.4-nano"
+#
 dynamic:
   x:
     - 1

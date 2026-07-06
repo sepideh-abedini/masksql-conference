@@ -1,7 +1,7 @@
 from pandas import DataFrame
 
 from src.conf.expr_conf_tpl import ExperimentPlan
-from src.pipeline.pipeline import Pipeline
+from src.pipeline.pipeline_bak import Pipeline
 from src.scores.metrics import METRICS
 from src.scores.score_calculator import ScoreCalculator
 from src.store.dp_repo_new import Datapoint, DatapointRepositoryNew

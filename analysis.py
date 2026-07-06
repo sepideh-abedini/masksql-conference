@@ -46,7 +46,6 @@ async def main():
     print("Masked: ", sum(map(lambda x: x.state.exec_acc, mask_dps)) / total)
     print("Direct: ", sum(map(lambda x: x.state.exec_acc, direct_dps)) / total)
 
-
     for dp in mask_dps:
         dp2 = direct_map[dp.input.idx]
         if dp.state.exec_acc == 0 and dp2.state.exec_acc == 1:
