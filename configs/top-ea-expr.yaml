@@ -1,6 +1,3 @@
-# This is the configuration file for the top-ea-expr experiment.
-# It achieves EA ~= LLM,
-# It uses gold links + fixed resd outputs + some fixes to gold SQLs
 idx: tmp-expr-ds2-300-v2
 static:
   pipe: top_ea_pipe
