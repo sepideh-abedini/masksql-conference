@@ -58,7 +58,7 @@ class SlmTableFilter(PromptStage):
         except Exception as e:
             logger.error(f"Failed to get ddl for {dp.idx}, {dp.input.db_id}: {e}")
             raise e
-        return SLM_TABLE_FILTER_PROMPT.format(question=question, schema=schema.to_ddl(), tables=extra_join_tables)
+        return SLM_TABLE_FILTER_PROMPT.format(question=question, schema=ddl, tables=extra_join_tables)
 
     async def _process_internal_single(self, d: Datapoint) -> StateUpdate:
         extra_join_tables = d.state.extra_join_tables

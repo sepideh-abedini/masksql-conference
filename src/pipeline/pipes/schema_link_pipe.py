@@ -15,12 +15,11 @@ STAGES = [
     AddFilteredSchema,
     #####################################
     SlmTableFilter,
-    # copy_from_state('extra_join_tables', 'filtered_extra_join_tables'),
     AddFilteredSchemaSlm,
-    # copy_from_state('filtered_db_schema', 'db_schema'),
+    copy_from_state('filtered_db_schema', 'db_schema'),
     #####################################
-    # DetectValues,
-    # LinkValues,
-    # LinkSchema,
-    # SaveSchemaLinks
+    DetectValues,
+    LinkValues,
+    LinkSchema,
+    SaveSchemaLinks
 ]
