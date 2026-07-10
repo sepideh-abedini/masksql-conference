@@ -69,7 +69,7 @@ STAGES = [
     # copy_from_state('repair_sql', 'pred_sql'),
     # copy_from_input('question', 'pre_sql'),
     CalcExecAcc,
-    # SchemaAttack,
+    SchemaAttack,
     # Snapshot
     # CalcExecAccConc
 ]

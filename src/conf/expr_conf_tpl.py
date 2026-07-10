@@ -28,6 +28,11 @@ class ModelsConfig(BaseModel):
     ultimate: str = "anthropic/claude-opus-4.7"
 
 
+class DpConfig(BaseModel):
+    epsilon: float
+    gamma: float
+
+
 class StaticConf(BaseModel):
     pipe: str
     ds: str
@@ -62,6 +67,18 @@ class StaticConf(BaseModel):
     @property
     def schema_links(self):
         return os.path.join("data", self.ds, "extra", f"schema_links.json")
+
+    @property
+    def tables_vocab_path(self):
+        return os.path.join("data", self.ds, "extra", f"tables_vocab.json")
+
+    @property
+    def columns_vocab_path(self):
+        return os.path.join("data", self.ds, "extra", f"columns_vocab.json")
+
+    @property
+    def literals_vocab_path(self):
+        return os.path.join("data", self.ds, "extra", f"literals_vocab.json")
 
 
 class DynamicConf(BaseModel):

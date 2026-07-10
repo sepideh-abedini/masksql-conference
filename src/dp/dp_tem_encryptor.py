@@ -2,26 +2,21 @@ import os
 
 from loguru import logger
 
-from src.pipe.processor.mask_options import MaskParams
-from src.preempt.tem_encryptor import FixedTemEncryptor
-
-SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+from src.conf.expr_conf_tpl import ExperimentConfig
+from src.dp.tem_encryptor import FixedTemEncryptor
 
 
 class DpTemEncryptor:
-    def __init__(self, params: MaskParams):
+    def __init__(self, conf: ExperimentConfig):
         logger.info("*" * 10 + "USING DP ENCRYPTION" + "*" * 10)
-        logger.info("*" * 10 + f"EPSILON = {params.epsilon}" + "*" * 10)
-        logger.info("*" * 10 + f"BETA = {params.beta}" + "*" * 10)
+        logger.info("*" * 10 + f"EPSILON = {conf.epsilon}" + "*" * 10)
+        logger.info("*" * 10 + f"BETA = {conf.beta}" + "*" * 10)
         # tables_vocab_path = os.path.join(SCRIPT_DIR, "domain/tables.padded.json")
         # columns_vocab_path = os.path.join(SCRIPT_DIR, "domain/columns.padded.json")
         # literal_vocab_path = os.path.join(SCRIPT_DIR, "domain/literals.json")
-        tables_vocab_path = os.path.join(SCRIPT_DIR, "domain/tables.padded.extra.json")
-        columns_vocab_path = os.path.join(SCRIPT_DIR, "domain/columns.padded.extra.json")
-        literal_vocab_path = os.path.join(SCRIPT_DIR, "domain/literals.json")
-        self.table_encryptor = FixedTemEncryptor(vocab_path=tables_vocab_path, gamma=params.gamma)
-        self.column_encryptor = FixedTemEncryptor(vocab_path=columns_vocab_path, gamma=params.gamma)
-        self.literal_encryptor = FixedTemEncryptor(vocab_path=literal_vocab_path, gamma=params.gamma)
+        self.table_encryptor = FixedTemEncryptor(vocab_path=conf.tables_vocab_path, gamma=conf.gamma)
+        self.column_encryptor = FixedTemEncryptor(vocab_path=conf.columns_vocab_path, gamma=conf.gamma)
+        self.literal_encryptor = FixedTemEncryptor(vocab_path=conf.literals_vocab_path, gamma=conf.gamma)
         logger.info(f"DP encryptor initialized.")
         self.table_decs = {}
         self.column_decs = {}

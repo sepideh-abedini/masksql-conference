@@ -1,14 +1,11 @@
 import os
-from loguru import logger
 import sys
 
 from src.conf.expr_conf_tpl import ExperimentConfig, ExperimentConfigTemplate
 from src.expr.expr_debug import report_dps_scores
 from src.pipeline.pipe_factory import PipelineFactory
 from src.pipeline.pipeline import BatchPipeline
-from src.pipeline.pipeline_bak import Pipeline
 from src.store.dp_repo_new import DatapointRepositoryNew, Datapoint
-from src.utils.async_utils import run_async
 from src.utils.json_utils import read_json
 from src.utils.time_utils import timed
 
@@ -66,5 +63,5 @@ class PipeRunner:
     async def report(self):
         repo = DatapointRepositoryNew()
         dps = repo.read_ids(self.conf.dp_ids, len(self.pipe.stages) - 1)
-        # dps = self.filter_dps(dps)
+        dps = self.filter_dps(dps)
         report_dps_scores(dps)

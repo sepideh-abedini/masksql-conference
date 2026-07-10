@@ -1,6 +1,6 @@
 import numpy as np
 
-from src.dp.lm_euc_enc import LmEuclidianEmbedder, normalize
+from src.dp.lm_embedder import LmEuclidianEmbedder, normalize
 
 
 class FixedTemEncryptor:

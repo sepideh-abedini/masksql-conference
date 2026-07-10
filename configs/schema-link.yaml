@@ -4,7 +4,7 @@ static:
   pipe: schema_link_pipe
   ds: 'bs/alt'
   database_dir: "local/databases"
-  schema_options: 50
+  schema_options: 64
   models:
     linking: "qwen/qwen-2.5-7b-instruct@preset/qwen"
     sql_gen: "openai/gpt-4.1-mini"

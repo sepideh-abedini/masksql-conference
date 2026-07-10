@@ -3,8 +3,7 @@ from typing import Dict
 
 from src.conf.expr_conf_tpl import ExperimentConfig
 from src.db.schema_repo import DatabaseSchema
-from src.pipeline.pipes.attack.schema_attack_multi_choice_sepid_chunked_with_masked_schema import \
-    SCHEMA_ATTACK_PROMPT
+from src.pipeline.pipes.attack.schema_attack_multi_choice_chunked_with_masked_schema import SCHEMA_ATTACK_PROMPT
 from src.pipeline.pipes.llm.batch_prompt_stage import BatchPromptStage, T
 from src.pipeline.stage import provides
 from src.store.dp_repo_new import Datapoint

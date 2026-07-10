@@ -1,31 +1,33 @@
+from typing import Dict, Any
+
 from loguru import logger
 
-from src.pipe.processor.list_transformer import JsonListTransformer
-from src.pipe.processor.mask_options import MaskParams
-from src.pipe.schema_repo import DatabaseSchemaRepo, DatabaseSchema
-from src.preempt.dp_tem_encryptor import DpTemEncryptor
+from src.conf.expr_conf_tpl import ExperimentConfig
+from src.db.schema_repo import DatabaseSchemaRepo, DatabaseSchema
+from src.dp.dp_tem_encryptor import DpTemEncryptor
+from src.pipeline.stage import requires, provides, PipelineStage, StateUpdate
+from src.store.dp_repo_new import Datapoint
 
 
-class AddSymbolTableDp(JsonListTransformer):
-    params: MaskParams
+@requires({'db_schema'})
+@provides({'actual_to_symbol'})
+class AddSymbolTableDp(PipelineStage):
+    def __init__(self, conf: ExperimentConfig):
+        super().__init__(conf)
+        self.schema_repo = DatabaseSchemaRepo(conf.tables_path, conf.database_dir)
+        self.encryptor = DpTemEncryptor(conf)
 
-    def __init__(self, tables_path, params: MaskParams):
-        super().__init__(False)
-        self.params = params
-        self.schema_repo = DatabaseSchemaRepo(tables_path)
-        self.encryptor = DpTemEncryptor(params)
-
-    def get_per_word_epsilon(self, row):
-        filtered_schema_links = row['filtered_schema_links']
-        filtered_value_links = row['filtered_value_links']
+    def get_per_word_epsilon(self, dp: Datapoint):
+        filtered_schema_links = dp.state.schema_links
+        filtered_value_links = dp.state.value_links
         all_terms = set(filtered_schema_links.keys()).union(set(filtered_value_links.keys()))
         num_words = len(all_terms)
-        total_epsilon = self.params.epsilon
+        total_epsilon = self.conf.epsilon
         per_word_epsilon = total_epsilon / num_words
         return per_word_epsilon
 
-    def get_table_symbol(self, table_name, row):
-        per_word_epsilon = self.get_per_word_epsilon(row)
+    def get_table_symbol(self, table_name, d: Datapoint):
+        per_word_epsilon = self.get_per_word_epsilon(d)
         table_name_strip = table_name[1:-1]
         try:
             table_symbol = self.encryptor.encrypt_table(per_word_epsilon, table_name_strip)
@@ -34,8 +36,8 @@ class AddSymbolTableDp(JsonListTransformer):
             raise e
         return f"{table_symbol}"
 
-    def get_col_symbol(self, column_name, row):
-        per_word_epsilon = self.get_per_word_epsilon(row)
+    def get_col_symbol(self, column_name, d: Datapoint):
+        per_word_epsilon = self.get_per_word_epsilon(d)
         col_name_strip = column_name[1:-1]
         try:
             col_symbol = self.encryptor.encrypt_column(per_word_epsilon, col_name_strip)
@@ -44,26 +46,23 @@ class AddSymbolTableDp(JsonListTransformer):
             raise e
         return f"{col_symbol}"
 
-    async def _process_row(self, row):
-        schema = DatabaseSchema.from_yaml(row['schema'])
-        symbol_table = dict()
-        rev_table = dict()
+    async def _process_internal_single(self, d: Datapoint) -> StateUpdate:
+        schema = DatabaseSchema.from_yaml(d.state.db_schema)
+        symbol_to_actual = dict()
+        actual_to_symbol = dict()
         for table_name, columns in schema.tables.items():
-            table_symbol = self.get_table_symbol(table_name, row)
-            symbol_table[table_symbol] = table_name
-            rev_table[table_name] = table_symbol
+            table_symbol = self.get_table_symbol(table_name, d.state.db_schema)
+            symbol_to_actual[table_symbol] = table_name
+            actual_to_symbol[table_name] = table_symbol
             table_star = f"{table_name}.[*]"
             table_symbol_star = f"{table_symbol}.[*]"
-            symbol_table[table_symbol_star] = table_star
-            rev_table[table_star] = table_symbol_star
+            symbol_to_actual[table_symbol_star] = table_star
+            actual_to_symbol[table_star] = table_symbol_star
             for col_name in columns.keys():
                 col_ref = f"{table_name}.{col_name}"
-                col_symbol = self.get_col_symbol(col_name, row)
-                symbol_table[col_symbol] = col_ref
-                rev_table[col_ref] = col_symbol
-        row['symbolic'] = {
-            "to_name": symbol_table,
-            "to_symbol": rev_table
-        }
-        logger.info(f"Encrypted schema for {row['idx']}")
-        return row
+                col_symbol = self.get_col_symbol(col_name, d.state.db_schema)
+                symbol_to_actual[col_symbol] = col_ref
+                actual_to_symbol[col_ref] = col_symbol
+
+        updates = {"actual_to_symbol": actual_to_symbol}
+        return updates
