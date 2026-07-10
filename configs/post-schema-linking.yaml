@@ -1,12 +1,13 @@
-idx: main-pipe-fine-1
+idx: main-pipe-fine-2
 
 static:
-  pipe: main_pipe_fine
+  pipe: post_schema_linking
   ds: 'bird_300_alt'
   database_dir: "local/databases"
   schema_options: 50
   models:
     linking: "qwen/qwen-2.5-7b-instruct@preset/qwen"
+    schema_linking: "vlm"
     sql_gen: "openai/gpt-4.1-mini"
   batch_size: 10
 

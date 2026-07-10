@@ -1,6 +1,5 @@
 from src.conf.expr_conf_tpl import ExperimentConfig
 from src.db.schema_repo import DatabaseSchemaRepo, DatabaseSchema
-from src.enc.encryptor_factory import EncryptorFactory
 from src.pipeline.stage import PipelineStage, requires, provides, StateUpdate
 from src.store.dp_repo import Datapoint, State
 

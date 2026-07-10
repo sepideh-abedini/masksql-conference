@@ -23,3 +23,4 @@ local
 *.tar
 /*.json
 *.zip
+.cache

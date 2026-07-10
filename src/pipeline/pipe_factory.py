@@ -21,7 +21,7 @@ class PipelineFactory:
             return getattr(module, "STAGES")
         except ModuleNotFoundError as e:
             logger.error(e)
-            raise Exception(f"Pipeline not found: {pipe_name} inside {pipe_module}")
+            raise Exception(f"Pipeline not found: {pipe_name} inside {pipe_module}:\n{e}")
 
     def get_pipeline(self, conf: ExperimentConfig) -> BatchPipeline:
         stages_classes = self.get_stages(conf.pipe)
