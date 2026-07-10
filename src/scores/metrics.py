@@ -1,0 +1,62 @@
+from src.prompts.workshop.schema_link_prompt_workshop_iterative import SCHEMA_LINK_PROMPT_ITERATIVE
+from src.scores.metric import Metric
+from src.store.dp_repo_new import Datapoint
+
+
+def normalize_value(value: str) -> str:
+    return value.lower().strip("'").strip('"').strip()
+
+
+class ValueRecall(Metric):
+
+    def _calc_internal(self, dp: Datapoint) -> float:
+        gold_values = dp.input.gold_value_links.keys()
+        values = dp.state.values
+
+        if len(gold_values) == 0:
+            return 1.0
+        gold_values = set(map(normalize_value, gold_values))
+        values = set(map(normalize_value, values))
+
+        recalled = gold_values.intersection(values)
+        recall = len(recalled) / len(gold_values)
+        return recall
+
+
+class SchemaLinkRecall(Metric):
+
+    def _calc_internal(self, dp: Datapoint) -> float:
+        gold_terms = dp.input.gold_schema_links.keys()
+        pred_terms = dp.state.schema_links.keys()
+
+        if len(gold_terms) == 0:
+            return 1.0
+        gold_terms = set(map(normalize_value, gold_terms))
+        pred_terms = set(map(normalize_value, pred_terms))
+
+        recalled = gold_terms.intersection(pred_terms)
+        recall = len(recalled) / len(gold_terms)
+        return recall
+
+
+class ExecAcc(Metric):
+
+    def _calc_internal(self, dp: Datapoint) -> float:
+        ea = dp.state.exec_acc
+        return ea
+
+
+class SchemaReid(Metric):
+
+    def _calc_internal(self, dp: Datapoint) -> float:
+        if dp.state.schema_attack.attacker_choice == dp.state.schema_attack.gold_choice:
+            return 1.0
+        return 0
+
+
+METRICS = [
+    # ValueRecall(),
+    # SchemaLinkRecall()
+    ExecAcc(),
+    SchemaReid()
+]

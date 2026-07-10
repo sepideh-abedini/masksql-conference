@@ -1,0 +1,21 @@
+#idx: direct-llm-bird-ds2-300-v2-3
+#idx: direct-llm-bird-ds2-300-v2-calib
+#idx: direct-llm-bs-orig
+idx: direct-llm-bs-alt
+static:
+  #  pipe: exec_acc_old
+  pipe: direct
+  #  ds: 'bird_300_wshop'
+#  ds: 'bs/orig'
+  ds: 'bs/alt'
+  #  ds: 'bird_300_orig'
+  schema_options: 50
+  database_dir: "local/databases"
+  models:
+    linking: "qwen/qwen-2.5-7b-instruct@preset/qwen"
+    sql_gen: "openai/gpt-4.1-mini"
+  direct: llm
+
+dynamic:
+  x:
+    - 1

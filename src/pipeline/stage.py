@@ -1,0 +1,92 @@
+from abc import abstractmethod, ABC
+from typing import Dict, Any, ClassVar
+
+from src.conf.expr_conf_tpl import ExperimentConfig
+from src.store.dp_repo import State
+from loguru import logger
+
+from src.store.dp_repo_new import Datapoint
+from src.utils.async_utils import run_async, run_async_single_arg
+
+
+class PipelineExecException(Exception):
+    pass
+
+
+def update_and_validate(state: State, update: dict):
+    current = state.model_dump(mode="python")
+    current.update(update)
+    return State.model_validate(current)
+
+
+def requires(fields: set[str]):
+    def decorator(cls):
+        cls.requires = set(fields)
+        return cls
+
+    return decorator
+
+
+def provides(fields: set[str]):
+    def decorator(cls):
+        cls.provides = set(fields)
+        return cls
+
+    return decorator
+
+
+type StateUpdate = Dict[str, Any]
+
+
+class PipelineStage(ABC):
+    __stage_num: int
+    conf: ExperimentConfig
+    batch_size: int = 1
+
+    requires: ClassVar[frozenset[str]] = frozenset()
+    provides: ClassVar[frozenset[str]] = frozenset()
+
+    def __init__(self, conf: ExperimentConfig):
+        self.conf = conf
+        logger.info(f"Created stage {self.name}")
+
+    @property
+    def name(self) -> str:
+        return f"{self.__class__.__name__}"
+
+    def __str__(self):
+        return f"{self.name}"
+
+    async def process_batch(self, dps: list[Datapoint], batch_index: int) -> list[Datapoint]:
+        for d in dps:
+            self.validate_state_requirements(d.state)
+        updates_list = await self._process_internal_batch(dps, batch_index)
+        for d, updates in zip(dps, updates_list):
+            self.validate_state_updates(updates)
+            d.state = update_and_validate(d.state, updates)
+        return dps
+
+    async def process_single(self, d: Datapoint) -> Datapoint:
+        self.validate_state_requirements(d.state)
+        state_updates = await self._process_internal_single(d)
+        self.validate_state_updates(state_updates)
+        d.state = update_and_validate(d.state, state_updates)
+        return d
+
+    def validate_state_requirements(self, state: State):
+        for prop in self.requires:
+            if getattr(state, prop) is None:
+                raise PipelineExecException(f"Missing required state property: {prop} in Stage {self.name}")
+
+    def validate_state_updates(self, updates: Dict[str, Any]):
+        if set(updates.keys()) != self.provides:
+            raise PipelineExecException(
+                f"Invalid state updates in stage {self.name}: {set(updates.keys())}, expected: {self.provides}")
+
+    @abstractmethod
+    async def _process_internal_single(self, d: Datapoint) -> Dict[str, Any]:
+        return dict()
+
+    async def _process_internal_batch(self, dps: list[Datapoint], batch_index: int) -> list[Dict[str, Any]]:
+        updates = await run_async_single_arg(self._process_internal_single, dps)
+        return updates

@@ -1,0 +1,17 @@
+idx: bs-schema-link
+
+static:
+  pipe: schema_link_pipe
+  ds: 'bs/alt'
+  database_dir: "local/databases"
+  schema_options: 64
+  models:
+    linking: "qwen/qwen-2.5-7b-instruct@preset/qwen"
+    sql_gen: "openai/gpt-4.1-mini"
+    schema_linking: "vlm"
+  batch_size: 10
+  report: false
+
+dynamic:
+  x:
+    - 1

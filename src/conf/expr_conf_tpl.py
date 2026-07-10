@@ -1,0 +1,159 @@
+import os.path
+from datetime import datetime
+from itertools import product
+from pathlib import Path
+from random import shuffle
+from typing import Any
+from zoneinfo import ZoneInfo
+
+import yaml
+from loguru import logger
+from pydantic import BaseModel
+from pydantic import Field
+
+from src.store.conf_idx import ConfigIdx, TemplateIdx
+from src.store.dp_idx import DatapointIdx
+from src.store.dp_repo_new import DatapointRepositoryNew, Datapoint
+from src.utils.json_utils import read_json
+
+START = int(os.environ.get("START", "0"))
+LIMIT = int(os.environ.get("LIMIT", "5"))
+FILTER_DPS = bool(int(os.environ.get("FILTER_DPS", "0")))
+
+
+class ModelsConfig(BaseModel):
+    linking: str
+    schema_linking: str
+    sql_gen: str
+    ultimate: str = "anthropic/claude-opus-4.7"
+
+
+class DpConfig(BaseModel):
+    epsilon: float
+    gamma: float
+
+
+class StaticConf(BaseModel):
+    pipe: str
+    ds: str
+    database_dir: str
+    schema_options: int
+    models: ModelsConfig
+    direct: str | None = None
+    domain_dir: str = "data/domain"
+    epsilon: float | None = None
+    beta: float | None = None
+    gamma: float | None = None
+    encryption: str = "mask"
+    batch_size: int = 1
+    report: bool = True
+
+    @property
+    def questions_path(self):
+        return os.path.join("data", self.ds, "questions.json")
+
+    @property
+    def tables_path(self):
+        return os.path.join("data", self.ds, "tables.json")
+
+    @property
+    def schema_options_path(self):
+        return os.path.join("data", self.ds, "extra", f"schemas_{self.schema_options}")
+
+    @property
+    def resd_path(self):
+        return os.path.join("data", self.ds, "extra", f"resd_output.json")
+
+    @property
+    def schema_links(self):
+        return os.path.join("data", self.ds, "extra", f"schema_links.json")
+
+    @property
+    def tables_vocab_path(self):
+        return os.path.join("data", self.ds, "extra", f"tables_vocab.json")
+
+    @property
+    def columns_vocab_path(self):
+        return os.path.join("data", self.ds, "extra", f"columns_vocab.json")
+
+    @property
+    def literals_vocab_path(self):
+        return os.path.join("data", self.ds, "extra", f"literals_vocab.json")
+
+
+class DynamicConf(BaseModel):
+    x: list[int]
+
+
+class ExperimentConfig(StaticConf):
+    idx: ConfigIdx
+    x: int
+    dp_ids: list[DatapointIdx]
+
+
+class ExperimentConfigTemplate(BaseModel):
+    idx: TemplateIdx
+    static: StaticConf
+    dynamic: DynamicConf
+
+    @staticmethod
+    def read_yaml(path: str | Path) -> dict[str, Any]:
+        with open(path, "r") as f:
+            return yaml.safe_load(f) or {}
+
+    @staticmethod
+    def load(path: str | Path) -> "ExperimentConfigTemplate":
+        data = ExperimentConfigTemplate.read_yaml(path)
+        return ExperimentConfigTemplate.model_validate(data)
+
+    def filter_dps(self, data: list[Datapoint]) -> list[Datapoint]:
+        if FILTER_DPS:
+            logger.info("Filtering bad datapoints")
+            bad_ids = set(read_json("bad_ids.json"))
+            data = list(filter(lambda x: x['idx'] in bad_ids, data))
+        else:
+            logger.info(f"Limiting datapoints [{len(data)}] to: {START}:{START + LIMIT}")
+            data = data[START:START + LIMIT]
+        return data
+
+    def read_data(self, dp_repo: DatapointRepositoryNew, template_idx: str, index: int) -> list[Datapoint]:
+        data = read_json(self.static.questions_path)
+        data = self.filter_dps(data)
+        shuffle(data)
+        dps = []
+        for i, d in enumerate(data):
+            dp = Datapoint(
+                idx=DatapointIdx(template_idx=template_idx, index=index, input_idx=d['idx']), order=i,
+                input=d, state=dict())
+            dps.append(dp)
+            dp_repo.create(dp)
+        logger.info(f"Datapoints initialized for {template_idx}: {self.static.questions_path} {len(data)}")
+        return dps
+
+    def instances(self, dp_repo: DatapointRepositoryNew) -> list[ExperimentConfig]:
+        dynamic_values = self.dynamic.model_dump(exclude_defaults=True)
+
+        keys = list(dynamic_values.keys())
+        values = [dynamic_values[key] for key in keys]
+
+        confs = []
+        for i, combo in enumerate(product(*values)):
+            dps = self.read_data(dp_repo, self.idx, i)
+            dp_ids = list(map(lambda x: x.idx, dps))
+            conf = ExperimentConfig(
+                idx=ConfigIdx(template_idx=self.idx, index=i),
+                **self.static.dict(),
+                **dict(zip(keys, combo)),
+                dp_ids=dp_ids
+            )
+            confs.append(conf)
+
+        return confs
+
+
+class ExperimentPlan(BaseModel):
+    tpl_idx: TemplateIdx
+    created: str = Field(
+        default_factory=lambda: datetime.now(ZoneInfo("America/Toronto")).strftime("%Y-%m-%d %H:%M"))
+    template: ExperimentConfigTemplate
+    confs: list[ExperimentConfig]
