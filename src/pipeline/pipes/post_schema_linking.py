@@ -1,6 +1,7 @@
 from src.pipeline.pipes.attack.schema_attack_data import SchemaAttack
 from src.pipeline.pipes.experimental.construct_sql import ConstructSql
 from src.pipeline.pipes.experimental.copy_field import copy_from_state
+from src.pipeline.pipes.experimental.copy_pre_schema_link_data import CopyPreSchemaLinkData
 from src.pipeline.pipes.experimental.copy_schema_links import CopySchemaLinks
 from src.pipeline.pipes.experimental.gen_masked_instructions_extra import GenerateSymbolicInstructionsExtra
 from src.pipeline.pipes.experimental.llm_join_hints import LlmJoinHint
@@ -18,7 +19,7 @@ from src.pipeline.pipes.workshop_steps.add_symb_schema_workshop import AddSymbol
 from src.pipeline.tmp_stages.symb_table_rand import AddSymbolTableRand
 
 STAGES = [
-    CopySchemaLinks,
+    CopyPreSchemaLinkData,
     LinkExplicitRefs,
     LinkDbId,
     # constant_fill('db_id_refs', []),
@@ -68,7 +69,7 @@ STAGES = [
     # copy_from_state('repair_sql', 'pred_sql'),
     # copy_from_input('question', 'pre_sql'),
     CalcExecAcc,
-    SchemaAttack,
-    Snapshot
+    # SchemaAttack,
+    # Snapshot
     # CalcExecAccConc
 ]

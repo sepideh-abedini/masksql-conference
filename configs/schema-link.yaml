@@ -2,7 +2,7 @@ idx: schema-link
 
 static:
   pipe: schema_link_pipe
-  ds: 'bird_300_alt'
+  ds: 'bs/alt'
   database_dir: "local/databases"
   schema_options: 50
   models:
