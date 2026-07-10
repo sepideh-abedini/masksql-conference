@@ -8,7 +8,7 @@ import re
 
 def get_sql_type(type_str: str):
     match type_str:
-        case "integer":
+        case "integer" | "number":
             return "INT"
         case "real":
             return "FLOAT"
@@ -17,7 +17,7 @@ def get_sql_type(type_str: str):
         case "blob":
             return "BLOB"
         case _:
-            if "date" in type_str:
+            if "date" in type_str or "time" in type_str:
                 return "DATE"
             else:
                 raise RuntimeError(f"Unknown type {type_str}")

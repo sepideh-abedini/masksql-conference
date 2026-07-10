@@ -1,4 +1,4 @@
-idx: schema-link
+idx: bs-schema-link
 
 static:
   pipe: schema_link_pipe
