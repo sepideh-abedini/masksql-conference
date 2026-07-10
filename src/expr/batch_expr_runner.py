@@ -47,7 +47,8 @@ class PipeRunner:
 
         await self.pipe.run_all(self.conf.dp_ids)
 
-        await self.report()
+        if self.conf.report:
+            await self.report()
 
         # dps = data_repo.read_ids(self.conf.dp_ids, OVERRIDE_STAGE)
 

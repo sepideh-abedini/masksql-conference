@@ -10,6 +10,7 @@ static:
     sql_gen: "openai/gpt-4.1-mini"
     schema_linking: "vlm"
   batch_size: 10
+  report: false
 
 dynamic:
   x:

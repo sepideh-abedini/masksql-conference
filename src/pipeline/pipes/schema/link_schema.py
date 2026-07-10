@@ -26,7 +26,7 @@ class LinkSchema(PromptStage):
         question = dp.input.question
         schema_items = dp.state.schema_items
         refined_links = dict()
-        if (isinstance(schema_links, list)
+        if schema_links is None or (isinstance(schema_links, list)
                 or isinstance(schema_links, set)
                 or isinstance(schema_links, str)
                 or isinstance(schema_links, tuple)):

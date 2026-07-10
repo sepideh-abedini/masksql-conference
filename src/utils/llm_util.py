@@ -5,7 +5,7 @@ from typing import Tuple, Optional
 
 import json5
 from loguru import logger
-from openai import AsyncClient
+from openai import AsyncClient, APITimeoutError
 from openai.types import CompletionUsage
 
 VLM_ARCH = os.environ.get("VLM_ARCH")
@@ -57,6 +57,11 @@ async def send_prompt(prompt, model=os.getenv("OPENAI_MODEL")) -> str:
         #     raise RuntimeError(f"Insufficient max tokens: {MAX_COMPLETION_TOKENS}")
         if content is None:
             raise RuntimeError(f"Content is none!")
+    except APITimeoutError as e:
+        logger.error(f"LM prompt timed out:{e}")
+        if model == "vlm":
+            return ""
+        raise e
     except Exception as e:
         logger.error(f"LM prompt failed:{e}\n{prompt}")
         raise e

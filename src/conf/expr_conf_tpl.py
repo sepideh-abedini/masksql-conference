@@ -41,6 +41,7 @@ class StaticConf(BaseModel):
     gamma: float | None = None
     encryption: str = "mask"
     batch_size: int = 1
+    report: bool = True
 
     @property
     def questions_path(self):

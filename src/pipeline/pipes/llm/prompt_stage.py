@@ -36,6 +36,10 @@ class PromptStage(PipelineStage, ABC):
         except JSONDecodeError as e:
             logger.error(f"Sending prompt failed: {e}")
             raise RuntimeError
+        except TimeoutError as e:
+            logger.error(f"Sending prompt timed out: {e}")
+            raise RuntimeError
+
         except Exception as e:
             logger.error(f"Sending prompt failed: {e}")
             raise e
