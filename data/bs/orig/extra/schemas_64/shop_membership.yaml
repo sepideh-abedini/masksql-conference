@@ -1,0 +1,36 @@
+'[branch]':
+  '[address_road]': text
+  '[branch_id]':
+    primary_key: true
+    type: number
+  '[city]': text
+  '[membership_amount]': text
+  '[name]': text
+  '[open_year]': text
+'[member]':
+  '[card_number]': text
+  '[hometown]': text
+  '[level]': number
+  '[member_id]':
+    primary_key: true
+    type: number
+  '[name]': text
+'[membership_register_branch]':
+  '[branch_id]':
+    foreign_key: '[branch].[branch_id]'
+    type: text
+  '[member_id]':
+    foreign_key: '[member].[member_id]'
+    primary_key: true
+    type: number
+  '[register_year]': text
+'[purchase]':
+  '[branch_id]':
+    foreign_key: '[branch].[branch_id]'
+    type: text
+  '[member_id]':
+    foreign_key: '[member].[member_id]'
+    primary_key: true
+    type: number
+  '[total_pounds]': number
+  '[year]': text

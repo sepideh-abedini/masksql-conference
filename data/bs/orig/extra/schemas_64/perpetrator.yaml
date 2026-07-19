@@ -1,0 +1,21 @@
+'[people]':
+  '[height]': number
+  '[home town]': text
+  '[name]': text
+  '[people_id]':
+    primary_key: true
+    type: number
+  '[weight]': number
+'[perpetrator]':
+  '[country]': text
+  '[date]': text
+  '[injured]': number
+  '[killed]': number
+  '[location]': text
+  '[people_id]':
+    foreign_key: '[people].[people_id]'
+    type: number
+  '[perpetrator_id]':
+    primary_key: true
+    type: number
+  '[year]': number

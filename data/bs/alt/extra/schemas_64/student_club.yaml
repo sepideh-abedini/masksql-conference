@@ -1,0 +1,88 @@
+'[attendance]':
+  '[link_to_event]':
+    foreign_key: '[event].[event_id]'
+    primary_key: true
+    type: text
+  '[link_to_member]':
+    foreign_key: '[member].[member_id]'
+    primary_key: true
+    type: text
+'[budget]':
+  '[amount]': integer
+  '[budget_id]':
+    primary_key: true
+    type: text
+  '[category]': text
+  '[event_status]': text
+  '[link_to_event]':
+    foreign_key: '[event].[event_id]'
+    type: text
+  '[remaining]': real
+  '[spent]': real
+'[event]':
+  '[event_date]': text
+  '[event_id]':
+    primary_key: true
+    type: text
+  '[event_name]': text
+  '[location]': text
+  '[notes]': text
+  '[status]': text
+  '[type]': text
+'[expense]':
+  '[approved]': text
+  '[cost]': real
+  '[expense_date]': text
+  '[expense_description]': text
+  '[expense_id]':
+    primary_key: true
+    type: text
+  '[link_to_budget]':
+    foreign_key: '[budget].[budget_id]'
+    type: text
+  '[link_to_member]':
+    foreign_key: '[member].[member_id]'
+    type: text
+'[income]':
+  '[amount]': integer
+  '[date_received]': text
+  '[income_id]':
+    primary_key: true
+    type: text
+  '[link_to_member]':
+    foreign_key: '[member].[member_id]'
+    type: text
+  '[notes]': text
+  '[source]': text
+'[major]':
+  '[college]': text
+  '[department]': text
+  '[major_id]':
+    primary_key: true
+    type: text
+  '[major_name]': text
+'[member]':
+  '[email]': text
+  '[first_name]': text
+  '[last_name]': text
+  '[link_to_major]':
+    foreign_key: '[major].[major_id]'
+    type: text
+  '[member_id]':
+    primary_key: true
+    type: text
+  '[phone]': text
+  '[position]': text
+  '[t_shirt_size]': text
+  '[zip]':
+    foreign_key: '[zip_code].[zip_code]'
+    type: integer
+'[zip_code]':
+  '[city]': text
+  '[county]': text
+  '[short_state]': text
+  '[state]': text
+  '[type]': text
+  '[zip_code]':
+    primary_key: true
+    type: integer

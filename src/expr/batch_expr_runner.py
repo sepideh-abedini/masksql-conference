@@ -63,5 +63,4 @@ class PipeRunner:
     async def report(self):
         repo = DatapointRepositoryNew()
         dps = repo.read_ids(self.conf.dp_ids, len(self.pipe.stages) - 1)
-        dps = self.filter_dps(dps)
         report_dps_scores(dps)

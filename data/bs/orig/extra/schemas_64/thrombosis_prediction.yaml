@@ -1,0 +1,76 @@
+'[examination]':
+  '[acl iga]': integer
+  '[acl igg]': real
+  '[acl igm]': real
+  '[ana pattern]': text
+  '[ana]': integer
+  '[diagnosis]': text
+  '[examination date]': date
+  '[id]':
+    foreign_key: '[patient].[id]'
+    type: integer
+  '[kct]': text
+  '[lac]': text
+  '[rvvt]': text
+  '[symptoms]': text
+  '[thrombosis]': integer
+'[laboratory]':
+  '[alb]': real
+  '[alp]': integer
+  '[aptt]': integer
+  '[c3]': integer
+  '[c4]': integer
+  '[centromea]': text
+  '[cpk]': integer
+  '[cre]': real
+  '[crp]': text
+  '[date]':
+    primary_key: true
+    type: date
+  '[dna-ii]': integer
+  '[dna]': text
+  '[fg]': real
+  '[glu]': integer
+  '[got]': integer
+  '[gpt]': integer
+  '[hct]': real
+  '[hgb]': real
+  '[id]':
+    foreign_key: '[patient].[id]'
+    primary_key: true
+    type: integer
+  '[iga]': integer
+  '[igg]': integer
+  '[igm]': integer
+  '[ldh]': integer
+  '[pic]': integer
+  '[plt]': integer
+  '[pt]': real
+  '[ra]': text
+  '[rbc]': real
+  '[rf]': text
+  '[rnp]': text
+  '[sc170]': text
+  '[sm]': text
+  '[ssa]': text
+  '[ssb]': text
+  '[t-bil]': real
+  '[t-cho]': integer
+  '[tat2]': integer
+  '[tat]': integer
+  '[tg]': integer
+  '[tp]': real
+  '[u-pro]': text
+  '[ua]': real
+  '[un]': integer
+  '[wbc]': real
+'[patient]':
+  '[admission]': text
+  '[birthday]': date
+  '[description]': date
+  '[diagnosis]': text
+  '[first date]': date
+  '[id]':
+    primary_key: true
+    type: integer
+  '[sex]': text

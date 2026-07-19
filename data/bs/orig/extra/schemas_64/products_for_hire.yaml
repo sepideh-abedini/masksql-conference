@@ -1,0 +1,81 @@
+'[bookings]':
+  '[amount_of_discount]': number
+  '[amount_of_refund]': number
+  '[amount_outstanding]': number
+  '[amount_payable]': number
+  '[booking_end_date]': time
+  '[booking_id]':
+    primary_key: true
+    type: number
+  '[booking_start_date]': time
+  '[booking_status_code]': text
+  '[count_hired]': text
+  '[customer_id]':
+    foreign_key: '[customers].[customer_id]'
+    type: number
+  '[returned_damaged_yn]': text
+'[customers]':
+  '[coupon_id]':
+    foreign_key: '[discount_coupons].[coupon_id]'
+    type: number
+  '[customer_id]':
+    primary_key: true
+    type: number
+  '[date_became_customer]': time
+  '[date_last_hire]': time
+  '[first_name]': text
+  '[gender_mf]': text
+  '[good_or_bad_customer]': text
+  '[last_name]': text
+'[discount_coupons]':
+  '[coupon_amount]': number
+  '[coupon_id]':
+    primary_key: true
+    type: number
+  '[date_issued]': time
+'[payments]':
+  '[amount_due]': number
+  '[amount_paid]': number
+  '[amount_paid_in_full_yn]': text
+  '[booking_id]':
+    foreign_key: '[bookings].[booking_id]'
+    type: number
+  '[customer_id]':
+    foreign_key: '[customers].[customer_id]'
+    type: number
+  '[payment_date]': time
+  '[payment_id]':
+    primary_key: true
+    type: number
+  '[payment_type_code]': text
+'[products_booked]':
+  '[booked_amount]': number
+  '[booked_count]': number
+  '[booking_id]':
+    foreign_key: '[bookings].[booking_id]'
+    primary_key: true
+    type: number
+  '[product_id]':
+    foreign_key: '[products_for_hire].[product_id]'
+    type: number
+  '[returned_late_yn]': text
+  '[returned_yn]': text
+'[products_for_hire]':
+  '[daily_hire_cost]': number
+  '[product_description]': text
+  '[product_id]':
+    primary_key: true
+    type: number
+  '[product_name]': text
+  '[product_type_code]': text
+'[view_product_availability]':
+  '[available_yn]': text
+  '[booking_id]':
+    foreign_key: '[bookings].[booking_id]'
+    type: number
+  '[product_id]':
+    foreign_key: '[products_for_hire].[product_id]'
+    type: number
+  '[status_date]':
+    primary_key: true
+    type: time

@@ -1,0 +1,17 @@
+'[book]':
+  '[book_id]':
+    primary_key: true
+    type: number
+  '[issues]': number
+  '[title]': text
+  '[writer]': text
+'[publication]':
+  '[book_id]':
+    foreign_key: '[book].[book_id]'
+    type: number
+  '[price]': number
+  '[publication_date]': text
+  '[publication_id]':
+    primary_key: true
+    type: number
+  '[publisher]': text

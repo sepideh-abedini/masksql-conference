@@ -1,0 +1,33 @@
+'[conference]':
+  '[conference_id]':
+    primary_key: true
+    type: number
+  '[conference_name]': text
+  '[location]': text
+  '[year]': number
+'[conference_participation]':
+  '[conference_id]':
+    foreign_key: '[conference].[conference_id]'
+    type: number
+  '[role]': text
+  '[staff_id]':
+    foreign_key: '[staff].[staff_id]'
+    primary_key: true
+    type: number
+'[institution]':
+  '[founded]': number
+  '[institution_id]':
+    primary_key: true
+    type: number
+  '[institution_name]': text
+  '[location]': text
+'[staff]':
+  '[age]': number
+  '[institution_id]':
+    foreign_key: '[institution].[institution_id]'
+    type: number
+  '[name]': text
+  '[nationality]': text
+  '[staff_id]':
+    primary_key: true
+    type: number

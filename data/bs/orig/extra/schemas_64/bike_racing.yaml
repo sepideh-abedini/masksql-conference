@@ -1,0 +1,25 @@
+'[bike]':
+  '[id]':
+    primary_key: true
+    type: number
+  '[material]': text
+  '[price]': number
+  '[product_name]': text
+  '[weight]': number
+'[cyclist]':
+  '[heat]': number
+  '[id]':
+    primary_key: true
+    type: number
+  '[name]': text
+  '[nation]': text
+  '[result]': number
+'[cyclists_own_bikes]':
+  '[bike_id]':
+    foreign_key: '[bike].[id]'
+    type: number
+  '[cyclist_id]':
+    foreign_key: '[cyclist].[id]'
+    primary_key: true
+    type: number
+  '[purchase_year]': number

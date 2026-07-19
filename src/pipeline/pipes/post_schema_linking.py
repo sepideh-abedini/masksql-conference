@@ -22,54 +22,28 @@ STAGES = [
     CopyPreSchemaLinkData,
     LinkExplicitRefs,
     LinkDbId,
-    # constant_fill('db_id_refs', []),
-    # copy_from_input('gold_value_links', 'value_links'),
-    # copy_from_input('gold_schema_links', 'schema_links'),
     #####################################
     Padder,
     copy_from_state('padded_db_schema', 'db_schema'),
     #####################################
-    # AddSymbolTable,
     AddSymbolTableRand,
-    # AddSymbolicSchema,
-    # AddSymbolicQuestion,
     AddSymbolicSchemaWorkshop,
     AddSymbolicQuestionWorkshop,
-    # AddSymbolicQuestion,
     ####################################
     LlmJoinHint,
-    # constant_fill("symbolic_join_hint", ""),
-    # GenerateSymbolicSql,
-    # AddConcreteSqlWorkshop,
-    # copy_from_state('concrete_sql', 'local_sql'),
     #####################################
-    # unmask_symbolic_output("symbolic_join_hint", "join_hint"),
     GenerateSymbolicInstructionsExtra,
     UnmaskInstructions,
     #####################################
     copy_from_state('orig_db_schema', 'db_schema'),
     #####################################
     ConstructSql,
-    # ConstructSqlNoQuestion,
-    # copy_from_state('local_sql', 'concrete_sql'),
     copy_from_state('concrete_sql', 'local_sql'),
     #####################################
     ExecuteConcreteSql,
     RepairSQL,
-    # FixInvalidColumnReferences,
-    # copy_from_state('repair_sql', 'repair_sql'),
-    # MatchLiteralsWithQuestion,
-    # copy_from_state('repair_sql', 'repair_sql'),
-    # FixEqLiterals,
-    # copy_from_state('repair_sql', 'repair_sql'),
     AddDistinct,
-    # copy_from_state('repair_sql', 'distinct_sql'),
     PickSql,
-    # Snapshot
-    # copy_from_state('repair_sql', 'pred_sql'),
-    # copy_from_input('question', 'pre_sql'),
     CalcExecAcc,
     SchemaAttack,
-    # Snapshot
-    # CalcExecAccConc
 ]
