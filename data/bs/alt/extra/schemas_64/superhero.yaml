@@ -1,0 +1,79 @@
+'[alignment]':
+  '[alignment]': text
+  '[id]':
+    primary_key: true
+    type: integer
+'[attribute]':
+  '[attribute_name]': text
+  '[id]':
+    primary_key: true
+    type: integer
+'[colour]':
+  '[colour]': text
+  '[id]':
+    primary_key: true
+    type: integer
+'[gender]':
+  '[gender]': text
+  '[id]':
+    primary_key: true
+    type: integer
+'[hero_attribute]':
+  '[attribute_id]':
+    foreign_key: '[attribute].[id]'
+    type: integer
+  '[attribute_value]': integer
+  '[hero_id]':
+    foreign_key: '[superhero].[id]'
+    type: integer
+'[hero_power]':
+  '[hero_id]':
+    foreign_key: '[superhero].[id]'
+    type: integer
+  '[power_id]':
+    foreign_key: '[superpower].[id]'
+    type: integer
+'[publisher]':
+  '[id]':
+    primary_key: true
+    type: integer
+  '[publisher_name]': text
+'[race]':
+  '[id]':
+    primary_key: true
+    type: integer
+  '[race]': text
+'[superhero]':
+  '[alignment_id]':
+    foreign_key: '[alignment].[id]'
+    type: integer
+  '[eye_colour_id]':
+    foreign_key: '[colour].[id]'
+    type: integer
+  '[full_name]': text
+  '[gender_id]':
+    foreign_key: '[gender].[id]'
+    type: integer
+  '[hair_colour_id]':
+    foreign_key: '[colour].[id]'
+    type: integer
+  '[height_cm]': integer
+  '[id]':
+    primary_key: true
+    type: integer
+  '[publisher_id]':
+    foreign_key: '[publisher].[id]'
+    type: integer
+  '[race_id]':
+    foreign_key: '[race].[id]'
+    type: integer
+  '[skin_colour_id]':
+    foreign_key: '[colour].[id]'
+    type: integer
+  '[superhero_name]': text
+  '[weight_kg]': integer
+'[superpower]':
+  '[id]':
+    primary_key: true
+    type: integer
+  '[power_name]': text

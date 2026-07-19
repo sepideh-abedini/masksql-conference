@@ -3,7 +3,7 @@ from typing import Dict, Union
 
 import yaml
 
-from regex_data.t2 import extract_date_format
+from src.utils.str_utils import extract_date_format
 from src.db.sqlite_facade import SqliteFacade
 from src.utils.sql_util import table_to_ddl
 

@@ -1,0 +1,21 @@
+'[movie]':
+  '[director]': text
+  '[mid]':
+    primary_key: true
+    type: number
+  '[title]': text
+  '[year]': number
+'[rating]':
+  '[mid]':
+    foreign_key: '[movie].[mid]'
+    type: number
+  '[ratingdate]': time
+  '[rid]':
+    foreign_key: '[reviewer].[rid]'
+    type: number
+  '[stars]': number
+'[reviewer]':
+  '[name]': text
+  '[rid]':
+    primary_key: true
+    type: number

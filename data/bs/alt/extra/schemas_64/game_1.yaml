@@ -1,0 +1,33 @@
+'[plays_games]':
+  '[gameid]':
+    foreign_key: '[video_games].[gameid]'
+    type: number
+  '[hours_played]': number
+  '[stuid]':
+    foreign_key: '[student].[stuid]'
+    type: number
+'[sportsinfo]':
+  '[gamesplayed]': number
+  '[hoursperweek]': number
+  '[onscholarship]': text
+  '[sportname]': text
+  '[stuid]':
+    foreign_key: '[student].[stuid]'
+    type: number
+'[student]':
+  '[advisor]': number
+  '[age]': number
+  '[city_code]': text
+  '[fname]': text
+  '[lname]': text
+  '[major]': number
+  '[sex]': text
+  '[stuid]':
+    primary_key: true
+    type: number
+'[video_games]':
+  '[gameid]':
+    primary_key: true
+    type: number
+  '[gname]': text
+  '[gtype]': text

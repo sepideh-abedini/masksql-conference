@@ -1,0 +1,33 @@
+'[airport]':
+  '[city]': text
+  '[country]': text
+  '[iata]': text
+  '[icao]': text
+  '[id]':
+    primary_key: true
+    type: number
+  '[name]': text
+'[flight]':
+  '[airport_id]':
+    foreign_key: '[airport].[id]'
+    type: number
+  '[altitude]': number
+  '[company_id]':
+    foreign_key: '[operate_company].[id]'
+    type: number
+  '[date]': text
+  '[id]':
+    primary_key: true
+    type: number
+  '[pilot]': text
+  '[vehicle_flight_number]': text
+  '[velocity]': number
+'[operate_company]':
+  '[group_equity_shareholding]': number
+  '[id]':
+    primary_key: true
+    type: number
+  '[incorporated_in]': text
+  '[name]': text
+  '[principal_activities]': text
+  '[type]': text

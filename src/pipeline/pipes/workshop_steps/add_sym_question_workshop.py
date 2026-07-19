@@ -2,7 +2,7 @@ from typing import Dict, Union, List, Tuple, Any
 
 from loguru import logger
 
-from regex_data.t2 import extract_date_format
+from src.utils.str_utils import extract_date_format
 from src.conf.expr_conf_tpl import ExperimentConfig
 from src.db.schema_repo import DatabaseSchema
 from src.enc.encryptor import Encryptor

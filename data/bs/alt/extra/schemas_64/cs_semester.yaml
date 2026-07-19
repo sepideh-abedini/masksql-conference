@@ -1,0 +1,51 @@
+'[course]':
+  '[course_id]':
+    primary_key: true
+    type: integer
+  '[credit]': integer
+  '[diff]': integer
+  '[name]': text
+'[prof]':
+  '[email]': text
+  '[first_name]': text
+  '[gender]': text
+  '[graduate_from]': text
+  '[last_name]': text
+  '[popularity]': integer
+  '[prof_id]':
+    primary_key: true
+    type: integer
+  '[teachingability]': integer
+'[ra]':
+  '[capability]': integer
+  '[prof_id]':
+    foreign_key: '[prof].[prof_id]'
+    primary_key: true
+    type: integer
+  '[salary]': text
+  '[student_id]':
+    foreign_key: '[student].[student_id]'
+    primary_key: true
+    type: integer
+'[registration]':
+  '[course_id]':
+    foreign_key: '[course].[course_id]'
+    primary_key: true
+    type: integer
+  '[grade]': text
+  '[sat]': integer
+  '[student_id]':
+    foreign_key: '[student].[student_id]'
+    primary_key: true
+    type: integer
+'[student]':
+  '[email]': text
+  '[f_name]': text
+  '[gpa]': real
+  '[intelligence]': integer
+  '[l_name]': text
+  '[phone_number]': text
+  '[student_id]':
+    primary_key: true
+    type: integer
+  '[type]': text
