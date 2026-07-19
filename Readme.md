@@ -52,7 +52,7 @@ python3 main-batch.py -c configs/conf.yaml
 ```
 
 > Since the schema linking step requires a fine-tuned model,
-> the [`post_schema_linking`](src/pipeline/pipes/schema_link_pipe.py) pipeline
+> the [`post_schema_linking`](src/pipeline/pipes/post_schema_linking.py) pipeline
 > skips pre-schema linking stages and reads the schema linking results saved previously.
 
 ## Pipeline Stages
