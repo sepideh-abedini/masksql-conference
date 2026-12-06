@@ -1,0 +1,2987 @@
+[
+    {
+        "idx": "bird_1083",
+        "db_id": "european_football_2",
+        "question": "Which player has the strongest overall strength? overall strength refers to overall_rating; strongest overall strength refers to MAX(overall_rating);",
+        "evidence": "overall strength refers to overall_rating; strongest overall strength refers to MAX(overall_rating);",
+        "evidence_added": true,
+        "query": "SELECT t1.player_name FROM Player AS t1 INNER JOIN Player_Attributes AS t2 ON t1.player_api_id = t2.player_api_id ORDER BY t2.overall_rating DESC LIMIT 1",
+        "gold_value_links": {},
+        "gold_schema_links": {
+            "player": "TABLE:[player]",
+            "overall strength": "COLUMN:[player_attributes].[overall_rating]",
+            "strongest": "COLUMN:[player_attributes].[overall_rating]",
+            "overall_rating": "COLUMN:[player_attributes].[overall_rating]"
+        }
+    },
+    {
+        "idx": "bird_92",
+        "db_id": "chicago_crime",
+        "orig_db_id": "financial",
+        "question": "List out the person in charge of districts that have arrest latitude is more than 41.8 but less than 41.9?  person in charge refers to commander; arrest mapps to arrest = 'TRUE'",
+        "orig_question": "List out the no. of districts that have female average salary is more than 6000 but less than 10000?  A11 refers to average salary; Female mapps to gender = 'F'",
+        "orig_masked": "List out the [C32] of [T5] that have [C12] [C18] is more than [V2] but less than [V1]?  [C18] refers to [C18]; [C12] mapps to [C12] = '[V3]'; [V1] is a value of the column [C18]; [V2] is a value of the column [C18]; [V3] is a value of the column [C12]",
+        "evidence": "person in charge refers to commander; arrest mapps to arrest = 'TRUE'",
+        "orig_evidence": "A11 refers to average salary; Female mapps to gender = 'F'",
+        "gold_schema_links": {
+            "person in charge": "COLUMN:[district].[commander]",
+            "commander": "COLUMN:[district].[commander]",
+            "districts": "TABLE:[district]",
+            "arrest": "COLUMN:[crime].[arrest]",
+            "latitude": "COLUMN:[crime].[latitude]"
+        },
+        "orig_gold_schema_links": {
+            "districts": "TABLE:[district]",
+            "female": "COLUMN:[client].[gender]",
+            "average salary": "COLUMN:[district].[a11]",
+            "no.": "COLUMN:[district].[district_id]",
+            "A11": "COLUMN:[district].[a11]",
+            "gender": "COLUMN:[client].[gender]"
+        },
+        "gold_value_links": {
+            "TRUE": "[crime].[arrest]",
+            "41.8": "[crime].[latitude]",
+            "41.9": "[crime].[latitude]"
+        },
+        "orig_gold_value_links": {
+            "F": "[client].[gender]",
+            "6000": "[district].[a11]",
+            "10000": "[district].[a11]"
+        },
+        "orig_gold_sql": "SELECT COUNT(DISTINCT T2.district_id)  FROM client AS T1 INNER JOIN district AS T2 ON T1.district_id = T2.district_id WHERE T1.gender = 'F' AND T2.A11 BETWEEN 6000 AND 10000",
+        "evidence_added": true,
+        "query": "SELECT DISTINCT T1.commander FROM district AS T1 INNER JOIN crime AS T2 ON T1.district_no = T2.district_no WHERE T2.arrest = 'TRUE' AND T2.latitude > 41.8 AND T2.latitude < 41.9"
+    },
+    {
+        "idx": "bird_791",
+        "question": "Calculate the average population for each ward. average = DIVIDE(SUM(population), COUNT(all wards));",
+        "db_id": "chicago_crime",
+        "original_symbolic": "Calculate the average [C23] for each [T9]. average = DIVIDE(SUM([C23]), COUNT(all [T9]));",
+        "original_question": "Calculate the average height for each superhero. average = DIVIDE(SUM(height_cm), COUNT(all heros));",
+        "original_db_id": "superhero",
+        "gold_schema_links": {
+            "population": "COLUMN:[ward].[population]",
+            "ward": "TABLE:[ward]",
+            "wards": "TABLE:[ward]"
+        },
+        "gold_value_links": {},
+        "query": "SELECT CAST(SUM(population) AS REAL) / COUNT(ward_no) FROM ward"
+    },
+    {
+        "idx": "bird_1072",
+        "db_id": "european_football_1",
+        "orig_db_id": "european_football_2",
+        "question": "What is the average home goals scored of the matches of Club Brugge? average home goals scored = AVG(FTHG);",
+        "orig_question": "What is the average overall rating of the football player Aaron Doran? average overall rating = AVG(overall_rating);",
+        "orig_masked": "What is the average [C153] of the [T4] [V1]? average [C153] = AVG([C153]);; [V1] is a value of the column [C126]",
+        "evidence": "average home goals scored = AVG(FTHG);",
+        "orig_evidence": "average overall rating = AVG(overall_rating);",
+        "gold_schema_links": {
+            "home goals scored": "COLUMN:[matchs].[fthg]",
+            "matches": "TABLE:[matchs]",
+            "FTHG": "COLUMN:[matchs].[fthg]"
+        },
+        "orig_gold_schema_links": {
+            "overall rating": "COLUMN:[player_attributes].[overall_rating]",
+            "football player": "TABLE:[player]",
+            "overall_rating": "COLUMN:[player_attributes].[overall_rating]"
+        },
+        "gold_value_links": {
+            "Club Brugge": "[matchs].[hometeam]"
+        },
+        "orig_gold_value_links": {
+            "Aaron Doran": "[player].[player_name]"
+        },
+        "orig_gold_sql": "SELECT CAST(SUM(t2.overall_rating) AS REAL) / COUNT(t2.id) FROM Player AS t1 INNER JOIN Player_Attributes AS t2 ON t1.player_api_id = t2.player_api_id WHERE t1.player_name = 'Aaron Doran'",
+        "evidence_added": true,
+        "query": "SELECT AVG(FTHG) FROM matchs WHERE HomeTeam = 'Club Brugge'"
+    },
+    {
+        "idx": "bird_812",
+        "db_id": "olympics",
+        "orig_db_id": "superhero",
+        "question": "List down at least five full names of competitors with Canada region name. Canada region name refers to noc_region.region_name = 'Canada' WHERE person_region.region_id = noc_region.id; Name of competitors refers to person.full_name;",
+        "orig_question": "List down at least five full names of superheroes with blue eyes. blue eyes refers to colour.colour = 'Blue' WHERE eye_colour_id = colour.id; Name of superheroes refers to superhero_name;",
+        "orig_masked": "List down at least five [C28] of [T9] with [V1] [C19]. [V1] [C19] refers to [C5].[C5] = '[V1]' WHERE [C19] = [C5].[C6]; [C28] of [T9] refers to [C28];; [V1] is a value of the column [C5]",
+        "evidence": "Canada region name refers to noc_region.region_name = 'Canada' WHERE person_region.region_id = noc_region.id; Name of competitors refers to person.full_name;",
+        "orig_evidence": "blue eyes refers to colour.colour = 'Blue' WHERE eye_colour_id = colour.id; Name of superheroes refers to superhero_name;",
+        "gold_schema_links": {
+            "person.full_name": "COLUMN:[person].[full_name]",
+            "person_region.region_id": "COLUMN:[person_region].[region_id]",
+            "competitors": "TABLE:[person]",
+            "full names": "COLUMN:[person].[full_name]",
+            "noc_region.region_name": "COLUMN:[noc_region].[region_name]",
+            "region name": "COLUMN:[noc_region].[region_name]",
+            "name": "COLUMN:[person].[full_name]",
+            "noc_region.id": "COLUMN:[noc_region].[id]"
+        },
+        "orig_gold_schema_links": {
+            "superhero_name": "COLUMN:[superhero].[superhero_name]",
+            "eye_colour_id": "COLUMN:[superhero].[eye_colour_id]",
+            "superheroes": "TABLE:[superhero]",
+            "full names": "COLUMN:[superhero].[superhero_name]",
+            "colour.colour": "COLUMN:[colour].[colour]",
+            "eyes": "COLUMN:[superhero].[eye_colour_id]",
+            "name": "COLUMN:[superhero].[superhero_name]",
+            "colour.id": "COLUMN:[colour].[id]"
+        },
+        "gold_value_links": {
+            "Canada": "[noc_region].[region_name]"
+        },
+        "orig_gold_value_links": {
+            "Blue": "[colour].[colour]"
+        },
+        "orig_gold_sql": "SELECT T1.superhero_name FROM superhero AS T1 INNER JOIN colour AS T2 ON T1.eye_colour_id = T2.id WHERE T2.colour = 'Blue' LIMIT 5",
+        "evidence_added": true,
+        "note": "REVIEWED: Fixed colour.colour and colour.id link",
+        "query": "SELECT full_name FROM person AS T1 INNER JOIN person_region AS T2 ON T1.id = T2.person_id INNER JOIN noc_region AS T3 ON T2.region_id = T3.id WHERE T3.region_name = 'Canada' LIMIT 5"
+    },
+    {
+        "idx": "bird_1213",
+        "db_id": "thrombosis_prediction",
+        "question": "Name the ID of the patient who is born on the April 1st, 1982. Is his/her alkaliphophatase (ALP) within normal range? alkaliphophatase (ALP) within normal range refers to ALP < 300",
+        "evidence": "alkaliphophatase (ALP) within normal range refers to ALP < 300",
+        "evidence_added": true,
+        "query": "SELECT T1.ID , CASE WHEN T2.ALP < 300 THEN 'normal' ELSE 'abNormal' END FROM Patient AS T1 INNER JOIN Laboratory AS T2 ON T1.ID = T2.ID WHERE T1.Birthday = '1982-04-01'",
+        "gold_value_links": {
+            "April 1st, 1982": "[patient].[birthday]",
+            "300": "[laboratory].[alp]"
+        },
+        "gold_schema_links": {
+            "alkaliphophatase (ALP) within normal range": "COLUMN:[laboratory].[alp]",
+            "ALP": "COLUMN:[laboratory].[alp]",
+            "patient": "TABLE:[patient]",
+            "born": "COLUMN:[patient].[birthday]",
+            "ID": "COLUMN:[patient].[id]"
+        }
+    },
+    {
+        "idx": "bird_91",
+        "db_id": "movielens",
+        "orig_db_id": "financial",
+        "question": "Of the average director quality and actor quality, which one has higher percentage?  director quality refers to d_quality; actor quality refers to a_quality",
+        "orig_question": "The average unemployment ratio of 1995 and 1996, which one has higher percentage?  A12 refers to unemploymant rate 1995; A13 refers to unemploymant rate 1996",
+        "orig_masked": "The average [C19] and [C20], which one has higher percentage?  [C19] refers to [C19]; [C20] refers to [C20] [C20]",
+        "evidence": "director quality refers to d_quality; actor quality refers to a_quality",
+        "orig_evidence": "A12 refers to unemploymant rate 1995; A13 refers to unemploymant rate 1996",
+        "gold_schema_links": {
+            "director quality": "COLUMN:[directors].[d_quality]",
+            "actor quality": "COLUMN:[actors].[a_quality]",
+            "d_quality": "COLUMN:[directors].[d_quality]",
+            "a_quality": "COLUMN:[actors].[a_quality]"
+        },
+        "orig_gold_schema_links": {
+            "A12": "COLUMN:[district].[a12]",
+            "unemployment ratio of 1995": "COLUMN:[district].[a12]",
+            "unemploymant rate 1995": "COLUMN:[district].[a12]",
+            "A13": "COLUMN:[district].[a13]",
+            "1996": "COLUMN:[district].[a13]",
+            "unemploymant rate": "COLUMN:[district].[a13]"
+        },
+        "gold_value_links": {},
+        "orig_gold_value_links": {},
+        "orig_gold_sql": "SELECT DISTINCT IIF(AVG(A13) > AVG(A12), '1996', '1995') FROM district",
+        "evidence_added": true,
+        "query": "SELECT DISTINCT IIF((SELECT AVG(d_quality) FROM directors) > (SELECT AVG(a_quality) FROM actors), 'director quality', 'actor quality')"
+    },
+    {
+        "idx": "bird_1147",
+        "db_id": "cookbook",
+        "orig_db_id": "european_football_2",
+        "question": "Please name one recipe whose total calories is the greatest. total calories is the greatest refers to MAX(calories)",
+        "orig_question": "Please name one player whose overall strength is the greatest. overall strength is the greatest refers to MAX(overall_rating)",
+        "orig_masked": "Please name one [T4] whose [C153] is the greatest. [C153] is the greatest refers to MAX([C153])",
+        "evidence": "total calories is the greatest refers to MAX(calories)",
+        "orig_evidence": "overall strength is the greatest refers to MAX(overall_rating)",
+        "gold_schema_links": {
+            "total calories": "COLUMN:[nutrition].[calories]",
+            "calories": "COLUMN:[nutrition].[calories]",
+            "recipe": "TABLE:[recipe]"
+        },
+        "orig_gold_schema_links": {
+            "overall strength": "COLUMN:[player_attributes].[overall_rating]",
+            "overall_rating": "COLUMN:[player_attributes].[overall_rating]",
+            "player": "TABLE:[player]"
+        },
+        "gold_value_links": {},
+        "orig_gold_value_links": {},
+        "orig_gold_sql": "SELECT DISTINCT t1.player_name FROM Player AS t1 INNER JOIN Player_Attributes AS t2 ON t1.player_api_id = t2.player_api_id WHERE t2.overall_rating = ( SELECT MAX(overall_rating) FROM Player_Attributes)",
+        "evidence_added": true,
+        "query": "SELECT DISTINCT t1.title FROM recipe AS t1 INNER JOIN nutrition AS t2 ON t1.recipe_id = t2.recipe_id WHERE t2.calories = ( SELECT MAX(calories) FROM nutrition)"
+    },
+    {
+        "idx": "bird_1304",
+        "db_id": "retail_world",
+        "orig_db_id": "thrombosis_prediction",
+        "question": "Among the suppliers with a drink, how many of them don't have dairy? drink refers to categoryid < 2; don't have dairy refers to categoryid = 4;",
+        "orig_question": "Among the patients with a normal blood glucose, how many of them don't have thrombosis? normal blood glucose refers to GLU < 180; don't have thrombosis refers to Thrombosis = 0;",
+        "orig_masked": "Among the [T3] with a [C27], how many of them don't have [C13]? [C27] refers to [C27] < [V1]; don't have [C13] refers to [C13] = [V2];; [V1] is a value of the column [C27]; [V2] is a value of the column [C13]",
+        "evidence": "drink refers to categoryid < 2; don't have dairy refers to categoryid = 4;",
+        "orig_evidence": "normal blood glucose refers to GLU < 180; don't have thrombosis refers to Thrombosis = 0;",
+        "gold_schema_links": {
+            "drink": "COLUMN:[categories].[categoryid]",
+            "dairy": "COLUMN:[categories].[categoryid]",
+            "suppliers": "TABLE:[suppliers]",
+            "categoryid": "COLUMN:[categories].[categoryid]"
+        },
+        "orig_gold_schema_links": {
+            "normal blood glucose": "COLUMN:[laboratory].[glu]",
+            "thrombosis": "COLUMN:[examination].[thrombosis]",
+            "patients": "TABLE:[patient]",
+            "glu": "COLUMN:[laboratory].[glu]"
+        },
+        "gold_value_links": {
+            "2": "[categories].[categoryid]",
+            "4": "[categories].[categoryid]"
+        },
+        "orig_gold_value_links": {
+            "180": "[laboratory].[glu]",
+            "0": "[examination].[thrombosis]"
+        },
+        "orig_gold_sql": "SELECT COUNT(T1.ID) FROM Patient AS T1 INNER JOIN Laboratory AS T2 ON T1.ID = T2.ID INNER JOIN Examination AS T3 ON T1.ID = T3.ID WHERE T2.GLU < 180 AND T3.Thrombosis = 0",
+        "evidence_added": true,
+        "query": "SELECT COUNT(DISTINCT T1.supplierid) FROM products T1 WHERE T1.categoryid < 2 AND T1.supplierid NOT IN (SELECT supplierid FROM products WHERE categoryid = 4)"
+    },
+    {
+        "idx": "bird_1177",
+        "db_id": "book_publishing_company",
+        "orig_db_id": "thrombosis_prediction",
+        "question": "Was the sales quantity status for the title titled 'Fifty Years in Buckingham Palace Kitchens' on 1992-06-15 at the normal level? sales quantity normal level refers to N < 20",
+        "orig_question": "Was the total cholesterol status for the patient id 2927464 on 1995-9-4 at the normal level? total cholesterol normal level refers to N < 250",
+        "orig_masked": "Was the [C49] status for the [C32] [V2] on [V1] at the [C49]? [C49] [C49] refers to N < [V3]; [V1] is a value of the column [C23]; [V2] is a value of the column [C32]; [V3] is a value of the column [C49]",
+        "evidence": "sales quantity normal level refers to N < 20",
+        "orig_evidence": "total cholesterol normal level refers to N < 250",
+        "gold_schema_links": {
+            "sales quantity": "COLUMN:[sales].[qty]",
+            "title": "COLUMN:[titles].[title_id]",
+            "titled": "TABLE:[titles]",
+            "date": "COLUMN:[sales].[ord_date]",
+            "normal level": "COLUMN:[sales].[qty]"
+        },
+        "orig_gold_schema_links": {
+            "total cholesterol": "COLUMN:[laboratory].[t-cho]",
+            "normal level": "COLUMN:[laboratory].[t-cho]",
+            "patient": "TABLE:[patient]",
+            "id": "COLUMN:[patient].[id]"
+        },
+        "gold_value_links": {
+            "Fifty Years in Buckingham Palace Kitchens": "[titles].[title]",
+            "1992-06-15": "[sales].[ord_date]",
+            "20": "[sales].[qty]"
+        },
+        "orig_gold_value_links": {
+            "2927464": "[laboratory].[id]",
+            "250": "[laboratory].[t-cho]",
+            "1995-9-4": "[laboratory].[date]"
+        },
+        "orig_gold_sql": "SELECT CASE WHEN `T-CHO` < 250 THEN 'Normal' ELSE 'Abnormal' END FROM Laboratory WHERE ID = 2927464 AND Date = '1995-09-04'",
+        "evidence_added": true,
+        "query": "SELECT CASE WHEN qty < 20 THEN 'Yes' ELSE 'No' END FROM sales JOIN titles ON sales.title_id = titles.title_id WHERE title = 'Fifty Years in Buckingham Palace Kitchens' AND ord_date LIKE '1992-06-15%'"
+    },
+    {
+        "idx": "bird_1286",
+        "db_id": "movie",
+        "orig_db_id": "thrombosis_prediction",
+        "question": "For the actors with an abnormal height, how many of them are comedians? abnormal height refers to Height (Inches) > = 65; comedians refers to genre = 'Comedy';",
+        "orig_question": "For the patient with an abnormal alkaliphophatase level, how many of them are admitted to the hospital? abnormal alkaliphophatase level refers to ALP > = 300; admitted to the hospital refers to Admission = '+';",
+        "orig_masked": "For the [T3] with an [C15], how many of them are [C58]? [C15] refers to [C15] > = [V1]; [C58] refers to [C58] = '[V2]';; [V1] is a value of the column [C15]; [V2] is a value of the column [C58]",
+        "evidence": "abnormal height refers to Height (Inches) > = 65; comedians refers to genre = 'Comedy';",
+        "orig_evidence": "abnormal alkaliphophatase level refers to ALP > = 300; admitted to the hospital refers to Admission = '+';",
+        "gold_schema_links": {
+            "comedians": "COLUMN:[movie].[genre]",
+            "abnormal height": "COLUMN:[actor].[height (inches)]",
+            "actors": "TABLE:[actor]",
+            "genre": "COLUMN:[movie].[genre]",
+            "height (inches)": "COLUMN:[actor].[height (inches)]"
+        },
+        "orig_gold_schema_links": {
+            "admitted to the hospital": "COLUMN:[patient].[admission]",
+            "abnormal alkaliphophatase level": "COLUMN:[laboratory].[alp]",
+            "patient": "TABLE:[patient]",
+            "Admission": "COLUMN:[patient].[admission]",
+            "ALP": "COLUMN:[laboratory].[alp]"
+        },
+        "gold_value_links": {
+            "65": "[actor].[height (inches)]",
+            "Comedy": "[movie].[genre]"
+        },
+        "orig_gold_value_links": {
+            "300": "[laboratory].[alp]",
+            "+": "[patient].[admission]"
+        },
+        "orig_gold_sql": "SELECT COUNT(T1.ID) FROM Patient AS T1 INNER JOIN Laboratory AS T2 ON T1.ID = T2.ID WHERE T2.ALP >= 300 AND T1.Admission = '+'",
+        "evidence_added": true,
+        "query": "SELECT COUNT (DISTINCT T1.actorid) FROM actor as T1 INNER JOIN characters as T2 ON T1.actorid = T2.actorid INNER JOIN movie as T3 ON T2.movieid = T3.movieid WHERE T3.genre = 'Comedy' AND T1.\"Height (Inches)\" >= 65"
+    },
+    {
+        "idx": "bird_734",
+        "db_id": "book_publishing_company",
+        "orig_db_id": "superhero",
+        "question": "What is the publisher's name of You Can Combat Computer Stress!?  You Can Combat Computer Stress! refers to titles.title = 'You Can Combat Computer Stress!'",
+        "orig_question": "What is the publisher's name of Blue Beetle II?  Blue Beetle II refers to superhero_name = 'Blue Beetle II'",
+        "orig_masked": "What is the [C15] of [V1]?  [V1] refers to [C28] = '[V1]'; [V1] is a value of the column [C28]",
+        "evidence": "You Can Combat Computer Stress! refers to titles.title = 'You Can Combat Computer Stress!'",
+        "orig_evidence": "Blue Beetle II refers to superhero_name = 'Blue Beetle II'",
+        "gold_schema_links": {
+            "publisher's name": "COLUMN:[publishers].[pub_name]",
+            "titles.title": "COLUMN:[titles].[title]"
+        },
+        "orig_gold_schema_links": {
+            "publisher's name": "COLUMN:[publisher].[publisher_name]",
+            "superhero_name": "COLUMN:[superhero].[superhero_name]"
+        },
+        "gold_value_links": {
+            "You Can Combat Computer Stress!": "[titles].[title]"
+        },
+        "orig_gold_value_links": {
+            "Blue Beetle II": "[superhero].[superhero_name]"
+        },
+        "orig_gold_sql": "SELECT T2.publisher_name FROM superhero AS T1 INNER JOIN publisher AS T2 ON T1.publisher_id = T2.id WHERE T1.superhero_name = 'Blue Beetle II'",
+        "evidence_added": true,
+        "query": "SELECT T2.pub_name FROM titles as T1 INNER JOIN publishers AS T2 ON T1.pub_id = T2.pub_id WHERE T1.title = 'You Can Combat Computer Stress!'"
+    },
+    {
+        "idx": "bird_1092",
+        "db_id": "european_football_1",
+        "orig_db_id": "european_football_2",
+        "question": "Give the name of the division had the most matches in the 2016 season? division that had the most matches in the 2016 season refers to MAX(divisions.name WHERE season = '2016');",
+        "orig_question": "Give the name of the league had the most matches in the 2008/2009 season? league that had the most matches in the 2008/2009 season refers to MAX(league_name WHERE season = '2008/2009');",
+        "orig_masked": "Give the [C5] of the [T2] had the most [T3] in the [V1] [C108]? [T2] that had the most [T3] in the [V1] [C108] refers to MAX([C5] WHERE [C108] = '[V1]');; [V1] is a value of the column [C108]",
+        "evidence": "division that had the most matches in the 2016 season refers to MAX(divisions.name WHERE season = '2016');",
+        "orig_evidence": "league that had the most matches in the 2008/2009 season refers to MAX(league_name WHERE season = '2008/2009');",
+        "gold_schema_links": {
+            "name": "COLUMN:[divisions].[name]",
+            "division": "TABLE:[divisions]",
+            "matches": "TABLE:[matchs]",
+            "divisions.name": "COLUMN:[divisions].[name]",
+            "season": "COLUMN:[matchs].[season]"
+        },
+        "orig_gold_schema_links": {
+            "name": "COLUMN:[league].[name]",
+            "league": "TABLE:[league]",
+            "matches": "TABLE:[match]",
+            "league_name": "COLUMN:[league].[name]",
+            "season": "COLUMN:[match].[season]"
+        },
+        "gold_value_links": {
+            "2016": "[matchs].[season]"
+        },
+        "orig_gold_value_links": {
+            "2008/2009": "[match].[season]"
+        },
+        "orig_gold_sql": "SELECT t1.name FROM League AS t1 JOIN Match AS t2 ON t1.id = t2.league_id WHERE t2.season = '2008/2009' GROUP BY t1.name HAVING COUNT(t2.id) = (SELECT MAX(match_count) FROM (SELECT COUNT(t2.id) AS match_count FROM Match AS t2 WHERE t2.season = '2008/2009' GROUP BY t2.league_id))",
+        "evidence_added": true,
+        "query": "SELECT T2.name FROM matchs AS T1 INNER JOIN divisions AS T2 ON T1.div = T2.division WHERE season = '2016' GROUP BY Div HAVING COUNT(*) = (SELECT COUNT(div) FROM matchs WHERE season = '2016' GROUP BY Div ORDER BY COUNT(*) DESC LIMIT 1)"
+    },
+    {
+        "idx": "bird_103",
+        "db_id": "books",
+        "orig_db_id": "financial",
+        "question": "Which authors published his/her books in 2000-05-31, give his/her author ids. ",
+        "orig_question": "Which client issued his/her card in 1994/3/3, give his/her client id. ",
+        "orig_masked": "Which [T3] [C7] his/her [T2] in [V1], give his/her [C14]. ; [V1] is a value of the column [C7]",
+        "evidence": "",
+        "orig_evidence": "",
+        "gold_schema_links": {
+            "author ids": "COLUMN:[author].[author_id]",
+            "authors": "TABLE:[author]",
+            "published": "COLUMN:[book].[publication_date]",
+            "books": "TABLE:[book]"
+        },
+        "orig_gold_schema_links": {
+            "client id": "COLUMN:[disp].[client_id]",
+            "client": "TABLE:[client]",
+            "issued": "COLUMN:[card].[issued]",
+            "card": "TABLE:[card]"
+        },
+        "gold_value_links": {
+            "2000-05-31": "[book].[publication_date]"
+        },
+        "orig_gold_value_links": {
+            "1994/3/3": "[card].[issued]"
+        },
+        "orig_gold_sql": "SELECT T2.client_id FROM client AS T1 INNER JOIN disp AS T2 ON T1.client_id = T2.client_id INNER JOIN card AS T3 ON T2.disp_id = T3.disp_id WHERE T3.issued = '1994-03-03'",
+        "evidence_added": true,
+        "query": "SELECT T1.author_id FROM author as T1 INNER JOIN book_author as T2 ON T1.author_id = T2.author_id INNER JOIN book as T3 ON T2.book_id = T3.book_id WHERE T3.publication_date = '2000-05-31'"
+    },
+    {
+        "idx": "bird_1056",
+        "db_id": "european_football_1",
+        "orig_db_id": "european_football_2",
+        "question": "What is the name of the football league in the country of Netherlands? name of the football league refers to divisions.name;",
+        "orig_question": "What is the name of the football league in the country of Netherlands? name of the football league refers to League.name;",
+        "orig_masked": "What is the [C5] of the [T2] in the [T1] of [V1]? [C5] of the [T2] refers to [T2].[C5];; [V1] is a value of the column [C2]",
+        "evidence": "name of the football league refers to divisions.name;",
+        "orig_evidence": "name of the football league refers to League.name;",
+        "gold_schema_links": {
+            "football league": "TABLE:[divisions]",
+            "country": "COLUMN:[divisions].[country]",
+            "name": "COLUMN:[divisions].[name]",
+            "divisions.name": "COLUMN:[divisions].[name]",
+            "divisions": "TABLE:[divisions]"
+        },
+        "orig_gold_schema_links": {
+            "football league": "TABLE:[league]",
+            "country": "TABLE:[country]",
+            "name": "COLUMN:[league].[name]",
+            "league.name": "COLUMN:[league].[name]",
+            "league": "TABLE:[league]"
+        },
+        "gold_value_links": {
+            "Netherlands": "[divisions].[country]"
+        },
+        "orig_gold_value_links": {
+            "Netherlands": "[country].[name]"
+        },
+        "orig_gold_sql": "SELECT t2.name FROM Country AS t1 INNER JOIN League AS t2 ON t1.id = t2.country_id WHERE t1.name = 'Netherlands'",
+        "evidence_added": true,
+        "query": "SELECT name FROM divisions WHERE country = 'Netherlands'"
+    },
+    {
+        "idx": "bird_1186",
+        "db_id": "synthea",
+        "orig_db_id": "thrombosis_prediction",
+        "question": "Lists all patients by ID who were diagnosed with Cystitis and had their encounters between 2014 and 2016. 'Cystitis' refers to conditions; encounters between 2014 and 2016 refers to YEAR(DATE) > = '2014-01-01' AND YEAR(DATE) < '2016-01-01'",
+        "orig_question": "Lists all patients by ID who were diagnosed with Behcet's and had their exams between 01/01/1997 and 12/31/1997. 'Behcet' refers to diagnosis; exam between 01/01/1997 and 12/31/1997 refers to YEAR(Description) > = '1997-1-1' AND YEAR(Description) < '1998-1-1'",
+        "orig_masked": "Lists all [T1] by [C8] who were [C6] with [V5]'s and had their [T1] between [V1] and [V2]. '[V5]' refers to [C6]; [T1] between [V1] and [V2] refers to YEAR(Description) > = '[V3]' AND YEAR(Description) < '[V4]'; [V1] is a value of the column [C7]; [V2] is a value of the column [C7]; [V3] is a value of the column [C7]; [V4] is a value of the column [C7]; [V5] is a value of the column [C6]",
+        "evidence": "'Cystitis' refers to conditions; encounters between 2014 and 2016 refers to YEAR(DATE) > = '2014-01-01' AND YEAR(DATE) < '2016-01-01'",
+        "orig_evidence": "'Behcet' refers to diagnosis; exam between 01/01/1997 and 12/31/1997 refers to YEAR(Description) > = '1997-1-1' AND YEAR(Description) < '1998-1-1'",
+        "gold_schema_links": {
+            "conditions": "COLUMN:[conditions].[description]",
+            "diagnosed": "COLUMN:[conditions].[description]",
+            "patients": "TABLE:[patients]",
+            "encounters": "TABLE:[encounters]",
+            "ID": "COLUMN:[patients].[patient]",
+            "date": "COLUMN:[encounters].[date]"
+        },
+        "orig_gold_schema_links": {
+            "diagnosis": "COLUMN:[examination].[diagnosis]",
+            "diagnosed": "COLUMN:[examination].[diagnosis]",
+            "patients": "TABLE:[patient]",
+            "exams": "TABLE:[examination]",
+            "exam": "TABLE:[examination]",
+            "ID": "COLUMN:[patient].[id]"
+        },
+        "gold_value_links": {
+            "Cystitis": "[conditions].[description]",
+            "2014": "[encounters].[date]",
+            "2016": "[encounters].[date]",
+            "2014-01-01": "[encounters].[date]",
+            "2016-01-01": "[encounters].[date]"
+        },
+        "orig_gold_value_links": {
+            "Behcet": "[examination].[diagnosis]",
+            "1997-1-1": "[examination].[examination date]",
+            "1998-1-1": "[examination].[examination date]",
+            "01/01/1997": "[examination].[examination date]",
+            "12/31/1997": "[examination].[examination date]"
+        },
+        "orig_gold_sql": "SELECT ID FROM Examination WHERE `Examination Date` BETWEEN '1997-01-01' AND '1997-12-31' AND Diagnosis = 'Behcet'",
+        "evidence_added": true,
+        "note": "Previous SQL finds patients with some encounter between those dates, not necessarily 'Cystitis' encounters. I think it is more reasonable to consider only 'Cystitis' encounters within those dates.",
+        "query": "SELECT DISTINCT [conditions].[patient] FROM [conditions] INNER JOIN [encounters] ON [conditions].[encounter] = [encounters].[id] WHERE [conditions].[description] = 'Cystitis' AND [encounters].[date] >= '2014-01-01' AND [encounters].[date] < '2016-01-01'"
+    },
+    {
+        "idx": "bird_762",
+        "question": "Which medals do people have the most of?  medals that people have the most refers to MAX(COUNT(medal_name))",
+        "db_id": "olympics",
+        "original_symbolic": "Which [T10] do [T9] have the most of?  [T10] that [T9] have the most refers to MAX(COUNT([C31]))",
+        "original_question": "Which power do superheroes have the most of?  power that superheroes have the most refers to MAX(COUNT(power_name))",
+        "original_db_id": "superhero",
+        "gold_schema_links": {
+            "medals": "TABLE:[medal]",
+            "people": "TABLE:[person]",
+            "medal_name": "COLUMN:[medal].[medal_name]"
+        },
+        "gold_value_links": {},
+        "query": "SELECT m.medal_name FROM medal AS m INNER JOIN (SELECT count(*) as count, ce.medal_id from competitor_event as ce GROUP BY ce.medal_id) as c ON m.id=c.medal_id ORDER BY c.count DESC LIMIT 1"
+    },
+    {
+        "idx": "bird_99",
+        "db_id": "movie",
+        "orig_db_id": "financial",
+        "question": "Among the movies who have run times more than 120 minutes, list out the movies that have the highest rating and have actor birth date in 1987. run times more than 120 minutes refers to Runtime > 120",
+        "orig_question": "Among the accounts who have loan validity more than 12 months, list out the accounts that have the highest approved amount and have account opening date in 1993. Loan validity more than 12 months refers to duration > 12",
+        "orig_masked": "Among the [T1] who have [C36] more than [V1], list out the [T1] that have the highest [C34] and have [T1] [C2] in [V2]. [C36] more than [V1] refers to [C36] > 12; [V1] is a value of the column [C36]; [V2] is a value of the column [C2]",
+        "evidence": "run times more than 120 minutes refers to Runtime > 120",
+        "orig_evidence": "Loan validity more than 12 months refers to duration > 12",
+        "gold_schema_links": {
+            "birth date": "COLUMN:[actor].[date of birth]",
+            "rating": "COLUMN:[movie].[rating]",
+            "run times": "COLUMN:[movie].[runtime]",
+            "Runtime": "COLUMN:[movie].[runtime]",
+            "actor": "TABLE:[actor]",
+            "movies": "TABLE:[movie]"
+        },
+        "orig_gold_schema_links": {
+            "opening date": "COLUMN:[account].[date]",
+            "approved amount": "COLUMN:[loan].[amount]",
+            "loan validity": "COLUMN:[loan].[duration]",
+            "duration": "COLUMN:[loan].[duration]",
+            "account": "TABLE:[account]",
+            "accounts": "TABLE:[account]"
+        },
+        "gold_value_links": {
+            "120 minutes": "[movie].[runtime]",
+            "1987": "[actor].[date of birth]",
+            "120": "[movie].[runtime]"
+        },
+        "orig_gold_value_links": {
+            "12 months": "[loan].[duration]",
+            "1993": "[account].[date]",
+            "12": "[loan].[duration]"
+        },
+        "orig_gold_sql": "SELECT T1.account_id FROM loan AS T1 INNER JOIN account AS T2 ON T1.account_id = T2.account_id WHERE STRFTIME('%Y', T2.date) = '1993' AND T1.duration > 12 ORDER BY T1.amount DESC LIMIT 1",
+        "evidence_added": true,
+        "query": "SELECT T1.title FROM movie AS T1 INNER JOIN characters AS T2 ON T1.movieid = T2.movieid INNER JOIN actor AS T3 ON T3.actorid = T2.actorid WHERE STRFTIME('%Y', T3.\"date of birth\") = '1987' AND T1.runtime > 120 AND T1.rating = (SELECT MAX(T1b.rating) FROM movie AS T1b INNER JOIN characters AS T2b ON T1b.movieid = T2b.movieid INNER JOIN actor AS T3b ON T3b.actorid = T2b.actorid WHERE STRFTIME('%Y', T3b.\"date of birth\") = '1987' AND T1b.runtime > 120)"
+    },
+    {
+        "idx": "bird_170",
+        "db_id": "food_inspection",
+        "orig_db_id": "financial",
+        "question": "How many risky violations were recorded after 2015? risk_category = 'High Risk' means risky violations",
+        "orig_question": "How many credit card withdrawals were recorded after 1995? Operation = 'VYBER KARTOU' means credit card withdrawals",
+        "orig_masked": "How many [C53] were recorded after [V2]? [C53] = '[V1]' means [C53]; [V1] is a value of the column [C53]; [V2] is a value of the column [C51]",
+        "evidence": "risk_category = 'High Risk' means risky violations",
+        "orig_evidence": "Operation = 'VYBER KARTOU' means credit card withdrawals",
+        "gold_schema_links": {
+            "risky violations": "COLUMN:[violations].[risk_category]",
+            "risk_category": "COLUMN:[violations].[risk_category]"
+        },
+        "orig_gold_schema_links": {
+            "credit card withdrawals": "COLUMN:[trans].[operation]",
+            "Operation": "COLUMN:[trans].[operation]"
+        },
+        "gold_value_links": {
+            "2015": "[violations].[date]",
+            "High Risk": "[violations].[risk_category]"
+        },
+        "orig_gold_value_links": {
+            "1995": "[trans].[date]",
+            "VYBER KARTOU": "[trans].[operation]"
+        },
+        "orig_gold_sql": "SELECT COUNT(account_id) FROM trans WHERE STRFTIME('%Y', date) > '1995' AND operation = 'VYBER KARTOU'",
+        "evidence_added": true,
+        "query": "SELECT COUNT(*) FROM violations WHERE STRFTIME('%Y', date) > '2015' AND risk_category = 'High Risk'"
+    },
+    {
+        "idx": "bird_1047",
+        "db_id": "shipping",
+        "orig_db_id": "european_football_2",
+        "question": "What is the driver 20 shipping weight on 19/05/2016? shipping weight refers to shipment.weight; on 19/05/2016 refers to date = '2016-05-19 00:00:00';",
+        "orig_question": "What is the football player Francois Affolter header's finishing rate on 18/09/2014? header's finishing rate refers to heading_accuracy; on 18/09/2014 refers to date = '2014-09-18 00:00:00';",
+        "orig_masked": "What is the [T4] [V2] [C146] on [V3]? [C146] refers to [C146]; on [V3] refers to [C136] = '[V1]';; [V1] is a value of the column [C136]; [V2] is a value of the column [C126]; [V3] is a value of the column [C136]",
+        "evidence": "shipping weight refers to shipment.weight; on 19/05/2016 refers to date = '2016-05-19 00:00:00';",
+        "orig_evidence": "header's finishing rate refers to heading_accuracy; on 18/09/2014 refers to date = '2014-09-18 00:00:00';",
+        "gold_schema_links": {
+            "shipping weight": "COLUMN:[shipment].[weight]",
+            "driver": "TABLE:[driver]",
+            "shipment.weight": "COLUMN:[shipment].[weight]",
+            "date": "COLUMN:[shipment].[ship_date]"
+        },
+        "orig_gold_schema_links": {
+            "header's finishing rate": "COLUMN:[player_attributes].[heading_accuracy]",
+            "football player": "TABLE:[player]",
+            "heading_accuracy": "COLUMN:[player_attributes].[heading_accuracy]",
+            "date": "COLUMN:[player_attributes].[date]"
+        },
+        "gold_value_links": {
+            "20": "[driver].[driver_id]",
+            "19/05/2016": "[shipment].[ship_date]",
+            "2016-05-19 00:00:00": "[shipment].[ship_date]"
+        },
+        "orig_gold_value_links": {
+            "Francois Affolter": "[player].[player_name]",
+            "18/09/2014": "[player_attributes].[date]",
+            "2014-09-18 00:00:00": "[player_attributes].[date]"
+        },
+        "orig_gold_sql": "SELECT t2.heading_accuracy FROM Player AS t1 INNER JOIN Player_Attributes AS t2 ON t1.player_api_id = t2.player_api_id WHERE t1.player_name = 'Francois Affolter' AND SUBSTR(t2.`date`, 1, 10) = '2014-09-18'",
+        "evidence_added": true,
+        "note": "FIXED: Removed unnecessary value link; Mapping Newell to lastname is not obvious",
+        "query": "SELECT T1.weight FROM shipment AS T1 INNER JOIN driver AS T2 ON T1.driver_id = T2.driver_id WHERE T2.last_name = 'Newell' AND T1.ship_date = '2016-05-19'"
+    },
+    {
+        "idx": "bird_1291",
+        "db_id": "olympics",
+        "orig_db_id": "thrombosis_prediction",
+        "question": "How many American athletes have a normal level of both height and weight? American refers to region_name = 'USA'; normal level of both height and weight refers to height > 100 and height < 200 AND weight between 50 and 95;",
+        "orig_question": "How many male patients have a normal level of both albumin and total protein? male refers to Sex = 'M'; normal level of both albumin and total protein refers to ALB > 3.5 and ALB < 5.5 AND TP between 6.0 and 8.5;",
+        "orig_masked": "How many [C64] [T3] have a [C53],[C14]? [C64] refers to [C64] = '[V5]'; [C53],[C14] refers to [C14] > [V1] and [C14] < [V2] AND [C53] between [V3] and [V4];; [V1] is a value of the column [C14]; [V2] is a value of the column [C14]; [V3] is a value of the column [C53]; [V4] is a value of the column [C53]; [V5] is a value of the column [C64]",
+        "evidence": "American refers to region_name = 'USA'; normal level of both height and weight refers to height > 100 and height < 200 AND weight between 50 and 95;",
+        "orig_evidence": "male refers to Sex = 'M'; normal level of both albumin and total protein refers to ALB > 3.5 and ALB < 5.5 AND TP between 6.0 and 8.5;",
+        "gold_schema_links": {
+            "normal level of both height and weight": [
+                "COLUMN:[person].[height]",
+                "COLUMN:[person].[weight]"
+            ],
+            "athletes": "TABLE:[person]",
+            "region_name": "COLUMN:[noc_region].[region_name]",
+            "American": "COLUMN:[noc_region].[region_name]",
+            "height": "COLUMN:[person].[height]",
+            "weight": "COLUMN:[person].[weight]"
+        },
+        "orig_gold_schema_links": {
+            "normal level of both albumin and total protein": [
+                "COLUMN:[laboratory].[tp]",
+                "COLUMN:[laboratory].[alb]"
+            ],
+            "patients": "TABLE:[patient]",
+            "Sex": "COLUMN:[patient].[sex]",
+            "male": "COLUMN:[patient].[sex]",
+            "ALB": "COLUMN:[laboratory].[alb]",
+            "TP": "COLUMN:[laboratory].[tp]"
+        },
+        "gold_value_links": {
+            "USA": "[noc_region].[region_name]",
+            "100": "[person].[height]",
+            "200": "[person].[height]",
+            "50": "[person].[weight]",
+            "95": "[person].[weight]"
+        },
+        "orig_gold_value_links": {
+            "M": "[patient].[sex]",
+            "3.5": "[laboratory].[alb]",
+            "5.5": "[laboratory].[alb]",
+            "6.0": "[laboratory].[tp]",
+            "8.5": "[laboratory].[tp]"
+        },
+        "orig_gold_sql": "SELECT COUNT(T1.ID) FROM Patient AS T1 INNER JOIN Laboratory AS T2 ON T1.ID = T2.ID WHERE T1.SEX = 'M'  AND T2.ALB > 3.5 AND T2.ALB < 5.5 AND T2.TP BETWEEN 6.0 AND 8.5",
+        "evidence_added": true,
+        "query": "SELECT COUNT(DISTINCT T1.id) FROM person as T1 INNER JOIN person_region as T2 ON T2.person_id = T1.id INNER JOIN noc_region as T3 ON T2.region_id = T3.id WHERE T3.region_name = 'USA' AND T1.height > 100 AND T1.height < 200 AND T1.weight BETWEEN 50 AND 95"
+    },
+    {
+        "idx": "bird_132",
+        "db_id": "cars",
+        "orig_db_id": "financial",
+        "question": "What is the average car horsepower by Japanese cars?  Japanese refers to country = 'Japan'",
+        "orig_question": "What is the average loan amount by male borrowers?  Male refers to gender = 'M'",
+        "orig_masked": "What is the average [T6] [C34] by [C12] [T3]?  [C12] refers to [C12] = '[V1]'; [V1] is a value of the column [C12]",
+        "evidence": "Japanese refers to country = 'Japan'",
+        "orig_evidence": "Male refers to gender = 'M'",
+        "gold_schema_links": {
+            "horsepower": "COLUMN:[data].[horsepower]",
+            "car": "TABLE:[data]",
+            "cars": "TABLE:[data]",
+            "country": "COLUMN:[country].[country]",
+            "Japanese": "COLUMN:[country].[country]"
+        },
+        "orig_gold_schema_links": {
+            "amount": "COLUMN:[loan].[amount]",
+            "loan": "TABLE:[loan]",
+            "borrowers": "TABLE:[client]",
+            "gender": "COLUMN:[client].[gender]",
+            "Male": "COLUMN:[client].[gender]"
+        },
+        "gold_value_links": {
+            "Japan": "[country].[country]"
+        },
+        "orig_gold_value_links": {
+            "M": "[client].[gender]"
+        },
+        "orig_gold_sql": "SELECT AVG(T4.amount) FROM client AS T1 INNER JOIN disp AS T2 ON T1.client_id = T2.client_id INNER JOIN account AS T3 ON T2.account_id = T3.account_id INNER JOIN loan AS T4 ON T3.account_id = T4.account_id WHERE T1.gender = 'M'",
+        "evidence_added": true,
+        "query": "SELECT AVG(T1.horsepower) FROM data as T1 INNER JOIN production as T2 ON T1.id = T2.id INNER JOIN country as T3 ON T2.country = T3.origin WHERE T3.country = 'Japan'"
+    },
+    {
+        "idx": "bird_1020",
+        "db_id": "music_tracker",
+        "orig_db_id": "european_football_2",
+        "question": "Which torrents has the highest totalsnatched? Indicate the id. highest totalsnatched refers to MAX(totalsnatched);",
+        "orig_question": "Which player has the highest overall rating? Indicate the player's api id. highest overall rating refers to MAX(overall_rating);",
+        "orig_masked": "Which [T5] has the highest [C153]? Indicate the [C155]. highest [C153] refers to MAX([C153]);",
+        "evidence": "Indicate the id. highest totalsnatched refers to MAX(totalsnatched);",
+        "orig_evidence": "highest overall rating refers to MAX(overall_rating);",
+        "gold_schema_links": {
+            "totalsnatched": "COLUMN:[torrents].[totalsnatched]",
+            "id": "COLUMN:[torrents].[id]",
+            "torrents": "TABLE:[torrents]"
+        },
+        "orig_gold_schema_links": {
+            "overall rating": "COLUMN:[player_attributes].[overall_rating]",
+            "player's api id": "COLUMN:[player_attributes].[player_api_id]",
+            "player": "TABLE:[player_attributes]",
+            "overall_rating": "COLUMN:[player_attributes].[overall_rating]"
+        },
+        "gold_value_links": {},
+        "orig_gold_value_links": {},
+        "orig_gold_sql": "SELECT player_api_id FROM Player_Attributes ORDER BY overall_rating DESC LIMIT 1",
+        "evidence_added": true,
+        "query": "SELECT id FROM torrents ORDER BY totalsnatched DESC LIMIT 1"
+    },
+    {
+        "idx": "bird_164",
+        "db_id": "books",
+        "orig_db_id": "financial",
+        "question": "Who wrote the book with the id 12?  ",
+        "orig_question": "Who placed the order with the id 32423?  ",
+        "orig_masked": "Who [T7] the [T7] with the [C45] [V1]?  ; [V1] is a value of the column [C45]",
+        "evidence": "",
+        "orig_evidence": "",
+        "gold_schema_links": {
+            "wrote": "TABLE:[author]",
+            "book": "TABLE:[book]",
+            "id": "COLUMN:[book].[book_id]"
+        },
+        "orig_gold_schema_links": {
+            "order": "TABLE:[order]",
+            "placed": "TABLE:[order]",
+            "id": "COLUMN:[order].[order_id]"
+        },
+        "gold_value_links": {
+            "12": "[book].[book_id]"
+        },
+        "orig_gold_value_links": {
+            "32423": "[order].[order_id]"
+        },
+        "orig_gold_sql": "SELECT T3.client_id FROM `order` AS T1 INNER JOIN account AS T2 ON T1.account_id = T2.account_id INNER JOIN disp AS T4 ON T4.account_id = T2.account_id  INNER JOIN client AS T3 ON T4.client_id = T3.client_id WHERE T1.order_id = 32423",
+        "evidence_added": true,
+        "query": "SELECT T3.author_name FROM book as T1 INNER JOIN book_author as T2 ON T1.book_id = T2.book_id INNER JOIN author as T3 ON T2.author_id = T3.author_id WHERE T1.book_id = 12"
+    },
+    {
+        "idx": "bird_1133",
+        "question": "How many patients born after the 1990s have the first name \"Marc\"? first name \"Marc\" refers to first LIKE 'Marc%'; born after the 1990s refers to birthdate > '1990-01-01'",
+        "db_id": "synthea",
+        "original_symbolic": "How many [T4] [C121] after the [V1] have the [C126] \"[V2]\"? [C126] \"[V2]\" refers to [C126] LIKE '[V2]%'; [C121] after the [V1] refers to [C121] > '[V3]'; [V1] is a value of the column [C121]; [V2] is a value of the column [C126]; [V3] is a value of the column [C121]",
+        "original_question": "How many football players born after the 1990s have the first name \"Marc\"? first name \"Marc\" refers to player_name LIKE 'Marc%'; born after the 1990s refers to birthday > '1990'",
+        "original_db_id": "european_football_2",
+        "gold_schema_links": {
+            "patients": "TABLE:[patients]",
+            "born": "COLUMN:[patients].[birthdate]",
+            "first name": "COLUMN:[patients].[first]",
+            "first": "COLUMN:[patients].[first]",
+            "birthdate": "COLUMN:[patients].[birthdate]"
+        },
+        "gold_value_links": {
+            "1990s": "[patients].[birthdate]",
+            "Marc": "[patients].[first]",
+            "1990-01-01": "[patients].[birthdate]"
+        },
+        "query": "SELECT count(*) FROM patients WHERE birthdate > '1990' AND first LIKE 'Marc%'"
+    },
+    {
+        "idx": "bird_776",
+        "db_id": "disney",
+        "orig_db_id": "superhero",
+        "question": "Provide the voice actor and movie_title of Chernabog. voice actor refers to voice-actor; Chernabog is the villain of characters;",
+        "orig_question": "Provide the hero name and race of Charles Chandler. hero name refers to superhero_name; Charles Chandler is the full name of superhero;",
+        "orig_masked": "Provide the [C28] and [C17] of [V1]. [C28] refers to [C28]; [V1] is the [C20] of [T9];; [V1] is a value of the column [C20]",
+        "evidence": "voice actor refers to voice-actor; Chernabog is the villain of characters;",
+        "orig_evidence": "hero name refers to superhero_name; Charles Chandler is the full name of superhero;",
+        "gold_schema_links": {
+            "voice actor": "COLUMN:[voice-actors].[voice-actor]",
+            "voice-actor": "COLUMN:[voice-actors].[voice-actor]",
+            "movie_title": "COLUMN:[characters].[movie_title]",
+            "character": "COLUMN:[voice-actors].[character]",
+            "characters": "TABLE:[characters]",
+            "villain": "COLUMN:[characters].[villian]"
+        },
+        "orig_gold_schema_links": {
+            "superhero_name": "COLUMN:[superhero].[superhero_name]",
+            "hero name": "COLUMN:[superhero].[superhero_name]",
+            "full name": "COLUMN:[superhero].[full_name]",
+            "superhero": "TABLE:[superhero]",
+            "race": "COLUMN:[race].[race]"
+        },
+        "gold_value_links": {
+            "Chernabog": "[characters].[villian]"
+        },
+        "orig_gold_value_links": {
+            "Charles Chandler": "[superhero].[full_name]"
+        },
+        "orig_gold_sql": "SELECT T1.superhero_name, T2.race FROM superhero AS T1 INNER JOIN race AS T2 ON T1.race_id = T2.id WHERE T1.full_name = 'Charles Chandler'",
+        "evidence_added": true,
+        "query": "SELECT T1.\"voice-actor\", T2.movie_title FROM \"voice-actors\" AS T1 INNER JOIN characters AS T2 ON T1.movie = T2.movie_title WHERE T1.character = 'Chernabog'"
+    },
+    {
+        "idx": "bird_93",
+        "db_id": "financial",
+        "question": "How many male customers who are living in North Bohemia have average salary greater than 8000? Male means that gender = 'M'; A3 refers to region; A11 pertains to average salary.",
+        "evidence": "Male means that gender = 'M'; A3 refers to region; A11 pertains to average salary.",
+        "evidence_added": true,
+        "query": "SELECT COUNT(T1.client_id) FROM client AS T1 INNER JOIN district AS T2 ON T1.district_id = T2.district_id WHERE T1.gender = 'M' AND T2.A3 = 'north Bohemia' AND T2.A11 > 8000",
+        "gold_value_links": {
+            "8000": "[district].[a11]",
+            "M": "[client].[gender]",
+            "North Bohemia": "[district].[a3]"
+        },
+        "gold_schema_links": {
+            "average salary": "COLUMN:[district].[a11]",
+            "customers": "TABLE:[client]",
+            "gender": "COLUMN:[client].[gender]",
+            "living": "COLUMN:[district].[a3]",
+            "region": "COLUMN:[district].[a3]",
+            "A11": "COLUMN:[district].[a11]",
+            "A3": "COLUMN:[district].[a3]",
+            "Male": "COLUMN:[client].[gender]"
+        }
+    },
+    {
+        "idx": "bird_1146",
+        "db_id": "video_games",
+        "orig_db_id": "european_football_2",
+        "question": "Please provide the name of the console that generated the highest single region sales. name refers to platform_name; console refers to platform; generated the highest single region sales refers to MAX(num_sales)",
+        "orig_question": "Please provide the full name of the away team that scored the most goals. full name refers to team_long_name; away team refers to away_team_api_id; scored the most goals refers to MAX(away_team_goal)",
+        "orig_masked": "Please provide the [C173] of the [C39] that [C40]. [C173] refers to [C173]; [C39] refers to [C39]; [C40] refers to MAX([C40])",
+        "evidence": "name refers to platform_name; console refers to platform; generated the highest single region sales refers to MAX(num_sales)",
+        "orig_evidence": "full name refers to team_long_name; away team refers to away_team_api_id; scored the most goals refers to MAX(away_team_goal)",
+        "gold_schema_links": {
+            "name": "COLUMN:[platform].[platform_name]",
+            "console": "TABLE:[platform]",
+            "platform": "TABLE:[platform]",
+            "platform_name": "COLUMN:[platform].[platform_name]",
+            "generated the highest single region sales": "COLUMN:[region_sales].[num_sales]",
+            "num_sales": "COLUMN:[region_sales].[num_sales]"
+        },
+        "orig_gold_schema_links": {
+            "away_team_api_id": "COLUMN:[match].[away_team_api_id]",
+            "team_long_name": "COLUMN:[team].[team_long_name]",
+            "away_team_goal": "COLUMN:[match].[away_team_goal]",
+            "scored the most goals": "COLUMN:[match].[away_team_goal]",
+            "full name": "COLUMN:[team].[team_long_name]",
+            "away team": "COLUMN:[match].[away_team_api_id]"
+        },
+        "gold_value_links": {},
+        "orig_gold_value_links": {},
+        "orig_gold_sql": "SELECT t2.team_long_name FROM Match AS t1 INNER JOIN Team AS t2 ON t1.away_team_api_id = t2.team_api_id ORDER BY t1.away_team_goal DESC LIMIT 1",
+        "evidence_added": true,
+        "query": "SELECT T1.platform_name FROM platform as T1 INNER JOIN game_platform as T2 ON T1.id = T2.platform_id INNER JOIN region_sales as T3 ON T2.id = T3.game_platform_id ORDER BY T3.num_sales DESC LIMIT 1"
+    },
+    {
+        "idx": "bird_174",
+        "db_id": "books",
+        "orig_db_id": "financial",
+        "question": "What year was book titled Sam And The Firefly (Beginner Books) published? ",
+        "orig_question": "What year was account owner number 130 born? ",
+        "orig_masked": "What [C9] was [C1] [V1] [C9]? ; [V1] is a value of the column [C1]",
+        "evidence": "",
+        "orig_evidence": "",
+        "gold_schema_links": {
+            "book": "TABLE:[book]",
+            "titled": "COLUMN:[book].[title]",
+            "year": "COLUMN:[book].[publication_date]",
+            "published": "COLUMN:[book].[publication_date]"
+        },
+        "orig_gold_schema_links": {
+            "account": "TABLE:[account]",
+            "owner number": "COLUMN:[account].[account_id]",
+            "year": "COLUMN:[client].[birth_date]",
+            "born": "COLUMN:[client].[birth_date]"
+        },
+        "gold_value_links": {
+            "Sam And The Firefly (Beginner Books)": "[book].[title]"
+        },
+        "orig_gold_value_links": {
+            "130": "[account].[account_id]"
+        },
+        "orig_gold_sql": "SELECT STRFTIME('%Y', T1.birth_date) FROM client AS T1 INNER JOIN disp AS T3 ON T1.client_id = T3.client_id INNER JOIN account AS T2 ON T3.account_id = T2.account_id WHERE T2.account_id = 130",
+        "evidence_added": true,
+        "query": "SELECT STRFTIME('%Y', publication_date) FROM book WHERE title = 'Sam And The Firefly (Beginner Books)'"
+    },
+    {
+        "idx": "bird_836",
+        "db_id": "simpson_episodes",
+        "orig_db_id": "superhero",
+        "question": "What is the total number of episodes that have Treehouse of Horror as their title?  have Treehouse of Horror as their title refers to title LIKE 'Treehouse of Horror%';",
+        "orig_question": "What is the total number of superheroes that have John as their first name?  have John as their first name refers to full_name LIKE 'John%';",
+        "orig_masked": "What is the total number of [T9] that have [V1] as their [C20]?  have [V1] as their [C20] refers to [C20] LIKE '[V1]%';; [V1] is a value of the column [C20]",
+        "evidence": "have Treehouse of Horror as their title refers to title LIKE 'Treehouse of Horror%';",
+        "orig_evidence": "have John as their first name refers to full_name LIKE 'John%';",
+        "gold_schema_links": {
+            "episodes": "TABLE:[episode]",
+            "title": "COLUMN:[episode].[title]"
+        },
+        "orig_gold_schema_links": {
+            "superheroes": "TABLE:[superhero]",
+            "first name": "COLUMN:[superhero].[full_name]",
+            "full_name": "COLUMN:[superhero].[full_name]"
+        },
+        "gold_value_links": {
+            "Treehouse of Horror": "[episode].[title]"
+        },
+        "orig_gold_value_links": {
+            "John": "[superhero].[full_name]"
+        },
+        "orig_gold_sql": "SELECT COUNT(id) FROM superhero WHERE full_name LIKE 'John%'",
+        "evidence_added": true,
+        "query": "SELECT COUNT(episode_id) FROM episode WHERE title LIKE 'Treehouse of Horror%';"
+    },
+    {
+        "idx": "bird_1303",
+        "db_id": "social_media",
+        "orig_db_id": "thrombosis_prediction",
+        "question": "What is the weekday of the worst sentiment tweet whose retweet count is high? worst sentiment tweet refers to MIN(sentiment); retweet count is high refers to retweet_count > 30;",
+        "orig_question": "When is the birthday of the oldest patient whose blood glucose is abnormal? oldest patient refers to MIN(Birthday); blood glucose is abnormal refers to GLU > 180;",
+        "orig_masked": "When is the [C59] of the [C59] [T3] whose [C27] is [C27]? [C59] [T3] refers to MIN([C59]); [C27] is [C27] refers to [C27] > [V1];; [V1] is a value of the column [C27]",
+        "evidence": "worst sentiment tweet refers to MIN(sentiment); retweet count is high refers to retweet_count > 30;",
+        "orig_evidence": "oldest patient refers to MIN(Birthday); blood glucose is abnormal refers to GLU > 180;",
+        "gold_schema_links": {
+            "weekday": "COLUMN:[twitter].[weekday]",
+            "worst sentiment": "COLUMN:[twitter].[sentiment]",
+            "sentiment": "COLUMN:[twitter].[sentiment]",
+            "retweet count": "COLUMN:[twitter].[retweetcount]",
+            "high": "COLUMN:[twitter].[retweetcount]",
+            "retweet_count": "COLUMN:[twitter].[retweetcount]",
+            "tweet": "TABLE:[twitter]"
+        },
+        "orig_gold_schema_links": {
+            "patient": "TABLE:[patient]",
+            "blood glucose": "COLUMN:[laboratory].[glu]",
+            "abnormal": "COLUMN:[laboratory].[glu]",
+            "birthday": "COLUMN:[patient].[birthday]",
+            "oldest": "COLUMN:[patient].[birthday]",
+            "glu": "COLUMN:[laboratory].[glu]"
+        },
+        "gold_value_links": {
+            "30": "[twitter].[retweetcount]"
+        },
+        "orig_gold_value_links": {
+            "180": "[laboratory].[glu]"
+        },
+        "orig_gold_sql": "SELECT T1.Birthday FROM Patient AS T1 INNER JOIN Laboratory AS T2 ON T1.ID = T2.ID WHERE T2.GLU > 180 ORDER BY T1.Birthday ASC LIMIT 1",
+        "evidence_added": true,
+        "query": "SELECT T1.weekday FROM twitter AS T1 WHERE T1.retweetcount > 30 ORDER BY T1.sentiment ASC LIMIT 1;"
+    },
+    {
+        "idx": "bird_750",
+        "db_id": "synthea",
+        "orig_db_id": "superhero",
+        "question": "What is the average billable period of all hispanic patients?  hispanic refers to race = 'hispanic'; average billable period refers to AVG(total)",
+        "orig_question": "What is the average weight of all female superheroes?  female refers to gender = 'Female'; average weight refers to AVG(weight_kg)",
+        "orig_masked": "What is the average [C29] of all [V1] [T9]?  [V1] refers to [C7] = '[V1]'; average [C29] refers to AVG([C29]); [V1] is a value of the column [C7]",
+        "evidence": "hispanic refers to race = 'hispanic'; average billable period refers to AVG(total)",
+        "orig_evidence": "female refers to gender = 'Female'; average weight refers to AVG(weight_kg)",
+        "gold_schema_links": {
+            "billable period": "COLUMN:[claims].[total]",
+            "patients": "TABLE:[patients]",
+            "hispanic": "COLUMN:[patients].[race]",
+            "race": "COLUMN:[patients].[race]",
+            "claims": "TABLE:[claims]",
+            "total": "COLUMN:[claims].[total]"
+        },
+        "orig_gold_schema_links": {
+            "weight": "COLUMN:[superhero].[weight_kg]",
+            "superheroes": "TABLE:[superhero]",
+            "gender": "COLUMN:[gender].[gender]",
+            "weight_kg": "COLUMN:[superhero].[weight_kg]"
+        },
+        "gold_value_links": {
+            "hispanic": "[patients].[race]"
+        },
+        "orig_gold_value_links": {
+            "Female": "[gender].[gender]"
+        },
+        "orig_gold_sql": "SELECT AVG(T1.weight_kg) FROM superhero AS T1 INNER JOIN gender AS T2 ON T1.gender_id = T2.id WHERE T2.gender = 'Female'",
+        "evidence_added": true,
+        "query": "SELECT AVG(T1.total) FROM claims AS T1 INNER JOIN patients AS T2 ON T1.patient = T2.patient WHERE T2.race = 'hispanic'"
+    },
+    {
+        "idx": "bird_1234",
+        "db_id": "restaurant",
+        "orig_db_id": "thrombosis_prediction",
+        "question": "List the restaurant label, street name and region who has abnormal reviews. Group them by region and list the restaurant by street number in ascending order.  abnormal reviews refers to review < = 1.5 or review > = 4.0;",
+        "orig_question": "List the patient ID, sex and birthday who has abnormal white blood cell count. Group them by sex and list the patient by age in ascending order.  abnormal white blood cell count refers to WBC < = 3.5 or WBC > = 9.0;",
+        "orig_masked": "List the [C63], [C64] and [C59] who has [C57]. Group them by [C64] and list the [T3] by [C59] in ascending order.  [C57] refers to [C57] < = [V1] or [C57] > = [V2];; [V1] is a value of the column [C57]; [V2] is a value of the column [C57]",
+        "evidence": "abnormal reviews refers to review < = 1.5 or review > = 4.0;",
+        "orig_evidence": "abnormal white blood cell count refers to WBC < = 3.5 or WBC > = 9.0;",
+        "gold_schema_links": {
+            "label": "COLUMN:[generalinfo].[label]",
+            "region": "COLUMN:[geographic].[region]",
+            "street name": "COLUMN:[location].[street_name]",
+            "abnormal reviews": "COLUMN:[generalinfo].[review]",
+            "restaurant": "TABLE:[generalinfo]",
+            "street number": "COLUMN:[location].[street_num]",
+            "review": "COLUMN:[generalinfo].[review]"
+        },
+        "orig_gold_schema_links": {
+            "ID": "COLUMN:[patient].[id]",
+            "sex": "COLUMN:[patient].[sex]",
+            "birthday": "COLUMN:[patient].[birthday]",
+            "abnormal white blood cell count": "COLUMN:[laboratory].[wbc]",
+            "patient": "TABLE:[patient]",
+            "age": "COLUMN:[patient].[birthday]",
+            "WBC": "COLUMN:[laboratory].[wbc]"
+        },
+        "gold_value_links": {
+            "1.5": "[generalinfo].[review]",
+            "4.0": "[generalinfo].[review]"
+        },
+        "orig_gold_value_links": {
+            "3.5": "[laboratory].[wbc]",
+            "9.0": "[laboratory].[wbc]"
+        },
+        "orig_gold_sql": "SELECT DISTINCT T1.ID, T1.SEX, T1.Birthday FROM Patient AS T1 INNER JOIN Laboratory AS T2 ON T1.ID = T2.ID WHERE T2.WBC <= 3.5 OR T2.WBC >= 9.0 GROUP BY T1.SEX,T1.ID ORDER BY T1.Birthday ASC",
+        "evidence_added": true,
+        "query": "SELECT DISTINCT T1.label, T2.street_name, T3.region FROM generalinfo AS T1 INNER JOIN location AS T2 ON T1.id_restaurant = T2.id_restaurant INNER JOIN geographic as T3 ON T2.city = T3.city WHERE T1.review <= 1.5 OR T1.review >= 4.0 GROUP BY T3.region, T1.label ORDER BY T2.street_num ASC"
+    },
+    {
+        "idx": "bird_1122",
+        "db_id": "movie",
+        "orig_db_id": "european_football_2",
+        "question": "State the character names of the most rated movie. rated movies refers to movie has MAX(Rating Count)",
+        "orig_question": "State the name of the most strongest player. strongest players refers to player has MAX(overall_rating)",
+        "orig_masked": "State the [C126] of the most [C153] [T4]. [C153] [T4] refers to [T4] has MAX([C153])",
+        "evidence": "rated movies refers to movie has MAX(Rating Count)",
+        "orig_evidence": "strongest players refers to player has MAX(overall_rating)",
+        "gold_schema_links": {
+            "rating count": "COLUMN:[movie].[rating count]",
+            "rated": "COLUMN:[movie].[rating count]",
+            "movies": "TABLE:[movie]",
+            "movie": "TABLE:[movie]",
+            "character names": "COLUMN:[characters].[character name]"
+        },
+        "orig_gold_schema_links": {
+            "overall_rating": "COLUMN:[player_attributes].[overall_rating]",
+            "strongest": "COLUMN:[player_attributes].[overall_rating]",
+            "players": "TABLE:[player]",
+            "player": "TABLE:[player]",
+            "name": "COLUMN:[player].[player_name]"
+        },
+        "gold_value_links": {},
+        "orig_gold_value_links": {},
+        "orig_gold_sql": "SELECT DISTINCT t1.player_name FROM Player AS t1 INNER JOIN Player_Attributes AS t2 ON t1.player_api_id = t2.player_api_id WHERE t2.overall_rating = (SELECT MAX(overall_rating) FROM Player_Attributes)",
+        "evidence_added": true,
+        "query": "SELECT T2.\"Character Name\" FROM movie as T1 INNER JOIN characters as T2 ON T1.MovieID = T2.MovieID WHERE T1.MovieID in (SELECT MovieID FROM movie ORDER BY \"Rating Count\" DESC LIMIT 1)"
+    },
+    {
+        "idx": "bird_1052",
+        "db_id": "food_inspection",
+        "orig_db_id": "european_football_2",
+        "question": "Among all the inspections whose score is under 60, how many of them type is Routine - Unscheduled? score < 60; type refers to inspections.type; inspections.type = 'Routine - Unscheduled';",
+        "orig_question": "Among all the players whose weight is under 130, how many of them preferred foot in attacking is left? weight < 130; preferred foot in attacking refers to preferred_foot; preferred_foot = 'left';",
+        "orig_masked": "Among all the [T4] whose [C127] is under [V2], how many of them [C159] is [V1]? [C127] < [V2]; [C159] refers to [C159]; [C159] = '[V1]';; [V1] is a value of the column [C159]; [V2] is a value of the column [C127]",
+        "evidence": "score < 60; type refers to inspections.type; inspections.type = 'Routine - Unscheduled';",
+        "orig_evidence": "weight < 130; preferred foot in attacking refers to preferred_foot; preferred_foot = 'left';",
+        "gold_schema_links": {
+            "inspections": "TABLE:[inspections]",
+            "score": "COLUMN:[inspections].[score]",
+            "type": "COLUMN:[inspections].[type]",
+            "inspections.type": "COLUMN:[inspections].[type]"
+        },
+        "orig_gold_schema_links": {
+            "players": "TABLE:[player]",
+            "weight": "COLUMN:[player].[weight]",
+            "preferred foot in attacking": "COLUMN:[player_attributes].[preferred_foot]",
+            "preferred_foot": "COLUMN:[player_attributes].[preferred_foot]"
+        },
+        "gold_value_links": {
+            "60": "[inspections].[score]",
+            "Routine - Unscheduled": "[inspections].[type]"
+        },
+        "orig_gold_value_links": {
+            "130": "[player].[weight]",
+            "left": "[player_attributes].[preferred_foot]"
+        },
+        "orig_gold_sql": "SELECT COUNT(DISTINCT t1.id) FROM Player AS t1 INNER JOIN Player_Attributes AS t2 ON t1.player_api_id = t2.player_api_id WHERE t1.weight < 130 AND t2.preferred_foot = 'left'",
+        "evidence_added": true,
+        "query": "SELECT COUNT (*) FROM inspections WHERE score < 60 AND score is not NULL AND type = 'Routine - Unscheduled'"
+    },
+    {
+        "idx": "bird_773",
+        "db_id": "retail_complains",
+        "orig_db_id": "superhero",
+        "question": "Which clients have the same day, month and district id? Indicate the ssn of the clients. which clients refers to client_id; the same day, month and district id refers to day = month AND month = district_id; ssn refers to social;",
+        "orig_question": "Which superhero has the same eyes, hair and skin colour? Indicate the publisher of the superhero. which superhero refers to superhero_name; the same eyes, hair and skin colour refers to hair_colour_id = skin_colour_id AND hair_colour_id = eye_colour_id; publisher refers to publisher_name;",
+        "orig_masked": "Which [T9] has the same [C19], [C22] and [C27]? Indicate the [T7] of the [T9]. which [T9] refers to [C28]; the same [C19], [C22] and [C27] refers to [C22] = [C27] AND [C22] = [C19]; [T7] refers to [C15];",
+        "evidence": "which clients refers to client_id; the same day, month and district id refers to day = month AND month = district_id; ssn refers to social;",
+        "orig_evidence": "which superhero refers to superhero_name; the same eyes, hair and skin colour refers to hair_colour_id = skin_colour_id AND hair_colour_id = eye_colour_id; publisher refers to publisher_name;",
+        "gold_schema_links": {
+            "clients": "TABLE:[client]",
+            "day": "COLUMN:[client].[day]",
+            "month": "COLUMN:[client].[month]",
+            "district id": "COLUMN:[client].[district_id]",
+            "district_id": "COLUMN:[client].[district_id]",
+            "ssn": "COLUMN:[client].[social]",
+            "social": "COLUMN:[client].[social]",
+            "client_id": "COLUMN:[client].[client_id]"
+        },
+        "orig_gold_schema_links": {
+            "publisher": "TABLE:[publisher]",
+            "superhero_name": "COLUMN:[superhero].[superhero_name]",
+            "publisher_name": "COLUMN:[publisher].[publisher_name]",
+            "hair_colour_id": "COLUMN:[superhero].[hair_colour_id]",
+            "skin_colour_id": "COLUMN:[superhero].[skin_colour_id]",
+            "eye_colour_id": "COLUMN:[superhero].[eye_colour_id]",
+            "skin colour": "COLUMN:[superhero].[skin_colour_id]",
+            "superhero": "TABLE:[superhero]",
+            "eyes": "COLUMN:[superhero].[eye_colour_id]",
+            "hair": "COLUMN:[superhero].[hair_colour_id]"
+        },
+        "gold_value_links": {},
+        "orig_gold_value_links": {},
+        "orig_gold_sql": "SELECT T1.superhero_name, T2.publisher_name FROM superhero AS T1 INNER JOIN publisher AS T2 ON T1.publisher_id = T2.id WHERE T1.eye_colour_id = T1.hair_colour_id AND T1.eye_colour_id = T1.skin_colour_id",
+        "evidence_added": true,
+        "query": "SELECT DISTINCT social FROM client WHERE day = month AND month = district_id"
+    },
+    {
+        "idx": "bird_148",
+        "db_id": "european_football_1",
+        "orig_db_id": "financial",
+        "question": "Please list the matches whose division is Scottish League One that are draws.  Division refers to column name; when the full time result = 'D', it's draw",
+        "orig_question": "Please list the accounts whose district is Tabor that are eligible for loans.  District refers to column A2; when the account type = 'OWNER', it's eligible for loans",
+        "orig_masked": "Please list the [T1] whose [T5] is [V2] that are [C16].  [T5] refers to column [C24]; when the [C16] = '[V1]', it's [C16]; [V1] is a value of the column [C16]; [V2] is a value of the column [C24]",
+        "evidence": "Division refers to column name; when the full time result = 'D', it's draw",
+        "orig_evidence": "District refers to column A2; when the account type = 'OWNER', it's eligible for loans",
+        "gold_schema_links": {
+            "matches": "TABLE:[matchs]",
+            "division": "TABLE:[divisions]",
+            "Division": "TABLE:[divisions]",
+            "name": "COLUMN:[divisions].[name]",
+            "draws": "COLUMN:[matchs].[ftr]",
+            "draw": "COLUMN:[matchs].[ftr]",
+            "full time result": "COLUMN:[matchs].[ftr]"
+        },
+        "orig_gold_schema_links": {
+            "accounts": "TABLE:[account]",
+            "A2": "COLUMN:[district].[a2]",
+            "account type": "COLUMN:[disp].[type]",
+            "district": "TABLE:[district]",
+            "eligible for loans": "COLUMN:[disp].[type]"
+        },
+        "gold_value_links": {
+            "Scottish League One": "[divisions].[name]",
+            "D": "[matchs].[ftr]"
+        },
+        "orig_gold_value_links": {
+            "OWNER": "[disp].[type]",
+            "Tabor": "[district].[a2]"
+        },
+        "orig_gold_sql": "SELECT T2.account_id FROM district AS T1 INNER JOIN account AS T2 ON T1.district_id = T2.district_id INNER JOIN disp AS T3 ON T2.account_id = T3.account_id WHERE T3.type = 'OWNER' AND T1.A2 = 'Tabor'",
+        "evidence_added": true,
+        "query": "SELECT T2.hometeam, T2.awayteam, T2.date FROM divisions AS T1 INNER JOIN matchs AS T2 ON T1.division = T2.div WHERE T1.name = 'Scottish League One' AND T2.ftr = 'D'"
+    },
+    {
+        "idx": "bird_1280",
+        "db_id": "olympics",
+        "orig_db_id": "thrombosis_prediction",
+        "question": "How many male competitors have their height in the normal range? male refers to gender = 'M'; height in the normal range refers to height < 200;",
+        "orig_question": "How many male patients have their glutamic oxaloacetic transaminase in the normal range? male refers to Sex = 'M'; glutamic oxaloacetic transaminase in the normal range refers to GOT < 60;",
+        "orig_masked": "How many [C64] [T3] have their [C28] in the [C28]? [C64] refers to [C64] = '[V2]'; [C28] in the [C28] refers to [C28] < [V1];; [V1] is a value of the column [C28]; [V2] is a value of the column [C64]",
+        "evidence": "male refers to gender = 'M'; height in the normal range refers to height < 200;",
+        "orig_evidence": "male refers to Sex = 'M'; glutamic oxaloacetic transaminase in the normal range refers to GOT < 60;",
+        "gold_schema_links": {
+            "height": "COLUMN:[person].[height]",
+            "competitors": "TABLE:[person]",
+            "normal range": "COLUMN:[person].[height]",
+            "gender": "COLUMN:[person].[gender]",
+            "male": "COLUMN:[person].[gender]"
+        },
+        "orig_gold_schema_links": {
+            "glutamic oxaloacetic transaminase": "COLUMN:[laboratory].[got]",
+            "patients": "TABLE:[patient]",
+            "normal range": "COLUMN:[laboratory].[got]",
+            "GOT": "COLUMN:[laboratory].[got]",
+            "Sex": "COLUMN:[patient].[sex]",
+            "male": "COLUMN:[patient].[sex]"
+        },
+        "gold_value_links": {
+            "200": "[person].[height]",
+            "M": "[person].[gender]"
+        },
+        "orig_gold_value_links": {
+            "60": "[laboratory].[got]",
+            "M": "[patient].[sex]"
+        },
+        "orig_gold_sql": "SELECT COUNT(T1.ID) FROM Patient AS T1 INNER JOIN Laboratory AS T2 ON T1.ID = T2.ID WHERE T2.GOT < 60 AND T1.SEX = 'M'",
+        "evidence_added": true,
+        "query": "SELECT COUNT(DISTINCT id) FROM person WHERE height < 200 AND gender = 'M'"
+    },
+    {
+        "idx": "bird_108",
+        "db_id": "financial",
+        "question": "For the client who applied the biggest loan, what was his/her first amount of transaction after opened the account? ",
+        "evidence": "",
+        "evidence_added": true,
+        "query": "SELECT T3.amount FROM loan AS T1 INNER JOIN account AS T2 ON T1.account_id = T2.account_id INNER JOIN trans AS T3 ON T2.account_id = T3.account_id ORDER BY T1.amount DESC, T3.date ASC LIMIT 1",
+        "gold_value_links": {},
+        "gold_schema_links": {
+            "loan": "COLUMN:[loan].[amount]",
+            "applied": "TABLE:[loan]",
+            "transaction": "TABLE:[trans]",
+            "amount": "COLUMN:[trans].[amount]",
+            "client": "TABLE:[account]",
+            "opened": "TABLE:[account]",
+            "account": "TABLE:[account]"
+        }
+    },
+    {
+        "idx": "bird_1058",
+        "question": "Who has the highest average observation value between the oldest and youngest patient? observation value refers to value; highest average value = MAX(AVG(value)); oldest patient refers to MAX(birthdate); youngest patient refers to MIN(birthdate);",
+        "db_id": "synthea",
+        "original_symbolic": "Who has the highest average [C139] between the [C122] and [C122] [T4]? [C139] refers to [C139]; highest average [C139] = MAX(AVG([C139])); [C122] [T4] refers to MAX([C122]); [C122] [T4] refers to MIN([C122]);",
+        "original_question": "Who has the highest average finishing rate between the tallest and shortest football player? finishing rate refers to finishing; highest average finishing rate = MAX(AVG(finishing)); tallest football player refers to MAX(height); shortest football player refers to MIN(height);",
+        "original_db_id": "european_football_2",
+        "gold_schema_links": {
+            "observation value": "COLUMN:[observations].[value]",
+            "value": "COLUMN:[observations].[value]",
+            "patient": "TABLE:[patients]",
+            "oldest": "COLUMN:[patients].[birthdate]",
+            "youngest": "COLUMN:[patients].[birthdate]",
+            "birthdate": "COLUMN:[patients].[birthdate]"
+        },
+        "gold_value_links": {},
+        "query": "SELECT A FROM (SELECT AVG(o.VALUE) result, 'YOUNGEST' A FROM patients AS p INNER JOIN observations o ON p.patient = o.PATIENT WHERE p.birthdate = (SELECT MAX(birthdate) from patients) UNION SELECT AVG(o.VALUE) result, 'OLDEST' A FROM patients AS p INNER JOIN observations o ON p.patient = o.PATIENT WHERE p.birthdate = (SELECT MIN(birthdate) from patients)) ORDER BY result DESC LIMIT 1"
+    },
+    {
+        "idx": "bird_1230",
+        "db_id": "olympics",
+        "orig_db_id": "thrombosis_prediction",
+        "question": "List all Americans within normal range of height. Give me the distinct ids. Americans refers to region_name = 'USA'; normal range of height refers to height < 190;",
+        "orig_question": "List all outpatient within normal range of creatinine phosphokinase. Give me the distinct ids. outpatient refers to Admission = '-'; normal range of creatinine phosphokinase refers to CPK < 250;",
+        "orig_masked": "List all [C58] [C20] of [C20]. Give me the distinct [C63]. [C58] refers to [C58] = '[V2]'; [C20] of [C20] refers to [C20] < [V1];; [V1] is a value of the column [C20]; [V2] is a value of the column [C58]",
+        "evidence": "Americans refers to region_name = 'USA'; normal range of height refers to height < 190;",
+        "orig_evidence": "outpatient refers to Admission = '-'; normal range of creatinine phosphokinase refers to CPK < 250;",
+        "gold_schema_links": {
+            "height": "COLUMN:[person].[height]",
+            "region_name": "COLUMN:[noc_region].[region_name]",
+            "Americans": "COLUMN:[noc_region].[region_name]",
+            "normal range": "COLUMN:[person].[height]",
+            "within normal range": "COLUMN:[person].[height]",
+            "ids": "COLUMN:[person].[id]"
+        },
+        "orig_gold_schema_links": {
+            "creatinine phosphokinase": "COLUMN:[laboratory].[cpk]",
+            "Admission": "COLUMN:[patient].[admission]",
+            "outpatient": "COLUMN:[patient].[admission]",
+            "CPK": "COLUMN:[laboratory].[cpk]",
+            "normal range": "COLUMN:[laboratory].[cpk]",
+            "within normal range": "COLUMN:[laboratory].[cpk]",
+            "ids": "COLUMN:[patient].[id]"
+        },
+        "gold_value_links": {
+            "190": "[person].[height]",
+            "USA": "[noc_region].[region_name]"
+        },
+        "orig_gold_value_links": {
+            "250": "[laboratory].[cpk]",
+            "-": "[patient].[admission]"
+        },
+        "orig_gold_sql": "SELECT DISTINCT T1.ID FROM Patient AS T1 INNER JOIN Laboratory AS T2 ON T1.ID = T2.ID WHERE T2.CPK < 250 AND T1.Admission = '-'",
+        "evidence_added": true,
+        "query": "SELECT DISTINCT T1.id FROM person as T1 INNER JOIN person_region as T2 ON T1.id = T2.person_id INNER JOIN noc_region as T3 ON T2.region_id = T3.id WHERE T3.region_name = 'USA' AND T1.height < 190"
+    },
+    {
+        "idx": "bird_807",
+        "question": "What is the conditions of the patient has Terry as their lastname?  conditions refers to description; Terry is the last name of patient;",
+        "db_id": "synthea",
+        "original_symbolic": "What is the [T10] of the [T9] has [V1] as their [C20]?  [T10] refers to [C31]; [V1] is the [C20] of [T9];; [V1] is a value of the column [C20]",
+        "original_question": "What is the superpowers of the superhero has Helen Parr as their full name?  superpowers refers to power_name; Helen Parr is the full name of superhero;",
+        "original_db_id": "superhero",
+        "gold_schema_links": {
+            "conditions": "TABLE:[conditions]",
+            "description": "COLUMN:[conditions].[description]",
+            "patient": "TABLE:[patients]",
+            "lastname": "COLUMN:[patients].[last]",
+            "last name": "COLUMN:[patients].[last]"
+        },
+        "gold_value_links": {
+            "Terry": "[patients].[last]"
+        },
+        "query": "SELECT c.DESCRIPTION from conditions AS c INNER JOIN patients AS p on p.patient = c.PATIENT where p.last = 'Terry';"
+    },
+    {
+        "idx": "bird_730",
+        "question": "List the employees from IL who have the position of 'Manager'. the employees from IL refers to state = 'IL'; position of \"Manager\" refers to positiontitle = 'Manager';",
+        "db_id": "human_resources",
+        "original_symbolic": "List the [T9] from [V2] who have the [T10] of '[V1]'. the [T9] from [V2] refers to [C15] = '[V2]'; [T10] of \"[V1]\" refers to [C31] = '[V1]';; [V1] is a value of the column [C31]; [V2] is a value of the column [C15]",
+        "original_question": "List the superheroes from Marvel Comics who have the super power of 'Super Strength'. the superheroes from Marvel Comics refers to publisher_name = 'Marvel Comics'; super power of \"Super Strength\" refers to power_name = 'Super Strength';",
+        "original_db_id": "superhero",
+        "gold_schema_links": {
+            "employees": "TABLE:[employee]",
+            "IL": "COLUMN:[location].[state]",
+            "state": "COLUMN:[location].[state]",
+            "position": "TABLE:[position]",
+            "Manager": "COLUMN:[position].[positiontitle]",
+            "positiontitle": "COLUMN:[position].[positiontitle]"
+        },
+        "gold_value_links": {
+            "IL": "[location].[state]",
+            "Manager": "[position].[positiontitle]"
+        },
+        "query": "SELECT e.firstname FROM employee AS e INNER JOIN location AS l ON e.locationid = l.locationid INNER JOIN position AS p ON e.positionid = p.positionid WHERE l.state = 'IL' AND p.positiontitle = 'Manager'"
+    },
+    {
+        "idx": "bird_1096",
+        "db_id": "european_football_2",
+        "question": "Calculate the average overall rating of Pietro Marino. Pietro Marino refers to player_name = 'Pietro Marino'; average overall rating AVG(T1.overall_rating)",
+        "evidence": "Pietro Marino refers to player_name = 'Pietro Marino'; average overall rating AVG(T1.overall_rating)",
+        "evidence_added": true,
+        "query": "SELECT CAST(SUM(t2.overall_rating) AS REAL) / COUNT(t2.id) FROM Player AS t1 INNER JOIN Player_Attributes AS t2 ON t1.player_api_id = t2.player_api_id WHERE t1.player_name = 'Pietro Marino'",
+        "gold_value_links": {
+            "Pietro Marino": "[player].[player_name]"
+        },
+        "gold_schema_links": {
+            "overall rating": "COLUMN:[player_attributes].[overall_rating]",
+            "overall_rating": "COLUMN:[player_attributes].[overall_rating]",
+            "player_name": "COLUMN:[player].[player_name]"
+        }
+    },
+    {
+        "idx": "bird_1044",
+        "question": "List the patients with a birthyear of 1990 and a birthmonth of September. patients with a birthyear of 1990 and a birthmonth of September refers to substr(birthday,1,7) AS 'year-month',WHERE year = '1990' AND month = '09';",
+        "db_id": "synthea",
+        "original_symbolic": "List the [T4] with a [C121] of [V2] and a [C121] of [V1]. [T4] with a [C121] of [V2] and a [C121] of [V1] refers to substr([C121],1,7) AS '[C121]-[C121]',WHERE [C121] = '[V2]' AND [C121] = '[V3]';; [V1] is a value of the column [C121]; [V2] is a value of the column [C121]; [V3] is a value of the column [C121]",
+        "original_question": "List the football players with a birthyear of 1970 and a birthmonth of October. players with a birthyear of 1970 and a birthmonth of October refers to substr(birthday,1,7) AS 'year-month',WHERE year = '1970' AND month = '10';",
+        "original_db_id": "european_football_2",
+        "gold_schema_links": {
+            "patients": "TABLE:[patients]",
+            "year": "COLUMN:[patients].[birthdate]",
+            "month": "COLUMN:[patients].[birthdate]",
+            "birthday": "COLUMN:[patients].[birthdate]",
+            "birthyear": "COLUMN:[patients].[birthdate]",
+            "birthmonth": "COLUMN:[patients].[birthdate]"
+        },
+        "gold_value_links": {
+            "1990": "[patients].[birthdate]",
+            "09": "[patients].[birthdate]",
+            "September": "[patients].[birthdate]"
+        },
+        "query": "SELECT patient FROM patients WHERE SUBSTR(birthdate, 1, 7) = '1990-09'"
+    },
+    {
+        "idx": "bird_1050",
+        "db_id": "movie",
+        "orig_db_id": "european_football_2",
+        "question": "What is the genre of the newest movie? genre refers to movie.genre; newest movie refers to latest release date;",
+        "orig_question": "What is the preferred foot when attacking of the youngest football player? preferred foot when attacking refers to preferred_foot; youngest football player refers to latest birthday;",
+        "orig_masked": "What is the [C159] of the [C121] [T4]? [C159] refers to [C159]; [C121] [T4] refers to [C121] [C121];",
+        "evidence": "genre refers to movie.genre; newest movie refers to latest release date",
+        "orig_evidence": "preferred foot when attacking refers to preferred_foot; youngest football player refers to latest birthday;",
+        "gold_schema_links": {
+            "genre": "COLUMN:[movie].[genre]",
+            "newest": "COLUMN:[movie].[release date]",
+            "movie": "TABLE:[movie]",
+            "movie.genre": "COLUMN:[movie].[genre]",
+            "release date": "COLUMN:[movie].[release date]",
+            "latest": "COLUMN:[movie].[release date]"
+        },
+        "orig_gold_schema_links": {
+            "preferred foot when attacking": "COLUMN:[player_attributes].[preferred_foot]",
+            "youngest": "COLUMN:[player].[birthday]",
+            "football player": "TABLE:[player]",
+            "preferred_foot": "COLUMN:[player_attributes].[preferred_foot]",
+            "birthday": "COLUMN:[player].[birthday]",
+            "latest": "COLUMN:[player].[birthday]"
+        },
+        "gold_value_links": {},
+        "orig_gold_value_links": {},
+        "orig_gold_sql": "SELECT t2.preferred_foot FROM Player AS t1 INNER JOIN Player_Attributes AS t2 ON t1.player_api_id = t2.player_api_id ORDER BY t1.birthday DESC LIMIT 1",
+        "evidence_added": true,
+        "query": "SELECT genre from movie ORDER BY \"Release Date\" DESC LIMIT 1"
+    },
+    {
+        "idx": "bird_794",
+        "db_id": "movie",
+        "orig_db_id": "superhero",
+        "question": "Which movie was the highest rated kids movie? which movie refers to title; highest rated kids movie refers to MAX(rating) WHERE mpaa rating = 'PG';",
+        "orig_question": "Which hero was the fastest? which hero refers to superhero_name; fastest refers to MAX(attribute_value) WHERE attribute_name = 'Speed';",
+        "orig_masked": "Which [T9] was the [C10]? which [T9] refers to [C28]; [C10] refers to MAX([C10]) WHERE [C3] = '[V1]';; [V1] is a value of the column [C3]",
+        "evidence": "which movie refers to title; highest rated kids movie refers to MAX(rating) WHERE mpaa rating = 'PG';",
+        "orig_evidence": "which hero refers to superhero_name; fastest refers to MAX(attribute_value) WHERE attribute_name = 'Speed';",
+        "gold_schema_links": {
+            "movie": "TABLE:[movie]",
+            "highest rated kids movie": "COLUMN:[movie].[rating]",
+            "rating": "COLUMN:[movie].[rating]",
+            "title": "COLUMN:[movie].[title]",
+            "mpaa rating": "COLUMN:[movie].[mpaa rating]"
+        },
+        "orig_gold_schema_links": {
+            "attribute_value": "COLUMN:[hero_attribute].[attribute_value]",
+            "fastest": "COLUMN:[hero_attribute].[attribute_value]",
+            "superhero_name": "COLUMN:[superhero].[superhero_name]",
+            "attribute_name": "COLUMN:[attribute].[attribute_name]",
+            "hero": "TABLE:[superhero]"
+        },
+        "gold_value_links": {
+            "PG": "[movie].[mpaa rating]"
+        },
+        "orig_gold_value_links": {
+            "Speed": "[attribute].[attribute_name]"
+        },
+        "orig_gold_sql": "SELECT T1.superhero_name FROM superhero AS T1 INNER JOIN hero_attribute AS T2 ON T1.id = T2.hero_id INNER JOIN attribute AS T3 ON T2.attribute_id = T3.id WHERE T3.attribute_name = 'Speed' ORDER BY T2.attribute_value DESC LIMIT 1",
+        "evidence_added": true,
+        "query": "SELECT T1.title FROM movie AS T1 WHERE T1.\"mpaa rating\" = 'PG' ORDER BY T1.rating DESC LIMIT 1"
+    },
+    {
+        "idx": "bird_789",
+        "db_id": "olympics",
+        "orig_db_id": "superhero",
+        "question": "Find the average weight of the competitors who are Americans.  average = AVG(weight); Americans refers to region_name = 'USA';",
+        "orig_question": "Find the average weight of the heroes who are aliens.  average = AVG(weight_kg); aliens refers to race = 'Alien';",
+        "orig_masked": "Find the average [C29] of the [T9] who are [C17].  average = AVG([C29]); [C17] refers to [C17] = '[V1]';; [V1] is a value of the column [C17]",
+        "evidence": "average = AVG(weight); Americans refers to region_name = 'USA';",
+        "orig_evidence": "average = AVG(weight_kg); aliens refers to race = 'Alien';",
+        "gold_schema_links": {
+            "weight": "COLUMN:[person].[weight]",
+            "competitors": "TABLE:[person]",
+            "Americans": "COLUMN:[noc_region].[region_name]",
+            "region_name": "COLUMN:[noc_region].[region_name]"
+        },
+        "orig_gold_schema_links": {
+            "weight": "COLUMN:[superhero].[weight_kg]",
+            "heroes": "TABLE:[superhero]",
+            "aliens": "COLUMN:[race].[race]",
+            "weight_kg": "COLUMN:[superhero].[weight_kg]",
+            "race": "COLUMN:[race].[race]"
+        },
+        "gold_value_links": {
+            "USA": "[noc_region].[region_name]"
+        },
+        "orig_gold_value_links": {
+            "Alien": "[race].[race]"
+        },
+        "orig_gold_sql": "SELECT CAST(SUM(T1.weight_kg) AS REAL) / COUNT(T1.id) FROM superhero AS T1 INNER JOIN race AS T2 ON T1.race_id = T2.id WHERE T2.race = 'Alien'",
+        "evidence_added": true,
+        "query": "SELECT AVG(T1.weight) FROM person AS T1 INNER JOIN person_region as T2 ON T1.id = T2.person_id INNER JOIN noc_region AS T3 ON T2.region_id = T3.id WHERE T3.region_name = 'USA'"
+    },
+    {
+        "idx": "bird_1048",
+        "db_id": "synthea",
+        "orig_db_id": "european_football_2",
+        "question": "What is the code of the immunization MMR in year 2008? in year 2008 refers to strftime('%Y', date) = '2008';",
+        "orig_question": "What is the overall rating of the football player Gabriel Tamas in year 2011? in year 2011 refers to strftime('%Y', date) = '2011';",
+        "orig_masked": "What is the [C153] of the [T4] [V1] in [C136] [V2]? in [C136] [V2] refers to strftime('%Y', [C136]) = '[V2]';; [V1] is a value of the column [C126]; [V2] is a value of the column [C136]",
+        "evidence": "in year 2008 refers to strftime('%Y', date) = '2008';",
+        "orig_evidence": "in year 2011 refers to strftime('%Y', date) = '2011';",
+        "gold_schema_links": {
+            "code": "COLUMN:[immunizations].[code]",
+            "immunization": "TABLE:[immunizations]",
+            "year": "COLUMN:[immunizations].[date]",
+            "date": "COLUMN:[immunizations].[date]"
+        },
+        "orig_gold_schema_links": {
+            "overall rating": "COLUMN:[player_attributes].[overall_rating]",
+            "football player": "TABLE:[player]",
+            "year": "COLUMN:[player_attributes].[date]",
+            "date": "COLUMN:[player_attributes].[date]"
+        },
+        "gold_value_links": {
+            "MMR": "[immunizations].[description]",
+            "2008": "[immunizations].[date]"
+        },
+        "orig_gold_value_links": {
+            "Gabriel Tamas": "[player].[player_name]",
+            "2011": "[player_attributes].[date]"
+        },
+        "orig_gold_sql": "SELECT t2.overall_rating FROM Player AS t1 INNER JOIN Player_Attributes AS t2 ON t1.player_api_id = t2.player_api_id WHERE t1.player_name = 'Gabriel Tamas' AND strftime('%Y', t2.date) = '2011'",
+        "evidence_added": true,
+        "query": "SELECT DISTINCT T2.code FROM immunizations AS T1 INNER JOIN immunizations AS T2 ON T1.patient = T2.patient AND T1.encounter = T2.encounter AND T1.date = T2.date WHERE T1.description = 'MMR' AND strftime('%Y', T2.date) = '2008' LIMIT 1"
+    },
+    {
+        "idx": "bird_754",
+        "question": "What is the city of game ID 50? city refers to city",
+        "db_id": "olympics",
+        "original_symbolic": "What is the [T10] of [C12] [V1]? [T10] refers to [T6]; [V1] is a value of the column [C12]",
+        "original_question": "What is the superpower of hero ID 56? superpower refers to hero_power",
+        "original_db_id": "superhero",
+        "gold_schema_links": {
+            "city": "TABLE:[city]",
+            "game ID": "COLUMN:[games].[id]"
+        },
+        "gold_value_links": {
+            "50": "[games].[id]"
+        },
+        "query": "SELECT c.city_name FROM city AS c INNER JOIN games_city AS gc ON c.id = gc.city_id WHERE gc.games_id = 50"
+    },
+    {
+        "idx": "bird_815",
+        "db_id": "human_resources",
+        "orig_db_id": "superhero",
+        "question": "Count the female management employees.  management refers to position.positionID = 2; female refers to employee.gender = F;",
+        "orig_question": "Count the good female superheroes.  good refers to alignment.id = 1; female refers to gender.id = 2;",
+        "orig_masked": "Count the [C1] [C7] [T9].  [C1] refers to [C2] = [V1]; [C7] refers to [C8] = [V2];; [V1] is a value of the column [C2]; [V2] is a value of the column [C8]",
+        "evidence": "management refers to position.positionID = 2; female refers to employee.gender = F;",
+        "orig_evidence": "good refers to alignment.id = 1; female refers to gender.id = 2;",
+        "gold_schema_links": {
+            "employees": "TABLE:[employee]",
+            "employee.gender": "COLUMN:[employee].[gender]",
+            "position.positionID": "COLUMN:[position].[positionid]",
+            "management": "COLUMN:[position].[positionid]",
+            "female": "COLUMN:[employee].[gender]"
+        },
+        "orig_gold_schema_links": {
+            "superheroes": "TABLE:[superhero]",
+            "alignment.id": "COLUMN:[alignment].[id]",
+            "gender.id": "COLUMN:[gender].[id]",
+            "good": "COLUMN:[alignment].[alignment]",
+            "female": "COLUMN:[gender].[gender]"
+        },
+        "gold_value_links": {
+            "F": "[employee].[gender]",
+            "2": "[position].[positionid]"
+        },
+        "orig_gold_value_links": {
+            "1": "[alignment].[id]",
+            "2": "[gender].[id]"
+        },
+        "orig_gold_sql": "SELECT COUNT(T1.id) FROM superhero AS T1 INNER JOIN alignment AS T2 ON T1.alignment_id = T2.id INNER JOIN gender AS T3 ON T1.gender_id = T3.id WHERE T2.alignment = 'Good' AND T3.gender = 'Female'",
+        "evidence_added": true,
+        "query": "SELECT COUNT(DISTINCT T1.ssn) FROM employee as T1 INNER JOIN position AS T2 ON T1.positionID = T2.positionID WHERE T2.positionID = 2 AND T1.gender = 'F'"
+    },
+    {
+        "idx": "bird_800",
+        "db_id": "movie_3",
+        "orig_db_id": "superhero",
+        "question": "Calculate the percentage of films with Action genre.  percentage = MULTIPLY(DIVIDE(SUM(film_id WHERE name = 'Action'), COUNT(film_id)), 100.0); action genre refers to name = 'Action' and category.category_id =  category_id = 1;",
+        "orig_question": "Calculate the percentage of superheroes with blue eyes.  percentage = MULTIPLY(DIVIDE(SUM(id WHERE color = 'Blue'), COUNT(id)), 100.0); blue eyes refers to color = 'Blue' and color.id =  eye_colour_id = 7;",
+        "orig_masked": "Calculate the percentage of [T9] with [V1] [C19].  percentage = MULTIPLY(DIVIDE(SUM([C6] WHERE [C5] = '[V1]'), COUNT([C6])), 100.0); [V1] [C19] refers to [C5] = '[V1]' and [C6] =  [C19] = [V2];; [V1] is a value of the column [C5]; [V2] is a value of the column [C19]",
+        "evidence": "percentage = MULTIPLY(DIVIDE(SUM(film_id WHERE name = 'Action'), COUNT(film_id)), 100.0); action genre refers to name = 'Action' and category.category_id =  category_id = 1;",
+        "orig_evidence": "percentage = MULTIPLY(DIVIDE(SUM(id WHERE color = 'Blue'), COUNT(id)), 100.0); blue eyes refers to color = 'Blue' and color.id =  eye_colour_id = 7;",
+        "gold_schema_links": {
+            "films": "TABLE:[film]",
+            "genre": "COLUMN:[category].[name]",
+            "name": "COLUMN:[category].[name]",
+            "category.category_id": "COLUMN:[category].[category_id]",
+            "category_id": "COLUMN:[film_category].[category_id]",
+            "film_id": "COLUMN:[film].[film_id]"
+        },
+        "orig_gold_schema_links": {
+            "superheroes": "TABLE:[superhero]",
+            "eyes": "COLUMN:[superhero].[eye_colour_id]",
+            "color": "COLUMN:[colour].[colour]",
+            "color.id": "COLUMN:[colour].[id]",
+            "eye_colour_id": "COLUMN:[superhero].[eye_colour_id]",
+            "id": "COLUMN:[superhero].[id]"
+        },
+        "gold_value_links": {
+            "Action": "[category].[name]",
+            "1": "[category].[category_id]"
+        },
+        "orig_gold_value_links": {
+            "Blue": "[colour].[colour]",
+            "7": "[superhero].[eye_colour_id]"
+        },
+        "orig_gold_sql": "SELECT CAST(COUNT(CASE WHEN T2.colour = 'Blue' THEN 1 ELSE NULL END) AS REAL) * 100 / COUNT(T1.id) FROM superhero AS T1 INNER JOIN colour AS T2 ON T1.eye_colour_id = T2.id",
+        "evidence_added": true,
+        "query": "SELECT CAST(COUNT(CASE WHEN T3.name = 'Action' THEN 1 ELSE NULL END) AS REAL) * 100 / COUNT(T1.film_id) FROM film AS T1 INNER JOIN film_category AS T2 ON T1.film_id = T2.film_id INNER JOIN category as T3 ON T2.category_id = T3.category_id"
+    },
+    {
+        "idx": "bird_755",
+        "db_id": "movie_3",
+        "orig_db_id": "superhero",
+        "question": "List down at least five titles of Horror category.  Horror category refers to name = 'Horror'",
+        "orig_question": "List down at least five full name of Demi-God superheroes.  Demi-God superheroes refers to race = 'Demi-God'",
+        "orig_masked": "List down at least five [C20] of [V1] [T9].  [V1] [T9] refers to [C17] = '[V1]'; [V1] is a value of the column [C17]",
+        "evidence": "Horror category refers to name = 'Horror'",
+        "orig_evidence": "Demi-God superheroes refers to race = 'Demi-God'",
+        "gold_schema_links": {
+            "titles": "COLUMN:[film].[title]",
+            "category": "TABLE:[category]",
+            "name": "COLUMN:[category].[name]"
+        },
+        "orig_gold_schema_links": {
+            "full name": "COLUMN:[superhero].[full_name]",
+            "superheroes": "TABLE:[superhero]",
+            "race": "COLUMN:[race].[race]"
+        },
+        "gold_value_links": {
+            "Horror": "[category].[name]"
+        },
+        "orig_gold_value_links": {
+            "Demi-God": "[race].[race]"
+        },
+        "orig_gold_sql": "SELECT T1.full_name FROM superhero AS T1 INNER JOIN race AS T2 ON T1.race_id = T2.id WHERE T2.race = 'Demi-God'",
+        "evidence_added": true,
+        "query": "SELECT T1.title FROM film AS T1 INNER JOIN film_category as T2 ON T1.film_id = T2.film_id INNER JOIN category AS T3 ON T2.category_id = T3.category_id WHERE T3.name = 'Horror'"
+    },
+    {
+        "idx": "bird_1184",
+        "db_id": "synthea",
+        "orig_db_id": "thrombosis_prediction",
+        "question": "For the patient whose birthday was 1929-04-08, what description did he/she have during the encounter on 1929-11-11? ",
+        "orig_question": "For the patient whose birthday was 1959/3/1, what symptoms did he/she have during the examination on 1993/9/27? ",
+        "orig_masked": "For the [T3] whose [C59] was [V2], what [C12] did he/she have during the [T1] on [V1]? ; [V1] is a value of the column [C7]; [V2] is a value of the column [C59]",
+        "evidence": "",
+        "orig_evidence": "",
+        "gold_schema_links": {
+            "encounter": "TABLE:[encounters]",
+            "description": "COLUMN:[encounters].[description]",
+            "birthday": "COLUMN:[patients].[birthdate]",
+            "patient": "TABLE:[patients]"
+        },
+        "orig_gold_schema_links": {
+            "examination": "TABLE:[examination]",
+            "symptoms": "COLUMN:[examination].[symptoms]",
+            "birthday": "COLUMN:[patient].[birthday]",
+            "patient": "TABLE:[patient]"
+        },
+        "gold_value_links": {
+            "1929-04-08": "[patients].[birthdate]",
+            "1929-11-11": "[encounters].[date]"
+        },
+        "orig_gold_value_links": {
+            "1959/3/1": "[patient].[birthday]",
+            "1993/9/27": "[examination].[examination date]"
+        },
+        "orig_gold_sql": "SELECT T2.Symptoms FROM Patient AS T1 INNER JOIN Examination AS T2 ON T1.ID = T2.ID WHERE T1.Birthday = '1959-03-01' AND T2.`Examination Date` = '1993-09-27'",
+        "evidence_added": true,
+        "query": "SELECT T2.description FROM patients as T1 INNER JOIN encounters AS T2 ON T1.patient = T2.patient WHERE T1.birthdate = '1929-04-08' AND T2.date = '1929-11-11'"
+    },
+    {
+        "idx": "bird_832",
+        "db_id": "olympics",
+        "orig_db_id": "superhero",
+        "question": "Name the tallest athlete. tallest athlete refers to MAX(height);",
+        "orig_question": "Name the tallest superhero. tallest superhero refers to MAX(height_cm);",
+        "orig_masked": "Name the [C23] [T9]. [C23] [T9] refers to MAX([C23]);",
+        "evidence": "tallest athlete refers to MAX(height);",
+        "orig_evidence": "tallest superhero refers to MAX(height_cm);",
+        "gold_schema_links": {
+            "athlete": "TABLE:[person]",
+            "height": "COLUMN:[person].[height]",
+            "tallest": "COLUMN:[person].[height]"
+        },
+        "orig_gold_schema_links": {
+            "superhero": "TABLE:[superhero]",
+            "height_cm": "COLUMN:[superhero].[height_cm]",
+            "tallest": "COLUMN:[superhero].[height_cm]"
+        },
+        "gold_value_links": {},
+        "orig_gold_value_links": {},
+        "orig_gold_sql": "SELECT superhero_name FROM superhero ORDER BY height_cm DESC LIMIT 1",
+        "evidence_added": true,
+        "query": "SELECT full_name FROM person ORDER BY height DESC LIMIT 1"
+    },
+    {
+        "idx": "bird_1228",
+        "db_id": "cars",
+        "orig_db_id": "thrombosis_prediction",
+        "question": "Provide list of vehicles and their price tag with horsepower greater than 50 of the normal range?  horsepower greater than 50 of the normal range refers to horsepower > 200;",
+        "orig_question": "Provide list of patients and their diagnosis with triglyceride (TG) index greater than 100 of the normal range?  triglyceride (TG) index greater than 100 of the normal range refers to TG > 300;",
+        "orig_masked": "Provide list of [T3] and their [C61] with [C52] greater than [C52]?  [C52] greater than [C52] refers to [C52] > [V1];; [V1] is a value of the column [C52]",
+        "evidence": "horsepower greater than 50 of the normal range refers to horsepower > 200;",
+        "orig_evidence": "triglyceride (TG) index greater than 100 of the normal range refers to TG > 300;",
+        "gold_schema_links": {
+            "vehicles": "TABLE:[data]",
+            "price tag": "COLUMN:[price].[price]",
+            "horsepower": "COLUMN:[data].[horsepower]",
+            "50 of the normal range": "COLUMN:[data].[horsepower]"
+        },
+        "orig_gold_schema_links": {
+            "patients": "TABLE:[patient]",
+            "diagnosis": "COLUMN:[patient].[diagnosis]",
+            "TG": "COLUMN:[laboratory].[tg]",
+            "100 of the normal range": "COLUMN:[laboratory].[tg]",
+            "triglyceride (TG) index": "COLUMN:[laboratory].[tg]"
+        },
+        "gold_value_links": {
+            "200": "[data].[horsepower]"
+        },
+        "orig_gold_value_links": {
+            "300": "[laboratory].[tg]"
+        },
+        "orig_gold_sql": "SELECT T1.ID, T1.Diagnosis FROM Patient AS T1 INNER JOIN Laboratory AS T2 ON T1.ID = T2.ID WHERE T2.TG > 300",
+        "evidence_added": true,
+        "note": "FIXED: Missing price column from SQL",
+        "query": "SELECT T1.ID, T2.price FROM data AS T1 INNER JOIN price AS T2 ON T1.ID = T2.ID WHERE T1.horsepower > 200"
+    },
+    {
+        "idx": "bird_1100",
+        "db_id": "european_football_2",
+        "question": "What is the highest overall rating received by Dorlan Pabon? Dorlan Pabon refers to T2.player_name = 'Dorlan Pabon'; highest overall rating refers to MAX(overall_rating)",
+        "evidence": "Dorlan Pabon refers to T2.player_name = 'Dorlan Pabon'; highest overall rating refers to MAX(overall_rating)",
+        "evidence_added": true,
+        "query": "SELECT MAX(t2.overall_rating) FROM Player AS t1 INNER JOIN Player_Attributes AS t2 ON t1.player_api_id = t2.player_api_id WHERE t1.player_name = 'Dorlan Pabon'",
+        "gold_value_links": {
+            "Dorlan Pabon": "[player].[player_name]"
+        },
+        "gold_schema_links": {
+            "overall_rating": "COLUMN:[player_attributes].[overall_rating]",
+            "overall rating": "COLUMN:[player_attributes].[overall_rating]",
+            "player_name": "COLUMN:[player].[player_name]"
+        }
+    },
+    {
+        "idx": "bird_1111",
+        "question": "State the result for \"Noble\" on 2010/02/25. \"Noble\" refers to last_name = 'Noble'; on 2010-02-25 refers to inspection_date = '2010-02-25'",
+        "db_id": "food_inspection_2",
+        "original_symbolic": "State the [C185] for \"[V2]\" on [V3]. \"[V2]\" refers to [C173] = '[V2]'; on [V3] refers to [C189] = '[V1]'; [V1] is a value of the column [C189]; [V2] is a value of the column [C173]; [V3] is a value of the column [C189]",
+        "original_question": "State the chance creation passing class for \"PEC Zwolle\" on 2013/9/20. \"PEC Zwolle\" refers to team_long_name = 'PEC Zwolle'; on 2013/9/20 refers to date = '2013-09-20 00:00:00'",
+        "original_db_id": "european_football_2",
+        "gold_schema_links": {
+            "result": "COLUMN:[inspection].[results]",
+            "last_name": "COLUMN:[employee].[last_name]",
+            "inspection_date": "COLUMN:[inspection].[inspection_date]"
+        },
+        "gold_value_links": {
+            "Noble": "[employee].[last_name]",
+            "2010-02-25": "[inspection].[inspection_date]",
+            "2010/02/25": "[inspection].[inspection_date]"
+        },
+        "query": "SELECT i.results FROM inspection AS i INNER JOIN employee e ON e.employee_id = i.employee_id WHERE i.inspection_date = '2010-02-25' AND e.last_name = 'Noble'"
+    },
+    {
+        "idx": "bird_1053",
+        "question": "List the episodes that has a rating of 8. Inidcate its title only. rating refers to rating; rating = '8'; title refers to title;",
+        "db_id": "law_episode",
+        "original_symbolic": "List the [T6] that has a [C185] of [V1]. Inidcate its [C174] only. [C185] refers to [C185]; [C185] = '[V1]'; [C174] refers to [C174];; [V1] is a value of the column [C185]",
+        "original_question": "List the football teams that has a chance creation passing class of Risky. Inidcate its short name only. chance creation passing class refers to chanceCreationPassingClass; chanceCreationPassingClass = 'Risky'; short name refers to team_short_name;",
+        "original_db_id": "european_football_2",
+        "gold_schema_links": {
+            "episodes": "TABLE:[episode]",
+            "rating": "COLUMN:[episode].[rating]",
+            "title": "COLUMN:[episode].[title]"
+        },
+        "gold_value_links": {
+            "8": "[episode].[rating]"
+        },
+        "query": "SELECT title FROM episode WHERE rating=8"
+    },
+    {
+        "idx": "bird_1159",
+        "db_id": "software_company",
+        "orig_db_id": "thrombosis_prediction",
+        "question": "For customers with education level lower than 2, list their age, sex and income. education level lower than 2 refers to educationnum < 2;",
+        "orig_question": "For patient with albumin level lower than 3.5, list their ID, sex and diagnosis. albumin level lower than 3.5 refers to ALB < 3.5;",
+        "orig_masked": "For [T3] with [C14] lower than [V1], list their [C63], [C64] and [C61]. [C14] lower than [V1] refers to [C14] < [V1];; [V1] is a value of the column [C14]",
+        "evidence": "education level lower than 2 refers to educationnum < 2;",
+        "orig_evidence": "albumin level lower than 3.5 refers to ALB < 3.5;",
+        "gold_schema_links": {
+            "customers": "TABLE:[customers]",
+            "education level": "COLUMN:[customers].[educationnum]",
+            "age": "COLUMN:[customers].[age]",
+            "sex": "COLUMN:[customers].[sex]",
+            "income": "COLUMN:[demog].[income_k]",
+            "educationnum": "COLUMN:[customers].[educationnum]"
+        },
+        "orig_gold_schema_links": {
+            "albumin level": "COLUMN:[laboratory].[alb]",
+            "diagnosis": "COLUMN:[patient].[diagnosis]",
+            "patient": "TABLE:[patient]",
+            "sex": "COLUMN:[patient].[sex]",
+            "alb": "COLUMN:[laboratory].[alb]",
+            "ID": "COLUMN:[patient].[id]"
+        },
+        "gold_value_links": {
+            "2": "[customers].[educationnum]"
+        },
+        "orig_gold_value_links": {
+            "3.5": "[laboratory].[alb]"
+        },
+        "orig_gold_sql": "SELECT DISTINCT T1.ID, T1.SEX, T1.Diagnosis FROM Patient AS T1 INNER JOIN Laboratory AS T2 ON T1.ID = T2.ID WHERE T2.ALB < 3.5",
+        "evidence_added": true,
+        "query": "SELECT DISTINCT T1.age, T1.sex, T2.income_k FROM customers AS T1 INNER JOIN demog AS T2 ON T1.geoid = T2.geoid WHERE T1.educationnum < 2"
+    },
+    {
+        "idx": "bird_1104",
+        "db_id": "food_inspection",
+        "orig_db_id": "european_football_2",
+        "question": "What was the score for Norman's Ice Cream and Freezes on 2014-09-08? Norman's Ice Cream and Freezes refers to name = 'Norman's Ice Cream and Freezes'; on 2014-09-08 refers to date = '2014-09-08 00:00:00'",
+        "orig_question": "What was the potiential for Francesco Parravicini on 2010/8/30? Francesco Parravicini refers to player_name = 'Francesco Parravicini'; on 2010/8/30 refers to date = '2010-08-30 00:00:00'",
+        "orig_masked": "What was the [C158] for [V1] on [V3]? [V1] refers to [C126] = '[V1]'; on [V3] refers to [C136] = '[V2]'; [V1] is a value of the column [C126]; [V2] is a value of the column [C136]; [V3] is a value of the column [C136]",
+        "evidence": "Norman's Ice Cream and Freezes refers to name = 'Norman's Ice Cream and Freezes'; on 2014-09-08 refers to date = '2014-09-08 00:00:00'",
+        "orig_evidence": "Francesco Parravicini refers to player_name = 'Francesco Parravicini'; on 2010/8/30 refers to date = '2010-08-30 00:00:00'",
+        "gold_schema_links": {
+            "name": "COLUMN:[businesses].[name]",
+            "score": "COLUMN:[inspections].[score]",
+            "date": "COLUMN:[inspections].[date]"
+        },
+        "orig_gold_schema_links": {
+            "player_name": "COLUMN:[player].[player_name]",
+            "potiential": "COLUMN:[player_attributes].[potential]",
+            "date": "COLUMN:[player_attributes].[date]"
+        },
+        "gold_value_links": {
+            "Norman's Ice Cream and Freezes": "[businesses].[name]",
+            "2014-09-08": "[inspections].[date]",
+            "2014-09-08 00:00:00": "[inspections].[date]"
+        },
+        "orig_gold_value_links": {
+            "Francesco Parravicini": "[player].[player_name]",
+            "2010/8/30": "[player_attributes].[date]",
+            "2010-08-30 00:00:00": "[player_attributes].[date]"
+        },
+        "orig_gold_sql": "SELECT t2.potential FROM Player AS t1 INNER JOIN Player_Attributes AS t2 ON t1.player_api_id = t2.player_api_id WHERE SUBSTR(t2.`date`, 1, 10) = '2010-08-30' AND t1.player_name = 'Francesco Parravicini'",
+        "evidence_added": true,
+        "query": "SELECT T1.score FROM inspections AS T1 INNER JOIN businesses AS T2 ON T1.business_id = T2.business_id WHERE T2.name = 'Norman''s Ice Cream and Freezes' AND T1.date = '2014-09-08'"
+    },
+    {
+        "idx": "bird_767",
+        "db_id": "olympics",
+        "orig_db_id": "superhero",
+        "question": "What is the average of competitors with no weight?  average = DIVIDE(COUNT(person.id), SUM(weight = 0)); no weight refers to weight WHERE person.weight = 0;",
+        "orig_question": "What is the average of superheroes with no skin colour?  average = DIVIDE(COUNT(superhero.id), SUM(skin_colour_id = 1)); no skin colour refers to skin_colour_id WHERE colour.id = 1;",
+        "orig_masked": "What is the average of [T9] with no [C27]?  average = DIVIDE(COUNT([T9].[C6]), SUM([C27] = [V1])); no [C27] refers to [C27] WHERE [C6] = [V1];; [V1] is a value of the column [C6]",
+        "evidence": "average = DIVIDE(COUNT(person.id), SUM(weight = 0)); no weight refers to weight WHERE person.weight = 0;",
+        "orig_evidence": "average = DIVIDE(COUNT(superhero.id), SUM(skin_colour_id = 1)); no skin colour refers to skin_colour_id WHERE colour.id = 1;",
+        "gold_schema_links": {
+            "competitors": "TABLE:[person]",
+            "weight": "COLUMN:[person].[weight]",
+            "person.id": "COLUMN:[person].[id]",
+            "person.weight": "COLUMN:[person].[weight]"
+        },
+        "orig_gold_schema_links": {
+            "superheroes": "TABLE:[superhero]",
+            "skin colour": "COLUMN:[superhero].[skin_colour_id]",
+            "superhero": "TABLE:[superhero]",
+            "skin_colour_id": "COLUMN:[superhero].[skin_colour_id]",
+            "colour.id": "COLUMN:[colour].[id]",
+            "superhero.id": "COLUMN:[superhero].[id]"
+        },
+        "gold_value_links": {
+            "0": "[person].[weight]"
+        },
+        "orig_gold_value_links": {
+            "1": "[colour].[id]"
+        },
+        "orig_gold_sql": "SELECT CAST(COUNT(*) AS REAL) / SUM(CASE WHEN T2.id = 1 THEN 1 ELSE 0 END) FROM superhero AS T1 INNER JOIN colour AS T2 ON T1.skin_colour_id = T2.id",
+        "evidence_added": true,
+        "query": "SELECT CAST(COUNT(*) AS REAL) / SUM(CASE WHEN weight = 0 THEN 1 ELSE 0 END) FROM person"
+    },
+    {
+        "idx": "bird_143",
+        "db_id": "food_inspection",
+        "orig_db_id": "financial",
+        "question": "What are the business names that have High Risk violations?  ",
+        "orig_question": "What are the accounts that have gold credit cards?  ",
+        "orig_masked": "What are the [C13] that have [V1] [T2]?  ; [V1] is a value of the column [C8]",
+        "evidence": "",
+        "orig_evidence": "",
+        "gold_schema_links": {
+            "business": "TABLE:[businesses]",
+            "names": "COLUMN:[businesses].[name]",
+            "violations": "TABLE:[violations]"
+        },
+        "orig_gold_schema_links": {
+            "accounts": "COLUMN:[disp].[account_id]",
+            "credit cards": "TABLE:[card]"
+        },
+        "gold_value_links": {
+            "High Risk": "[violations].[risk_category]"
+        },
+        "orig_gold_value_links": {
+            "gold": "[card].[type]"
+        },
+        "orig_gold_sql": "SELECT T2.account_id FROM disp AS T2  INNER JOIN card AS T1 ON T1.disp_id = T2.disp_id  WHERE T1.type = 'gold'",
+        "evidence_added": true,
+        "query": "SELECT DISTINCT T1.name FROM businesses as T1 INNER JOIN violations as T2 ON T1.business_id = T2.business_id WHERE T2.risk_category = 'High Risk'"
+    },
+    {
+        "idx": "bird_720",
+        "db_id": "olympics",
+        "orig_db_id": "superhero",
+        "question": "Please list the competitor ids of all the competitor events with over 5 medals.  5 medals refers to COUNT(medal_id) > 5",
+        "orig_question": "Please list the full names of all the superheroes with over 15 super powers.  15 super powers refers to COUNT(full_name) > 15",
+        "orig_masked": "Please list the [C20] of all the [T9] with over [V1] [C13].  [V1] [C13] refers to COUNT([C20]) > [V1]; [V1] is a value of the column [C13]",
+        "evidence": "5 medals refers to COUNT(medal_id) > 5",
+        "orig_evidence": "15 super powers refers to COUNT(full_name) > 15",
+        "gold_schema_links": {
+            "competitor ids": "COLUMN:[competitor_event].[competitor_id]",
+            "competitor events": "TABLE:[competitor_event]",
+            "medals": "COLUMN:[competitor_event].[medal_id]",
+            "competitor_id": "COLUMN:[competitor_event].[competitor_id]"
+        },
+        "orig_gold_schema_links": {
+            "full names": "COLUMN:[superhero].[full_name]",
+            "superheroes": "TABLE:[superhero]",
+            "super powers": "TABLE:[superpower]",
+            "full_name": "COLUMN:[superhero].[full_name]"
+        },
+        "gold_value_links": {
+            "5": "[competitor_event].[medal_id]"
+        },
+        "orig_gold_value_links": {
+            "15": "[hero_power].[power_id]"
+        },
+        "orig_gold_sql": "SELECT DISTINCT T1.full_name FROM superhero AS T1 INNER JOIN hero_power AS T2 ON T1.id = T2.hero_id GROUP BY T1.full_name HAVING COUNT(T2.power_id) > 15",
+        "evidence_added": true,
+        "query": "SELECT DISTINCT competitor_id FROM competitor_event GROUP BY competitor_id HAVING COUNT(medal_id) > 5"
+    },
+    {
+        "idx": "bird_1199",
+        "db_id": "synthea",
+        "orig_db_id": "thrombosis_prediction",
+        "question": "How many patients who underwent procedures in 2008 had values outside the normal range? underwent procedures in 2008 refers to YEAR(DATE) = '2008'; values within the normal range refers to observation.value > 30 and observation.value < 500",
+        "orig_question": "How many patients who underwent testing in 1997 had protein levels outside the normal range? underwent testing in 1997 refers to YEAR(DATE) = '1997'; protein levels within the normal range refers to tp > 6 and tp < 8.5",
+        "orig_masked": "How many [T2] who underwent [T2] in [V1] had [C14]? underwent [T2] in [V1] refers to YEAR(DATE) = '[V1]'; [C14] refers to [C14] > [V3] and [C14] < [V2]; [V1] is a value of the column [C23]; [V2] is a value of the column [C14]; [V3] is a value of the column [C14]",
+        "evidence": "underwent procedures in 2008 refers to YEAR(DATE) = '2008'; values within the normal range refers to observation.value > 30 and observation.value < 500",
+        "orig_evidence": "underwent testing in 1997 refers to YEAR(DATE) = '1997'; protein levels within the normal range refers to tp > 6 and tp < 8.5",
+        "gold_schema_links": {
+            "values outside the normal range": "COLUMN:[observations].[value]",
+            "values within the normal range": "COLUMN:[observations].[value]",
+            "observation.value": "COLUMN:[observations].[value]",
+            "patients": "TABLE:[patients]",
+            "procedures": "TABLE:[procedures]"
+        },
+        "orig_gold_schema_links": {
+            "protein levels outside the normal range": "COLUMN:[laboratory].[alb]",
+            "protein levels within the normal range": "COLUMN:[laboratory].[alb]",
+            "tp": "COLUMN:[laboratory].[alb]",
+            "patients": "TABLE:[laboratory]",
+            "testing": "TABLE:[laboratory]"
+        },
+        "gold_value_links": {
+            "2008": "[procedures].[date]",
+            "30": "[observations].[value]",
+            "500": "[observations].[value]"
+        },
+        "orig_gold_value_links": {
+            "1997": "[laboratory].[date]",
+            "6": "[laboratory].[alb]",
+            "8.5": "[laboratory].[alb]"
+        },
+        "orig_gold_sql": "SELECT COUNT(ID) FROM Laboratory WHERE (ALB <= 6.0 OR ALB >= 8.5) AND STRFTIME('%Y', Date) = '1997'",
+        "evidence_added": true,
+        "query": "SELECT COUNT(T1.patient) FROM patients as T1 INNER JOIN procedures as T2 ON T1.patient = T2.patient INNER JOIN observations as T3 ON T1.patient = T3.patient WHERE (T3.value <= 30 OR T3.VALUE >= 500) AND STRFTIME('%Y', T2.Date) = '2008'"
+    },
+    {
+        "idx": "bird_122",
+        "db_id": "chicago_crime",
+        "orig_db_id": "financial",
+        "question": "State the district name and community area name for crime report number '23757'.  district_name, community_area_name contains the information about district name and community area name respectively.",
+        "orig_question": "State the district and region for loan ID '4990'.  A2, A3 contains the information about district and region respectively.",
+        "orig_masked": "State the [C24] and [C25] for [C37] '[V1]'.  [C24], [C25] contains the information about [C24] and [C25] respectively.; [V1] is a value of the column [C37]",
+        "evidence": "district_name, community_area_name contains the information about district name and community area name respectively.",
+        "orig_evidence": "A2, A3 contains the information about district and region respectively.",
+        "gold_schema_links": {
+            "district name": "COLUMN:[district].[district_name]",
+            "community area name": "COLUMN:[community_area].[community_area_name]",
+            "crime report number": "COLUMN:[crime].[report_no]",
+            "district_name": "COLUMN:[district].[district_name]",
+            "community_area_name": "COLUMN:[community_area].[community_area_name]"
+        },
+        "orig_gold_schema_links": {
+            "district": "COLUMN:[district].[a2]",
+            "region": "COLUMN:[district].[a3]",
+            "loan ID": "COLUMN:[loan].[loan_id]",
+            "A2": "COLUMN:[district].[a2]",
+            "A3": "COLUMN:[district].[a3]"
+        },
+        "gold_value_links": {
+            "23757": "[crime].[report_no]"
+        },
+        "orig_gold_value_links": {
+            "4990": "[loan].[loan_id]"
+        },
+        "orig_gold_sql": "SELECT T2.A2, T2.A3 FROM account AS T1 INNER JOIN district AS T2 ON T1.district_id = T2.district_id INNER JOIN loan AS T3 ON T1.account_id = T3.account_id WHERE T3.loan_id = 4990",
+        "evidence_added": true,
+        "query": "SELECT T2.district_name, T3.community_area_name FROM Crime as T1 INNER JOIN District AS T2 ON T1.district_no = T2.district_no INNER JOIN Community_Area AS T3 ON T1.community_area_no = T3.community_area_no WHERE T1.report_no = 23757"
+    },
+    {
+        "idx": "bird_156",
+        "db_id": "law_episode",
+        "orig_db_id": "financial",
+        "question": "Who is the technical advisor of the episode with the largest episode votes?  ",
+        "orig_question": "Who is the owner of the account with the largest loan amount?  ",
+        "orig_masked": "Who is the [V1] of the [T1] with the largest [C34]?  ; [V1] is a value of the column [C16]",
+        "evidence": "",
+        "orig_evidence": "",
+        "gold_schema_links": {
+            "episode": "TABLE:[episode]",
+            "votes": "COLUMN:[episode].[votes]"
+        },
+        "orig_gold_schema_links": {
+            "account": "TABLE:[account]",
+            "loan": "TABLE:[loan]",
+            "amount": "COLUMN:[loan].[amount]"
+        },
+        "gold_value_links": {
+            "technical advisor": "[credit].[role]"
+        },
+        "orig_gold_value_links": {
+            "owner": "[disp].[type]"
+        },
+        "orig_gold_sql": "SELECT T1.client_id FROM disp AS T1 INNER JOIN account AS T3 ON T1.account_id = T3.account_id INNER JOIN loan AS T2 ON T3.account_id = T2.account_id WHERE T1.type = 'OWNER' ORDER BY T2.amount DESC LIMIT 1",
+        "evidence_added": true,
+        "query": "SELECT T1.name FROM Person as T1 INNER JOIN Credit as T2 ON T1.person_id = T2.person_id INNER JOIN Episode as T3 ON T3.episode_id = T2.episode_id WHERE T2.role = 'technical advisor' ORDER BY T3.votes DESC LIMIT 1"
+    },
+    {
+        "idx": "bird_801",
+        "db_id": "olympics",
+        "orig_db_id": "superhero",
+        "question": "Find the ratio between USA athletes and France athletes.  ratio = DIVIDE(SUM(noc_region.id = 217) / SUM(noc_region.id = 70)); USA athletes refers to region_name = 'USA'; France athletes refers to region_name = 'France';",
+        "orig_question": "Find the ratio between male superheroes and female superheroes.  ratio = DIVIDE(SUM(gender_id = 1) / SUM(gender_id = 2)); male superheroes refers to gender = 'Female'; female superheroes refers to gender = 'Male';",
+        "orig_masked": "Find the ratio between [V2] [T9] and [V1] [T9].  ratio = DIVIDE(SUM([C21] = [V3]) / SUM([C21] = [V4])); [V2] [T9] refers to [C7] = '[V1]'; [V1] [T9] refers to [C7] = '[V2]';; [V1] is a value of the column [C7]; [V2] is a value of the column [C7]; [V3] is a value of the column [C21]; [V4] is a value of the column [C21]",
+        "evidence": "ratio = DIVIDE(SUM(noc_region.id = 217) / SUM(noc_region.id = 70)); USA athletes refers to region_name = 'USA'; France athletes refers to region_name = 'France';",
+        "orig_evidence": "ratio = DIVIDE(SUM(gender_id = 1) / SUM(gender_id = 2)); male superheroes refers to gender = 'Female'; female superheroes refers to gender = 'Male';",
+        "gold_schema_links": {
+            "athletes": "TABLE:[person]",
+            "noc_region.id": "COLUMN:[noc_region].[id]",
+            "region_name": "COLUMN:[noc_region].[region_name]"
+        },
+        "orig_gold_schema_links": {
+            "superheroes": "TABLE:[superhero]",
+            "gender_id": "COLUMN:[superhero].[gender_id]",
+            "gender": "COLUMN:[gender].[gender]"
+        },
+        "gold_value_links": {
+            "USA": "[noc_region].[region_name]",
+            "France": "[noc_region].[region_name]",
+            "217": "[noc_region].[id]",
+            "70": "[noc_region].[id]"
+        },
+        "orig_gold_value_links": {
+            "Male": "[gender].[gender]",
+            "Female": "[gender].[gender]",
+            "1": "[superhero].[gender_id]",
+            "2": "[superhero].[gender_id]"
+        },
+        "orig_gold_sql": "SELECT CAST(COUNT(CASE WHEN T2.gender = 'Male' THEN T1.id ELSE NULL END) AS REAL) / COUNT(CASE WHEN T2.gender = 'Female' THEN T1.id ELSE NULL END) FROM superhero AS T1 INNER JOIN gender AS T2 ON T1.gender_id = T2.id",
+        "evidence_added": true,
+        "query": "SELECT CAST(COUNT(CASE WHEN T3.region_name = 'USA' THEN T1.id ELSE NULL END) AS REAL) / COUNT(CASE WHEN T3.region_name = 'France' THEN T1.id ELSE NULL END) FROM person AS T1 INNER JOIN person_region AS T2 ON T1.id = T2.person_id INNER JOIN noc_region as T3 ON T2.region_id = T3.id"
+    },
+    {
+        "idx": "bird_168",
+        "db_id": "financial",
+        "question": "What percentage of clients who opened their accounts in the district with an average salary of over 10000 are women? Female refers to gender = 'F'; Woman and female are closed; Average salary can be found in A11",
+        "evidence": "Female refers to gender = 'F'; Woman and female are closed; Average salary can be found in A11",
+        "evidence_added": true,
+        "query": "SELECT CAST(SUM(T2.gender = 'F') AS REAL) * 100 / COUNT(T2.client_id) FROM district AS T1 INNER JOIN client AS T2 ON T1.district_id = T2.district_id WHERE T1.A11 > 10000",
+        "gold_value_links": {
+            "10000": "[district].[a11]",
+            "F": "[client].[gender]"
+        },
+        "gold_schema_links": {
+            "average salary": "COLUMN:[district].[a11]",
+            "district": "TABLE:[district]",
+            "accounts": "COLUMN:[client].[client_id]",
+            "clients": "TABLE:[client]",
+            "opened": "TABLE:[client]",
+            "gender": "COLUMN:[client].[gender]",
+            "female": "COLUMN:[client].[gender]",
+            "woman": "COLUMN:[client].[gender]",
+            "women": "COLUMN:[client].[gender]",
+            "A11": "COLUMN:[district].[a11]"
+        }
+    },
+    {
+        "idx": "bird_1043",
+        "db_id": "movie_3",
+        "orig_db_id": "european_football_2",
+        "question": "What is the genre name of the film ACE GOLDFINGER? genre name of the film refers to category.name; ACE GOLDFINGER refers to title = 'ACE GOLDFINGER';",
+        "orig_question": "What is the short name of the football team Queens Park Rangers? short name of the football team refers to team_short_name; Queens Park Rangers refers to team_long_name = 'Queens Park Rangers';",
+        "orig_masked": "What is the [C174] of the [T6] [V1]? [C174] of the [T6] refers to [C174]; [V1] refers to [C173] = '[V1]';; [V1] is a value of the column [C173]",
+        "evidence": "genre name of the film refers to category.name; ACE GOLDFINGER refers to title = 'ACE GOLDFINGER';",
+        "orig_evidence": "short name of the football team refers to team_short_name; Queens Park Rangers refers to team_long_name = 'Queens Park Rangers';",
+        "gold_schema_links": {
+            "genre name": "COLUMN:[category].[name]",
+            "film": "TABLE:[film]",
+            "category.name": "COLUMN:[category].[name]",
+            "title": "COLUMN:[film].[title]"
+        },
+        "orig_gold_schema_links": {
+            "short name": "COLUMN:[team].[team_short_name]",
+            "football team": "TABLE:[team]",
+            "team_short_name": "COLUMN:[team].[team_short_name]",
+            "team_long_name": "COLUMN:[team].[team_long_name]"
+        },
+        "gold_value_links": {
+            "ACE GOLDFINGER": "[film].[title]"
+        },
+        "orig_gold_value_links": {
+            "Queens Park Rangers": "[team].[team_long_name]"
+        },
+        "orig_gold_sql": "SELECT team_short_name FROM Team WHERE team_long_name = 'Queens Park Rangers'",
+        "evidence_added": true,
+        "query": "SELECT T3.name FROM film AS T1 INNER JOIN film_category AS T2 ON T1.film_id = T2.film_id INNER JOIN category AS T3 ON T2.category_id = T3.category_id WHERE T1.title = 'ACE GOLDFINGER'"
+    },
+    {
+        "idx": "bird_845",
+        "db_id": "simpson_episodes",
+        "orig_db_id": "superhero",
+        "question": "List the birth place of characters with height greater than 80% of the average height of all characters.  birth place of characters refers to birth_place; height greater than 80% of the average height of all characters = height_meters > MULTIPLY(AVG(height_meters), 0.8);",
+        "orig_question": "List the power of superheroes with height greater than 80% of the average height of all superheroes.  power of superheroes refers to power_name; height greater than 80% of the average height of all superheroes = height_cm > MULTIPLY(AVG(height_cm), 0.8);",
+        "orig_masked": "List the [T10] of [T9] with [C23] greater than [V1] of the average [C23] of all [T9].  [T10] of [T9] refers to [C31]; [C23] greater than [V1] of the average [C23] of all [T9] = [C23] > MULTIPLY(AVG([C23]), 0.8);; [V1] is a value of the column [C23]",
+        "evidence": "birth place of characters refers to birth_place; height greater than 80% of the average height of all characters = height_meters > MULTIPLY(AVG(height_meters), 0.8);",
+        "orig_evidence": "power of superheroes refers to power_name; height greater than 80% of the average height of all superheroes = height_cm > MULTIPLY(AVG(height_cm), 0.8);",
+        "gold_schema_links": {
+            "birth place": "COLUMN:[person].[birth_place]",
+            "characters": "TABLE:[person]",
+            "height": "COLUMN:[person].[height_meters]",
+            "birth_place": "COLUMN:[person].[birth_place]",
+            "height_meters": "COLUMN:[person].[height_meters]"
+        },
+        "orig_gold_schema_links": {
+            "power": "TABLE:[superpower]",
+            "superheroes": "TABLE:[superhero]",
+            "height": "COLUMN:[superhero].[height_cm]",
+            "power_name": "COLUMN:[superpower].[power_name]",
+            "height_cm": "COLUMN:[superhero].[height_cm]"
+        },
+        "gold_value_links": {},
+        "orig_gold_value_links": {},
+        "orig_gold_sql": "SELECT T3.power_name FROM superhero AS T1 INNER JOIN hero_power AS T2 ON T1.id = T2.hero_id INNER JOIN superpower AS T3 ON T2.power_id = T3.id WHERE (T1.height_cm * 100) > ((SELECT AVG(height_cm) FROM superhero ) * 80)",
+        "evidence_added": true,
+        "query": "SELECT DISTINCT birth_place FROM person WHERE height_meters * 100 > ( SELECT AVG(height_meters) FROM person ) * 80"
+    },
+    {
+        "idx": "bird_1081",
+        "db_id": "european_football_1",
+        "orig_db_id": "european_football_2",
+        "question": "Which country is the EFL League One from? EFL League One refers to divisions.name = 'EFL League One';",
+        "orig_question": "Which country is the Belgium Jupiler League from? Belgium Jupiler League refers to League.name = 'Belgium Jupiler League';",
+        "orig_masked": "Which [C2] is the [V1] from? [V1] refers to [C5] = '[V1]';; [V1] is a value of the column [C5]",
+        "evidence": "EFL League One refers to divisions.name = 'EFL League One';",
+        "orig_evidence": "Belgium Jupiler League refers to League.name = 'Belgium Jupiler League';",
+        "gold_schema_links": {
+            "country": "COLUMN:[divisions].[country]",
+            "divisions.name": "COLUMN:[divisions].[name]"
+        },
+        "orig_gold_schema_links": {
+            "country": "TABLE:[country]",
+            "League.name": "COLUMN:[league].[name]"
+        },
+        "gold_value_links": {
+            "EFL League One": "[divisions].[name]"
+        },
+        "orig_gold_value_links": {
+            "Belgium Jupiler League": "[league].[name]"
+        },
+        "orig_gold_sql": "SELECT t1.name FROM Country AS t1 INNER JOIN League AS t2 ON t1.id = t2.country_id WHERE t2.name = 'Belgium Jupiler League'",
+        "evidence_added": true,
+        "query": "SELECT country FROM divisions WHERE name = 'EFL League One'"
+    },
+    {
+        "idx": "bird_1222",
+        "db_id": "thrombosis_prediction",
+        "question": "How many male patients are are with creatinine index out of the normal range? creatinine (CRE) out of the normal range refers to CRE > = 1.5; Male refers to Sex = 'M'",
+        "evidence": "creatinine (CRE) out of the normal range refers to CRE > = 1.5; Male refers to Sex = 'M'",
+        "evidence_added": true,
+        "query": "SELECT COUNT(T1.ID) FROM Patient AS T1 INNER JOIN Laboratory AS T2 ON T1.ID = T2.ID WHERE T2.CRE >= 1.5 AND T1.SEX = 'M'",
+        "gold_value_links": {
+            "1.5": "[laboratory].[cre]",
+            "M": "[patient].[sex]"
+        },
+        "gold_schema_links": {
+            "creatinine (CRE) out of the normal range": "COLUMN:[laboratory].[cre]",
+            "creatinine index out of the normal range": "COLUMN:[laboratory].[cre]",
+            "patients": "TABLE:[patient]",
+            "CRE": "COLUMN:[laboratory].[cre]",
+            "Sex": "COLUMN:[patient].[sex]"
+        }
+    },
+    {
+        "idx": "bird_1095",
+        "db_id": "movielens",
+        "orig_db_id": "european_football_2",
+        "question": "How much is the average rating of the USA movies? USA refers to country = 'USA'; average rating refers to\u00a0 AVG(rating)",
+        "orig_question": "How much is the average build up play speed of the Heart of Midlothian team? Heart of Midlothian refers to team_long_name = 'Heart of Midlothian'; average build up play speed refers to\u00a0 AVG(buildUpPlaySpeed)",
+        "orig_masked": "How much is the average [C180] of the [V1] [T6]? [V1] refers to [C173] = '[V1]'; average [C180] refers to\u00a0 AVG([C180]); [V1] is a value of the column [C173]",
+        "evidence": "USA refers to country = 'USA'; average rating refers to\u00a0 AVG(rating)",
+        "orig_evidence": "Heart of Midlothian refers to team_long_name = 'Heart of Midlothian'; average build up play speed refers to\u00a0 AVG(buildUpPlaySpeed)",
+        "gold_schema_links": {
+            "rating": "COLUMN:[u2base].[rating]",
+            "country": "COLUMN:[movies].[country]",
+            "movies": "TABLE:[movies]"
+        },
+        "orig_gold_schema_links": {
+            "build up play speed": "COLUMN:[team_attributes].[buildupplayspeed]",
+            "team_long_name": "COLUMN:[team].[team_long_name]",
+            "team": "TABLE:[team]",
+            "buildUpPlaySpeed": "COLUMN:[team_attributes].[buildupplayspeed]"
+        },
+        "gold_value_links": {
+            "USA": "[movies].[country]"
+        },
+        "orig_gold_value_links": {
+            "Heart of Midlothian": "[team].[team_long_name]"
+        },
+        "orig_gold_sql": "SELECT CAST(SUM(t2.buildUpPlaySpeed) AS REAL) / COUNT(t2.id) FROM Team AS t1 INNER JOIN Team_Attributes AS t2 ON t1.team_api_id = t2.team_api_id WHERE t1.team_long_name = 'Heart of Midlothian'",
+        "evidence_added": true,
+        "query": "SELECT Avg(T1.rating) FROM u2base as T1 INNER JOIN movies as T2 ON T1.movieid = T2.movieid WHERE T2.country = 'USA'"
+    },
+    {
+        "idx": "bird_94",
+        "db_id": "movie",
+        "orig_db_id": "financial",
+        "question": "List out the actor ID of woman actors who are oldest and has lowest height, calculate the gap between this lowest height with the highest height?  woman means gender = 'Female'; \"Height (Inches)\" refers to height; Gap = highest height - lowest height; If the person A's birthdate > B's birthdate, it means that person B is order than person A.",
+        "orig_question": "List out the account numbers of female clients who are oldest and has lowest average salary, calculate the gap between this lowest average salary with the highest average salary?  Female means gender = 'F'; A11 refers to average salary; Gap = highest average salary - lowest average salary; If the person A's birthdate > B's birthdate, it means that person B is order than person A.",
+        "orig_masked": "List out the [C1] of [C12] [T3] who are [C9] and has lowest [C18], calculate the gap between this lowest [C18] with the highest [C18]?  [C12] means [C12] = '[V1]'; [C18] refers to [C18]; Gap = highest [C18] - lowest [C18]; If the [T3] A's [C9] > B's [C9], it means that [T3] B is order than [T3] A.; [V1] is a value of the column [C12]",
+        "evidence": "woman means gender = 'Female'; \"Height (Inches)\" refers to height; Gap = highest height - lowest height; If the person A's birthdate > B's birthdate, it means that person B is order than person A.",
+        "orig_evidence": "Female means gender = 'F'; A11 refers to average salary; Gap = highest average salary - lowest average salary; If the person A's birthdate > B's birthdate, it means that person B is order than person A.",
+        "gold_schema_links": {
+            "actor ID": "COLUMN:[actor].[actorid]",
+            "woman": "COLUMN:[actor].[gender]",
+            "actors": "TABLE:[actor]",
+            "oldest": "COLUMN:[actor].[date of birth]",
+            "height": "COLUMN:[actor].[height (inches)]",
+            "gender": "COLUMN:[actor].[gender]",
+            "birthdate": "COLUMN:[actor].[date of birth]",
+            "person": "TABLE:[actor]",
+            "\"Height (Inches)\"": "COLUMN:[actor].[height (inches)]"
+        },
+        "orig_gold_schema_links": {
+            "account numbers": "COLUMN:[account].[account_id]",
+            "female": "COLUMN:[client].[gender]",
+            "clients": "TABLE:[client]",
+            "oldest": "COLUMN:[client].[birth_date]",
+            "average salary": "COLUMN:[district].[a11]",
+            "gender": "COLUMN:[client].[gender]",
+            "A11": "COLUMN:[district].[a11]",
+            "birthdate": "COLUMN:[client].[birth_date]",
+            "person": "TABLE:[client]"
+        },
+        "gold_value_links": {
+            "Female": "[actor].[gender]"
+        },
+        "orig_gold_value_links": {
+            "F": "[client].[gender]"
+        },
+        "orig_gold_sql": "SELECT T1.account_id , ( SELECT MAX(A11) - MIN(A11) FROM district ) FROM account AS T1 INNER JOIN district AS T2 ON T1.district_id = T2.district_id INNER JOIN disp AS T3 ON T1.account_id = T3.account_id INNER JOIN client AS T4 ON T3.client_id = T4.client_id WHERE T2.district_id = ( SELECT district_id FROM client WHERE gender = 'F' ORDER BY birth_date ASC LIMIT 1 ) ORDER BY T2.A11 DESC LIMIT 1",
+        "evidence_added": true,
+        "query": "SELECT ActorID, (SELECT MAX(\"Height (Inches)\") FROM actor) - \"Height (Inches)\" FROM (SELECT ActorID, \"Height (Inches)\" from actor WHERE Gender = 'Female' AND \"Date of Birth\" IS NOT NULL AND \"Height (Inches)\" IS NOT NULL  ORDER BY \"Date of Birth\" ASC LIMIT 1) ORDER BY \"Height (Inches)\" DESC"
+    },
+    {
+        "idx": "bird_1196",
+        "db_id": "software_company",
+        "orig_db_id": "thrombosis_prediction",
+        "question": "What is the most common marital status of customers with farming or fishing occupation? the most common marital status refers to MAX(marital_status); 'farming or fishing' refers to occupation",
+        "orig_question": "What is the most common sign of patients with SLE disease? the most common sign refers to MAX(symptoms); 'SLE' refers to diagnosis",
+        "orig_masked": "What is the most common [C12] of [T1] with [V1] [C6]? the most common [C12] refers to MAX([C12]); '[V1]' refers to [C6]; [V1] is a value of the column [C6]",
+        "evidence": "the most common marital status refers to MAX(marital_status); 'farming or fishing' refers to occupation",
+        "orig_evidence": "the most common sign refers to MAX(symptoms); 'SLE' refers to diagnosis",
+        "gold_schema_links": {
+            "customers": "TABLE:[customers]",
+            "marital status": "COLUMN:[customers].[marital_status]",
+            "occupation": "COLUMN:[customers].[occupation]",
+            "marital_status": "COLUMN:[customers].[marital_status]"
+        },
+        "orig_gold_schema_links": {
+            "diagnosis": "COLUMN:[examination].[diagnosis]",
+            "symptoms": "COLUMN:[examination].[symptoms]",
+            "patients": "TABLE:[patient]",
+            "disease": "COLUMN:[examination].[diagnosis]",
+            "sign": "COLUMN:[examination].[symptoms]"
+        },
+        "gold_value_links": {
+            "farming or fishing": "[customers].[occupation]"
+        },
+        "orig_gold_value_links": {
+            "SLE": "[examination].[diagnosis]"
+        },
+        "orig_gold_sql": "SELECT Symptoms FROM Examination WHERE Diagnosis = 'SLE' GROUP BY Symptoms ORDER BY COUNT(Symptoms) DESC LIMIT 1",
+        "evidence_added": true,
+        "note": "Evidence suggest using Max, but query uses count. Although original has the same error, we should fix the query to match the question and its evidence.",
+        "query": "SELECT T1.marital_status FROM customers AS T1 WHERE T1.occupation = 'Farming-fishing' GROUP BY T1.marital_status ORDER BY COUNT(T1.marital_status) DESC LIMIT 1"
+    },
+    {
+        "idx": "bird_167",
+        "db_id": "movie",
+        "orig_db_id": "financial",
+        "question": "List all the actors' IDs whose Horror movies were released after 2004. After 2004 means Release Date > = '2005-01-01",
+        "orig_question": "List all the clients' IDs whose junior credit cards were issued after 1996. After 1996 means date > = '1997-01-01",
+        "orig_masked": "List all the [C14] whose [V2] [T2] were [C7] [C7]. [C7] means [C7] > = '[V1]; [V1] is a value of the column [C7]; [V2] is a value of the column [C8]",
+        "evidence": "After 2004 means Release Date > = '2005-01-01",
+        "orig_evidence": "After 1996 means date > = '1997-01-01",
+        "gold_schema_links": {
+            "movies": "TABLE:[movie]",
+            "actors' IDs": "COLUMN:[actor].[actorid]",
+            "released": "COLUMN:[movie].[release date]",
+            "Release Date": "COLUMN:[movie].[release date]",
+            "after 2004": "COLUMN:[movie].[release date]"
+        },
+        "orig_gold_schema_links": {
+            "credit cards": "TABLE:[card]",
+            "clients' IDs": "COLUMN:[disp].[client_id]",
+            "issued": "COLUMN:[card].[issued]",
+            "date": "COLUMN:[card].[issued]",
+            "after 1996": "COLUMN:[card].[issued]"
+        },
+        "gold_value_links": {
+            "Horror": "[movie].[genre]",
+            "2005-01-01": "[movie].[release date]"
+        },
+        "orig_gold_value_links": {
+            "junior": "[card].[type]",
+            "1997-01-01": "[card].[issued]"
+        },
+        "orig_gold_sql": "SELECT T2.client_id FROM card AS T1 INNER JOIN disp AS T2 ON T1.disp_id = T2.disp_id WHERE T1.type = 'junior' AND T1.issued >= '1997-01-01'",
+        "evidence_added": true,
+        "query": "SELECT T1.actorID from actor AS T1 INNER JOIN characters as T2 ON T1.actorID = T2.actorID INNER JOIN movie as T3 ON T2.movieID = T3.movieID WHERE T3.Genre = 'Horror' AND T3.\"Release Date\" >= '2005-01-01'"
+    },
+    {
+        "idx": "bird_1140",
+        "db_id": "european_football_2",
+        "question": "What are Alexis Blin's sprint speed, agility, and acceleration scores? Alexis Blin's refers to player_name = 'Alexis Blin'",
+        "evidence": "Alexis Blin's refers to player_name = 'Alexis Blin'",
+        "evidence_added": true,
+        "query": "SELECT sprint_speed, agility, acceleration FROM Player_Attributes WHERE player_api_id IN ( SELECT player_api_id FROM Player WHERE player_name = 'Alexis Blin' )",
+        "gold_value_links": {
+            "Alexis Blin": "[player].[player_name]"
+        },
+        "gold_schema_links": {
+            "sprint speed": "COLUMN:[player_attributes].[sprint_speed]",
+            "acceleration": "COLUMN:[player_attributes].[acceleration]",
+            "player_name": "COLUMN:[player].[player_name]",
+            "agility": "COLUMN:[player_attributes].[agility]",
+            "scores": "TABLE:[player_attributes]"
+        }
+    },
+    {
+        "idx": "bird_1123",
+        "db_id": "food_inspection",
+        "orig_db_id": "european_football_2",
+        "question": "What is the name of businesses with the highest score? highest score refers to MAX(score)",
+        "orig_question": "What is the name of players with the highest potential? highest potential refers to MAX(potential)",
+        "orig_masked": "What is the name of [T4] with the highest [C158]? highest [C158] refers to MAX([C158])",
+        "evidence": "highest score refers to MAX(score)",
+        "orig_evidence": "highest potential refers to MAX(potential)",
+        "gold_schema_links": {
+            "businesses": "TABLE:[businesses]",
+            "score": "COLUMN:[inspections].[score]"
+        },
+        "orig_gold_schema_links": {
+            "potential": "COLUMN:[player_attributes].[potential]",
+            "players": "TABLE:[player]"
+        },
+        "gold_value_links": {},
+        "orig_gold_value_links": {},
+        "orig_gold_sql": "SELECT DISTINCT t1.player_name FROM Player AS t1 INNER JOIN Player_Attributes AS t2 ON t1.player_api_id = t2.player_api_id ORDER BY t2.potential DESC LIMIT 1",
+        "evidence_added": true,
+        "query": "SELECT DISTINCT T1.name FROM businesses as T1 INNER JOIN inspections as T2 ON T1.business_id = T2.business_id WHERE T2.score = (SELECT MAX(score) FROM inspections)"
+    },
+    {
+        "idx": "bird_90",
+        "db_id": "food_inspection_2",
+        "orig_db_id": "financial",
+        "question": "How many establishments who have inspections in CHICAGO are eligible for fines?  violation.fine contains the data of fines",
+        "orig_question": "How many accounts who have region in Prague are eligible for loans?  A3 contains the data of region",
+        "orig_masked": "How many [T1] who have [T5] in [V1] are eligible for [T6]?  [C25] contains the data of [T5]; [V1] is a value of the column [C25]",
+        "evidence": "violation.fine contains the data of fines",
+        "orig_evidence": "A3 contains the data of region",
+        "gold_schema_links": {
+            "establishments": "TABLE:[establishment]",
+            "inspections": "TABLE:[inspection]",
+            "fines": "COLUMN:[violation].[fine]",
+            "violation.fine": "COLUMN:[violation].[fine]"
+        },
+        "orig_gold_schema_links": {
+            "accounts": "TABLE:[account]",
+            "region": "TABLE:[district]",
+            "loans": "TABLE:[loan]",
+            "A3": "COLUMN:[district].[a3]"
+        },
+        "gold_value_links": {
+            "CHICAGO": "[establishment].[city]"
+        },
+        "orig_gold_value_links": {
+            "Prague": "[district].[a3]"
+        },
+        "orig_gold_sql": "SELECT COUNT(T1.account_id) FROM account AS T1 INNER JOIN loan AS T2 ON T1.account_id = T2.account_id INNER JOIN district AS T3 ON T1.district_id = T3.district_id WHERE T3.A3 = 'Prague'",
+        "evidence_added": true,
+        "note": "REVIEWED: This one was very tricky because of the 'eligible' token. This was the best I could come up with",
+        "query": "SELECT COUNT(DISTINCT T1.license_no) FROM establishment AS T1 INNER JOIN inspection AS T2 ON T1.license_no = T2.license_no INNER JOIN violation AS T3 ON T2.inspection_id = T3.inspection_id WHERE T3.fine > 0 AND T1.city = 'CHICAGO'"
+    },
+    {
+        "idx": "bird_1060",
+        "db_id": "movie",
+        "orig_db_id": "european_football_2",
+        "question": "How many actors were born after 1980? born after 1980 refers to strftime('%Y', Date of Birth) = '1980';",
+        "orig_question": "How many players were born after 1990? born after 1990 refers to strftime('%Y', birthday) = '1990';",
+        "orig_masked": "How many [T4] were [C121] after [V1]? [C121] after [V1] refers to strftime('%Y', [C121]) = '[V1]';; [V1] is a value of the column [C121]",
+        "evidence": "born after 1980 refers to strftime('%Y', Date of Birth) = '1980';",
+        "orig_evidence": "born after 1990 refers to strftime('%Y', birthday) = '1990';",
+        "gold_schema_links": {
+            "actors": "TABLE:[actor]",
+            "born": "COLUMN:[actor].[date of birth]",
+            "Date of Birth": "COLUMN:[actor].[date of birth]"
+        },
+        "orig_gold_schema_links": {
+            "players": "TABLE:[player]",
+            "born": "COLUMN:[player].[birthday]",
+            "birthday": "COLUMN:[player].[birthday]"
+        },
+        "gold_value_links": {
+            "1980": "[actor].[date of birth]"
+        },
+        "orig_gold_value_links": {
+            "1990": "[player].[birthday]"
+        },
+        "orig_gold_sql": "SELECT COUNT(id) FROM Player WHERE STRFTIME('%Y', birthday) > '1990'",
+        "evidence_added": true,
+        "note": "REVIEWED: Evidence for the original question is pretty misleading.",
+        "query": "SELECT COUNT(DISTINCT ActorID) FROM actor WHERE STRFTIME('%Y', \"Date of Birth\") > '1980'"
+    },
+    {
+        "idx": "bird_793",
+        "db_id": "superhero",
+        "question": "Among the superheroes with the race of god/eternal, how many of them are male  race \"god/eternal\" refers to race_id = 21; male refers to gender.id = 1",
+        "evidence": "race \"god/eternal\" refers to race_id = 21; male refers to gender.id = 1",
+        "evidence_added": true,
+        "query": "SELECT COUNT(*) FROM superhero AS T1 INNER JOIN race AS T2 ON T1.race_id = T2.id INNER JOIN gender AS T3 ON T3.id = T1.gender_id WHERE T1.race_id = 21 AND T1.gender_id = 1",
+        "gold_value_links": {
+            "21": "[superhero].[race_id]",
+            "1": "[superhero].[gender_id]",
+            "god/eternal": "[race].[race]",
+            "male": "[superhero].[gender_id]"
+        },
+        "gold_schema_links": {
+            "superheroes": "TABLE:[superhero]",
+            "race": "TABLE:[race]",
+            "race_id": "COLUMN:[superhero].[race_id]",
+            "gender.id": "COLUMN:[gender].[id]"
+        },
+        "alt_question": "Among the violations with the type of Complaint, how many of them are Critical level? type \"Complaint\" refers to inspection_type = Compliant; Critical refers to inspection_point.point_level = Critical",
+        "alt_db_id": "food_inspection_2"
+    },
+    {
+        "idx": "bird_723",
+        "db_id": "human_resources",
+        "orig_db_id": "superhero",
+        "question": "Among the employees with Boston location, how many of them have the performance rating of \"Average\"?  Boston location refers to locationcity = 'Boston' and locationID = employee.locationID; performance rating of \"Average\" refers to performance = 'Average'",
+        "orig_question": "Among the superheroes with blue eyes, how many of them have the super power of \"Agility\"?  blue eyes refers to colour = 'Blue' and eye_colour_id = colour.id; super power of \"Agility\" refers to power_name = 'Agility'",
+        "orig_masked": "Among the [T9] with [V2] [C19], how many of them have the [T10] of \"[V1]\"?  [V2] [C19] refers to [C5] = '[V2]' and [C19] = [C6]; [T10] of \"[V1]\" refers to [C31] = '[V1]'; [V1] is a value of the column [C31]; [V2] is a value of the column [C5]",
+        "evidence": "Boston location refers to locationcity = 'Boston' and locationID = employee.locationID; performance rating of \"Average\" refers to performance = 'Average'",
+        "orig_evidence": "blue eyes refers to colour = 'Blue' and eye_colour_id = colour.id; super power of \"Agility\" refers to power_name = 'Agility'",
+        "gold_schema_links": {
+            "employees": "TABLE:[employee]",
+            "location": "COLUMN:[employee].[locationid]",
+            "performance rating": "COLUMN:[employee].[performance]",
+            "locationcity": "COLUMN:[location].[locationcity]",
+            "locationID": "COLUMN:[location].[locationid]",
+            "employee.locationID": "COLUMN:[employee].[locationid]",
+            "performance": "COLUMN:[employee].[performance]"
+        },
+        "orig_gold_schema_links": {
+            "superheroes": "TABLE:[superhero]",
+            "eyes": "COLUMN:[superhero].[eye_colour_id]",
+            "super power": "TABLE:[superpower]",
+            "colour": "COLUMN:[colour].[colour]",
+            "eye_colour_id": "COLUMN:[superhero].[eye_colour_id]",
+            "colour.id": "COLUMN:[colour].[id]",
+            "power_name": "COLUMN:[superpower].[power_name]"
+        },
+        "gold_value_links": {
+            "Average": "[employee].[performance]",
+            "Boston": "[location].[locationcity]"
+        },
+        "orig_gold_value_links": {
+            "Agility": "[superpower].[power_name]",
+            "Blue": "[colour].[colour]"
+        },
+        "orig_gold_sql": "SELECT COUNT(T1.id) FROM superhero AS T1 INNER JOIN hero_power AS T2 ON T1.id = T2.hero_id INNER JOIN superpower AS T3 ON T2.power_id = T3.id INNER JOIN colour AS T4 ON T1.eye_colour_id = T4.id WHERE T3.power_name = 'Agility' AND T4.colour = 'Blue'",
+        "evidence_added": true,
+        "query": "SELECT COUNT(DISTINCT ssn) FROM employee AS T1 INNER JOIN location AS T2 ON T1.locationid = T2.locationid WHERE T1.performance = 'Average' AND T2.locationcity = 'Boston'"
+    },
+    {
+        "idx": "bird_1216",
+        "db_id": "retail_world",
+        "orig_db_id": "thrombosis_prediction",
+        "question": "Sort in descending order all products by product id for German products with price not normal. German = country = 'Germany'; price not normal refers to price < = 0.00 or price > = 99.99",
+        "orig_question": "Sort in descending order all patients by birthday for male patient with albumin not within range. male = SEX = 'M'; albumin not within range refers to ALB < = 3.5 or ALB > = 5.5",
+        "orig_masked": "Sort in descending order all [T3] by [C59] for [C64] [T3] with [C14] not [C14]. [C64] = [C64] = '[V3]'; [C14] not [C14] refers to [C14] < = [V1] or [C14] > = [V2]; [V1] is a value of the column [C14]; [V2] is a value of the column [C14]; [V3] is a value of the column [C64]",
+        "evidence": "German = country = 'Germany'; price not normal refers to price < = 0.00 or price > = 99.99",
+        "orig_evidence": "male = SEX = 'M'; albumin not within range refers to ALB < = 3.5 or ALB > = 5.5",
+        "gold_schema_links": {
+            "products": "TABLE:[products]",
+            "country": "COLUMN:[suppliers].[country]",
+            "price": "COLUMN:[products].[price]",
+            "product id": "COLUMN:[products].[productid]",
+            "German": "COLUMN:[suppliers].[country]",
+            "normal": "COLUMN:[products].[price]"
+        },
+        "orig_gold_schema_links": {
+            "patients": "TABLE:[patient]",
+            "birthday": "COLUMN:[patient].[birthday]",
+            "albumin": "COLUMN:[laboratory].[alb]",
+            "patient": "TABLE:[patient]",
+            "within range": "COLUMN:[laboratory].[alb]",
+            "SEX": "COLUMN:[patient].[sex]",
+            "male": "COLUMN:[patient].[sex]",
+            "alb": "COLUMN:[laboratory].[alb]"
+        },
+        "gold_value_links": {
+            "Germany": "[suppliers].[country]",
+            "0.00": "[products].[price]",
+            "99.99": "[products].[price]"
+        },
+        "orig_gold_value_links": {
+            "M": "[patient].[sex]",
+            "3.5": "[laboratory].[alb]",
+            "5.5": "[laboratory].[alb]"
+        },
+        "orig_gold_sql": "SELECT DISTINCT T1.ID FROM Patient AS T1 INNER JOIN Laboratory AS T2 ON T1.ID = T2.ID WHERE T1.SEX = 'M' AND (T2.ALB <= 3.5 OR T2.ALB >= 5.5) ORDER BY T1.Birthday DESC",
+        "evidence_added": true,
+        "query": "SELECT DISTINCT T1.productid FROM products AS T1 JOIN suppliers AS T2 ON T1.supplierid = T2.supplierid WHERE T2.country = 'Germany' AND (T1.price <= 0.0 OR T1.price >= 99.99) ORDER BY T1.productid DESC"
+    },
+    {
+        "idx": "bird_771",
+        "question": "List the location of incidents with Rifle weapon.  location of incidents refers to location; Rifle weapon refers to subject_weapon = 'Rifle';",
+        "db_id": "shooting",
+        "original_symbolic": "List the [C28] of [T9] with [V1] [C31].  [C28] of [T9] refers to [C28]; [V1] [C31] refers to [C31] = '[V1]';; [V1] is a value of the column [C31]",
+        "original_question": "List the name of superheroes with flight power.  name of superheroes refers to superhero_name; flight power refers to power_name = 'Flight';",
+        "original_db_id": "superhero",
+        "gold_schema_links": {
+            "location": "COLUMN:[incidents].[location]",
+            "incidents": "TABLE:[incidents]",
+            "weapon": "COLUMN:[incidents].[subject_weapon]",
+            "subject_weapon": "COLUMN:[incidents].[subject_weapon]"
+        },
+        "gold_value_links": {
+            "Rifle": "[incidents].[subject_weapon]"
+        },
+        "query": "SELECT location from incidents where subject_weapon='Rifle'"
+    },
+    {
+        "idx": "bird_834",
+        "question": "Among all books written by A. Merritt, identify the percentage of English books. written by A. Merritt refers to author_name = 'A. Merritt'; percentage = MULTIPLY(DIVIDE(SUM(language_name = 'English' WHERE author_name = 'A. Merritt'), COUNT(author_name = 'A. Merritt')), 100.0); English refers to language_name = 'English';",
+        "db_id": "books",
+        "original_symbolic": "Among all [T9] [T7] by [V1], identify the percentage of [V2] [T9]. [T7] by [V1] refers to [C15] = '[V1]'; percentage = MULTIPLY(DIVIDE(SUM([C7] = '[V2]' WHERE [C15] = '[V1]'), COUNT([C15] = '[V1]')), 100.0); [V2] refers to [C7] = '[V2]';; [V1] is a value of the column [C15]; [V2] is a value of the column [C7]",
+        "original_question": "Among all superheroes created by George Lucas, identify the percentage of female superheroes. created by George Lucas refers to publisher_name = 'George Lucas'; percentage = MULTIPLY(DIVIDE(SUM(gender = 'Female' WHERE publisher_name = 'George Lucas'), COUNT(publisher_name = 'George Lucas')), 100.0); female refers to gender = 'Female';",
+        "original_db_id": "superhero",
+        "gold_schema_links": {
+            "books": "TABLE:[book]",
+            "written": "TABLE:[author]",
+            "author_name": "COLUMN:[author].[author_name]",
+            "language_name": "COLUMN:[book_language].[language_name]"
+        },
+        "gold_value_links": {
+            "A. Merritt": "[author].[author_name]",
+            "English": "[book_language].[language_name]"
+        },
+        "query": "SELECT CAST(COUNT(CASE WHEN bl.language_name LIKE '%English%' THEN 1 ELSE NULL END) AS REAL) * 100 / COUNT(b.book_id) FROM book AS b INNER JOIN book_author ba ON ba.book_id = b.book_id INNER JOIN author a ON ba.author_id = a.author_id INNER JOIN book_language AS bl ON b.language_id = bl.language_id WHERE a.author_name = 'A. Merritt'"
+    },
+    {
+        "idx": "bird_101",
+        "db_id": "books",
+        "orig_db_id": "financial",
+        "question": "List out the titles who have the earliest publication date in 1995 ? ",
+        "orig_question": "List out the accounts who have the earliest trading date in 1995 ? ",
+        "orig_masked": "List out the [C47] who have the [C51] [C51] in [V1] ? ; [V1] is a value of the column [C51]",
+        "evidence": "",
+        "orig_evidence": "",
+        "gold_schema_links": {
+            "publication date": "COLUMN:[book].[publication_date]",
+            "earliest": "COLUMN:[book].[publication_date]",
+            "titles": "COLUMN:[book].[title]"
+        },
+        "orig_gold_schema_links": {
+            "trading date": "COLUMN:[trans].[date]",
+            "earliest": "COLUMN:[trans].[date]",
+            "accounts": "COLUMN:[trans].[account_id]"
+        },
+        "gold_value_links": {
+            "1995": "[book].[publication_date]"
+        },
+        "orig_gold_value_links": {
+            "1995": "[trans].[date]"
+        },
+        "orig_gold_sql": "SELECT account_id FROM trans WHERE STRFTIME('%Y', date) = '1995' ORDER BY date ASC LIMIT 1",
+        "evidence_added": true,
+        "query": "SELECT title FROM book WHERE publication_date = (SELECT publication_date from book WHERE STRFTIME('%Y', publication_date) = '1995' ORDER BY publication_date ASC LIMIT 1)"
+    },
+    {
+        "idx": "bird_158",
+        "db_id": "books",
+        "orig_db_id": "financial",
+        "question": "What is the author id of the author that published the book with the id 3? ",
+        "orig_question": "What is the district Id of the account that placed the order with the id 33333? ",
+        "orig_masked": "What is the [C32] of the [T1] that [T7] the [T7] with the [C1] [V1]? ; [V1] is a value of the column [C45]",
+        "evidence": "",
+        "orig_evidence": "",
+        "gold_schema_links": {
+            "author id": "COLUMN:[author].[author_id]",
+            "author": "TABLE:[author]",
+            "id": "COLUMN:[book].[book_id]",
+            "book": "TABLE:[book]",
+            "published": "TABLE:[author]"
+        },
+        "orig_gold_schema_links": {
+            "district Id": "COLUMN:[district].[district_id]",
+            "account": "TABLE:[account]",
+            "id": "COLUMN:[account].[account_id]",
+            "order": "TABLE:[order]",
+            "placed": "TABLE:[order]"
+        },
+        "gold_value_links": {
+            "3": "[book].[book_id]"
+        },
+        "orig_gold_value_links": {
+            "33333": "[order].[order_id]"
+        },
+        "orig_gold_sql": "SELECT T3.district_id FROM `order` AS T1 INNER JOIN account AS T2 ON T1.account_id = T2.account_id INNER JOIN district AS T3 ON T2.district_id = T3.district_id WHERE T1.order_id = 33333",
+        "evidence_added": true,
+        "query": "SELECT T1.author_id FROM author as T1 INNER JOIN book_author as T2 ON T1.author_id = T2.author_id INNER JOIN book as T3 ON T2.book_id = T3.book_id WHERE T3.book_id = 3"
+    },
+    {
+        "idx": "bird_756",
+        "question": "How many action games are there?  action games refers to genre_name = Action",
+        "db_id": "video_games",
+        "original_symbolic": "How many [V1] [T9] are there?  [V1] [T9] refers to [C18] = [V1]; [V1] is a value of the column [C1]",
+        "original_question": "How many bad superheroes are there?  bad superheroes refers to alignment_id = Bad",
+        "original_db_id": "superhero",
+        "gold_schema_links": {
+            "games": "TABLE:[game]",
+            "genre_name": "COLUMN:[genre].[genre_name]"
+        },
+        "gold_value_links": {
+            "Action": "[genre].[genre_name]"
+        },
+        "query": "SELECT COUNT(g.id) FROM game g INNER JOIN genre gr ON g.genre_id = gr.id WHERE gr.genre_name = 'Action'"
+    },
+    {
+        "idx": "bird_1121",
+        "db_id": "retail_world",
+        "orig_db_id": "european_football_2",
+        "question": "Calculate the total items sold by employees whose age are 60 years old and below. age are 60 years old and below refers to SUBTRACT(datetime('2026-03-10','localtime'), datetime(birthdate) < 61)",
+        "orig_question": "Calculate the total home team goal scored by players whose age are 30 years old and below. age are 30 years old and below refers to SUBTRACT(datetime('2026-03-10','localtime'), datetime(birthday) < 31)",
+        "orig_masked": "Calculate the total [C94] [C94] by [T4] whose [C121] are [V3] [C121] and below. [C121] are [V3] [C121] and below refers to SUBTRACT(datetime('2026-03-10','[V1]'), datetime([C121]) < [V2]); [V1] is a value of the column [C121]; [V2] is a value of the column [C121]; [V3] is a value of the column [C121]",
+        "evidence": "age are 60 years old and below refers to SUBTRACT(datetime('2026-03-10','localtime'), datetime(birthdate) < 61)",
+        "orig_evidence": "age are 30 years old and below refers to SUBTRACT(datetime('2026-03-10','localtime'), datetime(birthday) < 31)",
+        "gold_schema_links": {
+            "items": "COLUMN:[orderdetails].[quantity]",
+            "sold": "COLUMN:[orderdetails].[quantity]",
+            "birthdate": "COLUMN:[employees].[birthdate]",
+            "employees": "TABLE:[employees]",
+            "age": "COLUMN:[employees].[birthdate]",
+            "years old": "COLUMN:[employees].[birthdate]"
+        },
+        "orig_gold_schema_links": {
+            "home team goal": "COLUMN:[match].[home_team_goal]",
+            "scored": "COLUMN:[match].[home_team_goal]",
+            "birthday": "COLUMN:[player].[birthday]",
+            "players": "TABLE:[player]",
+            "age": "COLUMN:[player].[birthday]",
+            "years old": "COLUMN:[player].[birthday]"
+        },
+        "gold_value_links": {
+            "60": "[employees].[birthdate]",
+            "61": "[employees].[birthdate]"
+        },
+        "orig_gold_value_links": {
+            "31": "[player].[birthday]",
+            "30": "[player].[birthday]"
+        },
+        "orig_gold_sql": "SELECT SUM(t2.home_team_goal) FROM Player AS t1 INNER JOIN match AS t2 ON t1.player_api_id = t2.away_player_1 WHERE datetime('2026-03-10', 'localtime') - datetime(T1.birthday) < 31",
+        "evidence_added": true,
+        "query": "SELECT SUM(T3.quantity) FROM Employees AS T1 INNER JOIN orders as T2 ON T1.employeeid = T2.employeeid INNER JOIN orderdetails as T3 ON T3.orderid = T2.orderid WHERE datetime('2026-03-10', 'localtime') - datetime(T1.birthdate) < 61"
+    },
+    {
+        "idx": "bird_155",
+        "db_id": "retail_complains",
+        "orig_db_id": "financial",
+        "question": "What percent of 'checking account' complaints were received prior to 2013? Percent of checking account = [ count(sub-product = 'Checking account' and date received < 2013) / count(all complaints)] * 100%",
+        "orig_question": "How many percent of 'Gold' cards were issued prior to 1998? Percent of Gold = [ count(type = 'gold' and issued date < 1998) / count(all cards)] * 100%",
+        "orig_masked": "How many percent of '[V1]' [T2] were [C7] prior to [V2]? Percent of [V1] = [ count([C8] = '[V1]' and [C7] < [V2]) / count(all [T2])] * 100%; [V1] is a value of the column [C8]; [V2] is a value of the column [C7]",
+        "evidence": "Percent of checking account = [ count(sub-product = 'Checking account' and date received < 2013) / count(all complaints)] * 100%",
+        "orig_evidence": "Percent of Gold = [ count(type = 'gold' and issued date < 1998) / count(all cards)] * 100%",
+        "gold_schema_links": {
+            "complaints": "TABLE:[events]",
+            "received": "COLUMN:[events].[date received]",
+            "date received": "COLUMN:[events].[date received]",
+            "sub-product": "COLUMN:[events].[sub-product]"
+        },
+        "orig_gold_schema_links": {
+            "issued date": "COLUMN:[card].[issued]",
+            "issued": "COLUMN:[card].[issued]",
+            "cards": "TABLE:[card]",
+            "type": "COLUMN:[card].[type]"
+        },
+        "gold_value_links": {
+            "checking account": "[events].[sub-product]",
+            "Checking account": "[events].[sub-product]",
+            "2013": "[events].[date received]"
+        },
+        "orig_gold_value_links": {
+            "gold": "[card].[type]",
+            "1998": "[card].[issued]"
+        },
+        "orig_gold_sql": "SELECT CAST(SUM(type = 'gold' AND STRFTIME('%Y', issued) < '1998') AS REAL) * 100 / COUNT(card_id) FROM card",
+        "evidence_added": true,
+        "query": "SELECT ROUND((COUNT(CASE WHEN [sub-product] = 'Checking account' AND CAST(strftime('%Y', [date received]) AS INTEGER) < 2013 THEN 1 END) * 100.0) / COUNT(*), 2) as percent FROM events"
+    },
+    {
+        "idx": "bird_764",
+        "db_id": "movie_3",
+        "orig_db_id": "superhero",
+        "question": "What are the movies of actors with ID 1?  movies refers to title; actors with ID 1 refers to actor_id = 1;",
+        "orig_question": "What are the superpowers of heroes with ID 1?  superpowers refers to power_name; heroes with ID 1 refers to hero_id = 1;",
+        "orig_masked": "What are the [T10] of [C12] with [C30] [V1]?  [T10] refers to [C31]; [C12] with [C30] [V1] refers to [C12] = [V1];; [V1] is a value of the column [C12]",
+        "evidence": "movies refers to title; actors with ID 1 refers to actor_id = 1;",
+        "orig_evidence": "superpowers refers to power_name; heroes with ID 1 refers to hero_id = 1;",
+        "gold_schema_links": {
+            "movies": "TABLE:[film]",
+            "actors": "TABLE:[actor]",
+            "title": "COLUMN:[film].[title]",
+            "actor_id": "COLUMN:[actor].[actor_id]",
+            "id": "COLUMN:[actor].[actor_id]"
+        },
+        "orig_gold_schema_links": {
+            "superpowers": "TABLE:[superpower]",
+            "heroes": "TABLE:[superhero]",
+            "power_name": "COLUMN:[superpower].[power_name]",
+            "hero_id": "COLUMN:[hero_power].[hero_id]",
+            "id": "COLUMN:[superpower].[id]"
+        },
+        "gold_value_links": {
+            "1": "[actor].[actor_id]"
+        },
+        "orig_gold_value_links": {
+            "1": "[hero_power].[hero_id]"
+        },
+        "orig_gold_sql": "SELECT DISTINCT T2.power_name FROM hero_power AS T1 INNER JOIN superpower AS T2 ON T1.power_id = T2.id WHERE T1.hero_id = 1",
+        "evidence_added": true,
+        "query": "SELECT T3.title FROM actor as T1 INNER JOIN film_actor AS T2 ON T1.actor_id = T2.actor_id INNER JOIN film as T3 ON T2.film_id = T3.film_id WHERE T1.actor_id = 1"
+    },
+    {
+        "idx": "bird_154",
+        "db_id": "human_resources",
+        "orig_db_id": "financial",
+        "question": "How many male employees in 'Boston' location?  location data appears in the locationcity; Male means that gender = 'M'",
+        "orig_question": "How many male clients in 'Hl.m. Praha' district?  District data appears in the A2; Male means that gender = 'M'",
+        "orig_masked": "How many [C12] [T3] in '[V1]' [T5]?  [T5] data appears in the [C24]; [C12] means that [C12] = '[V2]'; [V1] is a value of the column [C24]; [V2] is a value of the column [C12]",
+        "evidence": "location data appears in the locationcity; Male means that gender = 'M'",
+        "orig_evidence": "District data appears in the A2; Male means that gender = 'M'",
+        "gold_schema_links": {
+            "male": "COLUMN:[employee].[gender]",
+            "employees": "TABLE:[employee]",
+            "gender": "COLUMN:[employee].[gender]",
+            "locationcity": "COLUMN:[location].[locationcity]",
+            "location": "TABLE:[location]"
+        },
+        "orig_gold_schema_links": {
+            "male": "COLUMN:[client].[gender]",
+            "clients": "TABLE:[client]",
+            "A2": "COLUMN:[district].[a2]",
+            "gender": "COLUMN:[client].[gender]",
+            "district": "TABLE:[district]"
+        },
+        "gold_value_links": {
+            "M": "[employee].[gender]",
+            "Boston": "[location].[locationcity]"
+        },
+        "orig_gold_value_links": {
+            "M": "[client].[gender]",
+            "Hl.m. Praha": "[district].[a2]"
+        },
+        "orig_gold_sql": "SELECT COUNT(T1.client_id) FROM client AS T1 INNER JOIN district AS T2 ON T1.district_id = T2.district_id WHERE T1.gender = 'M' AND T2.A2 = 'Hl.m. Praha'",
+        "evidence_added": true,
+        "query": "SELECT COUNT(DISTINCT T1.ssn) FROM employee as T1 INNER JOIN location T2 on T1.locationID = T2.locationID WHERE T2.locationcity = 'Boston' AND T1.gender = 'M'"
+    },
+    {
+        "idx": "bird_1070",
+        "db_id": "european_football_1",
+        "orig_db_id": "european_football_2",
+        "question": "Which country is the league Eredivisie from? Eredivisie from refers to divisions.name = 'Eredivisie';",
+        "orig_question": "Which country is the league Italy Serie A from? Italy Serie A from refers to League.name = 'Italy Serie A';",
+        "orig_masked": "Which [C2] is the [T2] [V1] from? [V1] from refers to [T2].[C5] = '[V1]';; [V1] is a value of the column [C5]",
+        "evidence": "Eredivisie from refers to divisions.name = 'Eredivisie';",
+        "orig_evidence": "Italy Serie A from refers to League.name = 'Italy Serie A';",
+        "gold_schema_links": {
+            "country": "COLUMN:[divisions].[country]",
+            "league": "TABLE:[divisions]",
+            "divisions.name": "COLUMN:[divisions].[name]"
+        },
+        "orig_gold_schema_links": {
+            "country": "COLUMN:[country].[name]",
+            "league": "TABLE:[league]",
+            "league.name": "COLUMN:[league].[name]"
+        },
+        "gold_value_links": {
+            "Eredivisie": "[divisions].[name]"
+        },
+        "orig_gold_value_links": {
+            "Italy Serie A": "[league].[name]"
+        },
+        "orig_gold_sql": "SELECT t1.name FROM Country AS t1 INNER JOIN League AS t2 ON t1.id = t2.country_id WHERE t2.name = 'Italy Serie A'",
+        "evidence_added": true,
+        "query": "SELECT country FROM divisions WHERE name = 'Eredivisie'"
+    },
+    {
+        "idx": "bird_191",
+        "db_id": "menu",
+        "orig_db_id": "financial",
+        "question": "How many menus dishes are for menu id of 13472 with high price.  high_price = '1.0' referes to high price",
+        "orig_question": "How many loan accounts are for pre-payment of duration of 24 months with weekly issuance of statement.  Frequency = 'POPLATEK TYDNE' referes to weekly statement",
+        "orig_masked": "How many [T6] [T1] are for [C36] of [V2] with [C4].  [C4] = '[V1]' referes to [C4]; [V1] is a value of the column [C4]; [V2] is a value of the column [C36]",
+        "evidence": "high_price = '1.0' referes to high price",
+        "orig_evidence": "Frequency = 'POPLATEK TYDNE' referes to weekly statement",
+        "gold_schema_links": {
+            "dishes": "TABLE:[dish]",
+            "menus": "TABLE:[menu]",
+            "menu id": "COLUMN:[menu].[id]",
+            "high_price": "COLUMN:[menuitem].[high_price]",
+            "high price": "COLUMN:[menuitem].[high_price]"
+        },
+        "orig_gold_schema_links": {
+            "loan": "TABLE:[loan]",
+            "months": "COLUMN:[loan].[duration]",
+            "accounts": "TABLE:[account]",
+            "pre-payment of duration": "COLUMN:[loan].[duration]",
+            "weekly issuance of statement": "COLUMN:[account].[frequency]",
+            "weekly statement": "COLUMN:[account].[frequency]",
+            "Frequency": "COLUMN:[account].[frequency]"
+        },
+        "gold_value_links": {
+            "1.0": "[menuitem].[high_price]",
+            "13472": "[menu].[id]"
+        },
+        "orig_gold_value_links": {
+            "24 months": "[loan].[duration]",
+            "POPLATEK TYDNE": "[account].[frequency]"
+        },
+        "orig_gold_sql": "SELECT COUNT(T2.account_id) FROM account AS T1 INNER JOIN loan AS T2 ON T1.account_id = T2.account_id WHERE T2.duration = 24 AND T1.frequency = 'POPLATEK TYDNE'",
+        "evidence_added": true,
+        "query": "SELECT COUNT(DISTINCT T4.id) FROM menu AS T1 INNER JOIN menupage AS T2 ON T1.id = T2.menu_id INNER JOIN menuitem AS T3 ON T2.id = T3.menu_page_id INNER JOIN dish AS T4 ON T3.dish_id = T4.id WHERE T1.id = 13472 AND T3.high_price = 1.0"
+    },
+    {
+        "idx": "bird_1235",
+        "db_id": "synthea",
+        "orig_db_id": "thrombosis_prediction",
+        "question": "What are the patient's immunization for those who has lower values? State their ID and age. patient's immunization refers to immunization.code; lower values refers to observations.VALUE < 10; age = SUBTRACT(year('2026-03-11'), year(birthdate));",
+        "orig_question": "What are the patient's diagnosis for those who has lower red blood blood cell? State their ID and age. patient's diagnosis refers to Diagnosis; lower red blood cell refers to RBC < 3.5; age = SUBTRACT(year('2026-03-11'), year(Birthday));",
+        "orig_masked": "What are the [T3]'s [C61] for those who has lower [C41]? State their [C63] and [C59]. [T3]'s [C61] refers to [C61]; lower [C41] refers to [C41] < [V1]; [C59] = SUBTRACT(year('2026-03-11'), year([C59])); ; [V1] is a value of the column [C41]",
+        "evidence": "patient's immunization refers to immunization.code; lower values refers to observations.VALUE < 10; age = SUBTRACT(year('2026-03-11'), year(birthdate));",
+        "orig_evidence": "patient's diagnosis refers to Diagnosis; lower red blood cell refers to RBC < 3.5; age = SUBTRACT(year('2026-03-11'), year(Birthday)); ",
+        "gold_schema_links": {
+            "patient": "TABLE:[patients]",
+            "immunization": "COLUMN:[immunizations].[code]",
+            "values": "COLUMN:[observations].[value]",
+            "immunization.code": "COLUMN:[immunizations].[code]",
+            "age": "COLUMN:[patients].[birthdate]",
+            "ID": "COLUMN:[patients].[patient]",
+            "birthdate": "COLUMN:[patients].[birthdate]",
+            "observations.VALUE": "COLUMN:[observations].[value]"
+        },
+        "orig_gold_schema_links": {
+            "patient": "TABLE:[patient]",
+            "diagnosis": "COLUMN:[patient].[diagnosis]",
+            "red blood cell": "COLUMN:[laboratory].[rbc]",
+            "red blood blood cell": "COLUMN:[laboratory].[rbc]",
+            "age": "COLUMN:[patient].[birthday]",
+            "ID": "COLUMN:[patient].[id]",
+            "Birthday": "COLUMN:[patient].[birthday]",
+            "RBC": "COLUMN:[laboratory].[rbc]"
+        },
+        "gold_value_links": {
+            "10": "[observations].[value]"
+        },
+        "orig_gold_value_links": {
+            "3.5": "[laboratory].[rbc]"
+        },
+        "orig_gold_sql": "SELECT DISTINCT T1.Diagnosis, T1.ID , STRFTIME('%Y', '2026-03-11') -STRFTIME('%Y', T1.Birthday) FROM Patient AS T1 INNER JOIN Laboratory AS T2 ON T1.ID = T2.ID WHERE T2.RBC < 3.5",
+        "evidence_added": true,
+        "query": "SELECT DISTINCT T2.CODE, T1.patient, STRFTIME('%Y', '2026-03-11') -STRFTIME('%Y', T1.birthdate) FROM patients as T1 INNER JOIN immunizations as T2 ON T1.patient = T2.patient INNER JOIN observations as T3 ON T1.patient = T3.patient WHERE T3.VALUE < 10"
+    },
+    {
+        "idx": "bird_1061",
+        "db_id": "movie",
+        "orig_db_id": "european_football_2",
+        "question": "How many actors whose birth country are USA and height more than 75? ",
+        "orig_question": "How many players whose first names are Adam and weigh more than 170? ",
+        "orig_masked": "How many [T4] whose [C126] are [V1] and [C127] more than [V2]? ; [V1] is a value of the column [C126]; [V2] is a value of the column [C127]",
+        "evidence": "",
+        "orig_evidence": "",
+        "gold_schema_links": {
+            "actors": "TABLE:[actor]",
+            "birth country": "COLUMN:[actor].[birth country]",
+            "height": "COLUMN:[actor].[height (inches)]"
+        },
+        "orig_gold_schema_links": {
+            "players": "TABLE:[player]",
+            "first names": "COLUMN:[player].[player_name]",
+            "weigh": "COLUMN:[player].[weight]"
+        },
+        "gold_value_links": {
+            "75": "[actor].[height (inches)]",
+            "USA": "[actor].[birth country]"
+        },
+        "orig_gold_value_links": {
+            "170": "[player].[weight]",
+            "Adam": "[player].[player_name]"
+        },
+        "orig_gold_sql": "SELECT COUNT(id) FROM Player WHERE weight > 170 AND player_name LIKE 'Adam%'",
+        "evidence_added": true,
+        "note": "FIXED: It is not obvious that Measures maps to height.",
+        "query": "SELECT COUNT(*) FROM actor WHERE \"Height (Inches)\" > 75 and \"Birth Country\" = 'USA'"
+    },
+    {
+        "idx": "bird_1119",
+        "db_id": "european_football_1",
+        "orig_db_id": "european_football_2",
+        "question": "How many home team goals have been scored by Club Brugge? Club Brugge refers to HomeTeam = 'Club Brugge'",
+        "orig_question": "How many home team goal have been scored by Aaron Lennon? Aaron Lennon refers to player_name = 'Aaron Lennon'",
+        "orig_masked": "How many [C94] have been [C94] by [V1]? [V1] refers to [C126] = '[V1]'; [V1] is a value of the column [C126]",
+        "evidence": "Club Brugge refers to HomeTeam = 'Club Brugge'",
+        "orig_evidence": "Aaron Lennon refers to player_name = 'Aaron Lennon'",
+        "gold_schema_links": {
+            "home team goals": "COLUMN:[matchs].[fthg]",
+            "scored": "COLUMN:[matchs].[fthg]",
+            "HomeTeam": "COLUMN:[matchs].[hometeam]"
+        },
+        "orig_gold_schema_links": {
+            "home team goal": "COLUMN:[match].[home_team_goal]",
+            "scored": "COLUMN:[match].[home_team_goal]",
+            "player_name": "COLUMN:[player].[player_name]"
+        },
+        "gold_value_links": {
+            "Club Brugge": "[matchs].[hometeam]"
+        },
+        "orig_gold_value_links": {
+            "Aaron Lennon": "[player].[player_name]"
+        },
+        "orig_gold_sql": "SELECT SUM(t2.home_team_goal) FROM Player AS t1 INNER JOIN match AS t2 ON t1.player_api_id = t2.away_player_9 WHERE t1.player_name = 'Aaron Lennon'",
+        "evidence_added": true,
+        "query": "SELECT SUM(FTHG) FROM matchs WHERE HomeTeam = 'Club Brugge'"
+    },
+    {
+        "idx": "bird_96",
+        "db_id": "books",
+        "orig_db_id": "financial",
+        "question": "How many customers who choose fast shipping are Allyn?  'Priority' stands for fast shipping",
+        "orig_question": "How many customers who choose statement of weekly issuance are Owner?  'POPLATEK TYDNE' stands for weekly issuance",
+        "orig_masked": "How many [T1] who choose [C4] are [V2]?  '[V1]' stands for [C4]; [V1] is a value of the column [C4]; [V2] is a value of the column [C16]",
+        "evidence": "'Priority' stands for fast shipping",
+        "orig_evidence": "'POPLATEK TYDNE' stands for weekly issuance",
+        "gold_schema_links": {
+            "customers": "TABLE:[customer]",
+            "fast shipping": "COLUMN:[shipping_method].[method_name]"
+        },
+        "orig_gold_schema_links": {
+            "customers": "TABLE:[account]",
+            "weekly issuance": "COLUMN:[account].[frequency]",
+            "statement of weekly issuance": "COLUMN:[account].[frequency]"
+        },
+        "gold_value_links": {
+            "Allyn": "[customer].[first_name]",
+            "Priority": "[shipping_method].[method_name]"
+        },
+        "orig_gold_value_links": {
+            "Owner": "[disp].[type]",
+            "POPLATEK TYDNE": "[account].[frequency]"
+        },
+        "orig_gold_sql": "SELECT COUNT(T1.account_id) FROM account AS T1 INNER JOIN disp AS T2 ON T1.account_id = T2.account_id WHERE T2.type = 'OWNER' AND T1.frequency = 'POPLATEK TYDNE'",
+        "evidence_added": true,
+        "query": "SELECT COUNT(DISTINCT T1.customer_id) FROM customer AS T1 INNER JOIN cust_order AS T2 ON T1.customer_id = T2.customer_id INNER JOIN shipping_method AS T3 ON T2.shipping_method_id = T3.method_id WHERE T3.method_name = 'Priority' AND T1.first_name = 'Allyn'"
+    },
+    {
+        "idx": "bird_1248",
+        "db_id": "cars",
+        "orig_db_id": "thrombosis_prediction",
+        "question": "How many cars produced after 1975/12/31 have an abnormal horsepower? produced after 1975/12/31 refers to model_year > '1975'; normal horsepower refers to horsepower between 110 and 150; Should return the number of distinct cars.",
+        "orig_question": "How many patients born after 1980/1/1 have an abnormal fibrinogen level? born after 1980/1/1 refers to Birthday > '1980-01-01'; normal fibrinogen level refers to FG between 150 and 450; Should return the number of distinct patients.",
+        "orig_masked": "How many [T3] [C59] after [V2] have an [C26]? [C59] after [V2] refers to [C59] > '[V1]'; [C26] refers to [C26] between [V3] and [V4]; Should return the [C63] of distinct [T3].; [V1] is a value of the column [C59]; [V2] is a value of the column [C59]; [V3] is a value of the column [C26]; [V4] is a value of the column [C26]",
+        "evidence": "produced after 1975/12/31 refers to model_year > '1975'; normal horsepower refers to horsepower between 110 and 150; Should return the number of distinct cars.",
+        "orig_evidence": "born after 1980/1/1 refers to Birthday > '1980-01-01'; normal fibrinogen level refers to FG between 150 and 450; Should return the number of distinct patients.",
+        "gold_schema_links": {
+            "produced": "COLUMN:[production].[model_year]",
+            "abnormal horsepower": "COLUMN:[data].[horsepower]",
+            "normal horsepower": "COLUMN:[data].[horsepower]",
+            "horsepower": "COLUMN:[data].[horsepower]",
+            "cars": "TABLE:[data]",
+            "model_year": "COLUMN:[production].[model_year]"
+        },
+        "orig_gold_schema_links": {
+            "born": "COLUMN:[patient].[birthday]",
+            "abnormal fibrinogen level": "COLUMN:[laboratory].[fg]",
+            "normal fibrinogen level": "COLUMN:[laboratory].[fg]",
+            "patients": "TABLE:[patient]",
+            "Birthday": "COLUMN:[patient].[birthday]",
+            "FG": "COLUMN:[laboratory].[fg]"
+        },
+        "gold_value_links": {
+            "1975": "[production].[model_year]",
+            "110": "[data].[horsepower]",
+            "150": "[data].[horsepower]",
+            "1975/12/31": "[production].[model_year]"
+        },
+        "orig_gold_value_links": {
+            "1980/1/1": "[patient].[birthday]",
+            "150": "[laboratory].[fg]",
+            "450": "[laboratory].[fg]",
+            "1980-01-01": "[patient].[birthday]"
+        },
+        "orig_gold_sql": "SELECT COUNT(DISTINCT T1.ID) FROM Patient AS T1 INNER JOIN Laboratory AS T2 ON T1.ID = T2.ID WHERE T2.FG <= 150 OR T2.FG >= 450 AND T1.Birthday > '1980-01-01'",
+        "evidence_added": true,
+        "query": "SELECT COUNT(DISTINCT T1.ID) FROM data AS T1 INNER JOIN production AS T2 ON T1.ID = T2.ID WHERE T1.horsepower <= 110 OR T1.horsepower >= 150 AND T2.model_year > '1975'"
+    }
+]
