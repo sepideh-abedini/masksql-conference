@@ -1,0 +1,10 @@
+.git
+.idea
+.venv
+.env
+tmp
+exports
+local
+data
+**/__pycache__
+**/.DS_Store

@@ -5,13 +5,9 @@ description = ""
 readme = "Readme.md"
 requires-python = ">=3.12,<3.13"
 dependencies = [
-    "booktype>=1.5",
     "dateparser>=1.4.1",
-    "gensim>=4.4.0",
     "inflect>=7.5.0",
     "json5>=0.14.0",
-    "langchain-core>=1.3.2",
-    "langchain-openai>=1.2.1",
     "loguru>=0.7.3",
     "matplotlib>=3.11.0",
     "natsort>=8.4.0",
@@ -30,4 +26,13 @@ dependencies = [
     "sqlglot>=30.8.0",
     "tenacity>=9.2.1",
     "tensorboard>=2.22.0",
+    "torch>=2.15.0",
 ]
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
