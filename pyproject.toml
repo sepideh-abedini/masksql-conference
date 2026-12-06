@@ -26,5 +26,8 @@ dependencies = [
     "redis>=8.0.1",
     "seaborn>=0.13.2",
     "sentence-transformers>=5.4.1",
+    "sql-metadata>=3.0.1",
     "sqlglot>=30.8.0",
+    "tenacity>=9.2.1",
+    "tensorboard>=2.22.0",
 ]
