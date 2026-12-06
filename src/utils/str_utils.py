@@ -38,3 +38,9 @@ def extract_date_format(date_str):
     # sep_match = re.search(r'\d+([^\d])\d+', date_str)
     # sep = sep_match.group(1) if sep_match else "-"
     return date_format
+
+
+def remove_bracket(s: str) -> str:
+    if s.startswith("[") and s.endswith("]"):
+        return s[1:-1]
+    return s

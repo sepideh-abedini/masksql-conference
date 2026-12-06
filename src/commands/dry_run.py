@@ -9,6 +9,7 @@ from src.conf.expr_conf_tpl import ExperimentConfig
 from src.pipeline.pipe_factory import PipelineFactory
 from src.pipeline.pipes.llm.batch_prompt_stage import BatchPromptStage
 from src.pipeline.pipes.llm.prompt_stage import PromptStage
+from src.stage.stage_factory import StageFactory
 from src.store.conf_idx import ConfigIdx
 from src.utils.json_utils import read_json
 
@@ -41,6 +42,9 @@ class DryRun(Command):
         table.add_row("Questions", f"{self.question_count()} (start {os.environ.get('START', '0')})")
         table.add_row("Rerun from stage", os.environ.get("OVERRIDE_STAGE", "all cached"))
         table.add_row("Masking", conf.masking)
+        table.add_row("Gold links", str(conf.gold))
+        table.add_row("Schema padding", str(conf.pad))
+        table.add_row("Privacy attacks", str(conf.attacks))
         table.add_row("Linking model", models.linking)
         table.add_row("Schema linking model", models.schema_linking)
         table.add_row("SQL / attack model", models.sql_gen)
@@ -48,6 +52,13 @@ class DryRun(Command):
         table.add_row("Batch size", str(conf.batch_size))
         table.add_row("Databases", conf.database_dir)
         return table
+
+    def expand(self, stage: type) -> list[type]:
+        if not issubclass(stage, StageFactory):
+            return [stage]
+        factory = stage(self.conf)
+        instances = factory.create()
+        return [type(instance) for instance in instances]
 
     def stage_model(self, stage: type) -> str:
         if not issubclass(stage, PROMPT_STAGES):
@@ -61,7 +72,10 @@ class DryRun(Command):
         table.add_column("#", justify="right")
         table.add_column("Stage")
         table.add_column("Model")
-        for i, stage in enumerate(factory.get_stages(self.conf.pipe)):
+        stages = []
+        for stage in factory.get_stages(self.conf.pipe):
+            stages.extend(self.expand(stage))
+        for i, stage in enumerate(stages):
             table.add_row(str(i), escape(stage.__name__), self.stage_model(stage))
         return table
 

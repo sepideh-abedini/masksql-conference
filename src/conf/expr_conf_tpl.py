@@ -48,6 +48,9 @@ class StaticConf(BaseModel):
     report: bool = True
     seed: int = 458
     masking: Literal["abs", "hash", "dp", "fpe"] = "abs"
+    gold: bool = False
+    pad: bool = True
+    attacks: bool = True
     schema_options_limit: int = 64
 
     @property

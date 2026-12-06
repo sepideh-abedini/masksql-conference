@@ -29,3 +29,12 @@ def match(flag: str, cases: Mapping[Any, Sequence[type[PipelineStage]]]) -> type
     Match.__name__ = f"Match_{flag}[{keys}]"
     Match.__qualname__ = Match.__name__
     return Match
+
+
+def ite(
+    flag: str,
+    then: Sequence[type[PipelineStage]],
+    otherwise: Sequence[type[PipelineStage]] = (),
+) -> type[StageFactory]:
+    cases = {True: then, False: otherwise}
+    return match(flag, cases)
