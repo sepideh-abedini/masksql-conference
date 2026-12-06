@@ -5,13 +5,12 @@ RUN pip install --no-cache-dir uv
 WORKDIR /app
 
 COPY pyproject.toml uv.lock ./
-RUN uv sync --frozen --no-install-project --no-install-package booktype
+RUN uv sync --frozen --no-install-project
 
-COPY configs configs
 COPY src src
-COPY main-batch.py ./
+COPY cli.py ./
 
 ENV PATH="/app/.venv/bin:$PATH"
 
-ENTRYPOINT ["python", "main-batch.py"]
-CMD ["-c", "configs/full.yaml"]
+ENTRYPOINT ["python", "cli.py"]
+CMD ["--help"]

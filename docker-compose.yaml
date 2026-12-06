@@ -6,7 +6,7 @@ services:
       interval: 1s
       retries: 30
 
-  masksql:
+  msql:
     build: .
     image: masksql
     network_mode: service:redis
@@ -15,5 +15,6 @@ services:
         condition: service_healthy
     env_file: .env
     volumes:
+      - ./configs:/app/configs
       - ./data:/app/data
       - ./local:/app/local

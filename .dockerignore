@@ -6,5 +6,6 @@ tmp
 exports
 local
 data
+configs
 **/__pycache__
 **/.DS_Store
