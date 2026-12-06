@@ -60,7 +60,7 @@ class StaticConf(BaseModel):
 
     @property
     def all_tables_path(self):
-        return os.path.join("data", "bs", "all_tables.json")
+        return os.path.join("data", "all_tables.json")
 
     @property
     def schema_options_path(self):

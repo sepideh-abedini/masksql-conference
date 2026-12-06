@@ -4,16 +4,16 @@ idx: test-experiment # Experiment ID
 
 static:
   pipe: post_schema_linking # Pipeline file name inside src/pipeline/pipes 
-  ds: 'bs/alt' # 'bs/orig': DS1, 'bs/alt': DS2
-  database_dir: "local/databases" # Databases directory
+  ds: 'ds2' # 'ds1': DS1, 'ds2': DS2
+  database_dir: "data/databases" # Databases directory
   schema_options: 64 # Total available DB schemas
   schema_options_limit: 50 # Number of schema options provided to attacker
   models:
-    linking: "qwen/qwen-2.5-7b-instruct@preset/qwen"
+    linking: "mistralai/ministral-8b-2512"
     # Language model for schema linking
     sql_gen: "openai/gpt-4.1-mini"
     # Language model for SQL generation
-    schema_linking: "qwen/qwen-2.5-7b-instruct@preset/qwen"
+    schema_linking: "mistralai/ministral-8b-2512"
   batch_size: 10 # Batch size for schema attack
   epsilon: 1 # TEM epsilon
   gamma: 0.9 # TEM Gamma

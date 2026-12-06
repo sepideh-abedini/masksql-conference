@@ -2,8 +2,8 @@ idx: bs-schema-link
 
 static:
   pipe: schema_link_pipe
-  ds: 'bs/alt'
-  database_dir: "local/databases"
+  ds: 'ds2'
+  database_dir: "data/databases"
   schema_options: 64
   models:
     linking: "qwen/qwen-2.5-7b-instruct@preset/qwen"

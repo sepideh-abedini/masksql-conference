@@ -6,6 +6,7 @@ readme = "Readme.md"
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "dateparser>=1.4.1",
+    "huggingface-hub>=0.36",
     "inflect>=7.5.0",
     "json5>=0.14.0",
     "loguru>=0.7.3",

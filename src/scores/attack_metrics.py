@@ -8,7 +8,7 @@ from src.scores.metric import Metric
 from src.store.dp_repo_new import Datapoint
 from src.utils.json_utils import read_json
 
-ALL_TABLES_PATH = "data/bs/all_tables.json"
+ALL_TABLES_PATH = "data/all_tables.json"
 TOP_K = 5
 PAD_LABEL = re.compile(r"^pad_(table|col)_\d+$")
 

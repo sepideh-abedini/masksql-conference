@@ -7,10 +7,10 @@ static:
   pipe: direct
   #  ds: 'bird_300_orig'
   #  ds: 'bird_300'
-#  ds: 'bs/orig'
-  ds: 'bs/alt'
+#  ds: 'ds1'
+  ds: 'ds2'
   schema_options: 50
-  database_dir: "local/databases"
+  database_dir: "data/databases"
   models:
     linking: "qwen/qwen-2.5-7b-instruct@preset/qwen"
     sql_gen: "openai/gpt-4.1-mini"

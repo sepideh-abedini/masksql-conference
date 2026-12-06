@@ -25,3 +25,4 @@ local
 *.zip
 .cache
 !.env.example
+data
