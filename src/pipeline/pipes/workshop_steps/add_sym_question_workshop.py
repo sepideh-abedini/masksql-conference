@@ -1,25 +1,34 @@
-from typing import Dict, Union, List, Tuple, Any
+from typing import Dict, List, Union
 
 from loguru import logger
 
-from src.utils.str_utils import extract_date_format
 from src.conf.expr_conf_tpl import ExperimentConfig
 from src.db.schema_repo import DatabaseSchema
-from src.enc.encryptor import Encryptor
-from src.enc.encryptor_factory import EncryptorFactory
-from src.pipeline.stage import PipelineStage, StateUpdate, requires, provides
+from src.masksql_types import SchemaLinks
+from src.pipeline.stage import PipelineStage, StateUpdate, provides, requires
 from src.store.dp_repo import Datapoint
-from src.utils.utils import replace_str_punc, replace_str
+from src.utils.str_utils import extract_date_format
+from src.utils.utils import replace_str, replace_str_punc
 
 
-@requires({'schema_links', 'value_links', 'actual_to_symbol'})
-@provides({'masked_terms', 'symbolic_question', 'masked', 'symbol_to_value', 'masked_to_links', 'symbol_to_actual_list'})
+@requires({"schema_links", "value_links", "actual_to_symbol"})
+@provides(
+    {
+        "masked_terms",
+        "symbolic_question",
+        "masked",
+        "symbol_to_value",
+        "masked_to_links",
+        "symbol_to_actual_list",
+    }
+)
 class AddSymbolicQuestionWorkshop(PipelineStage):
     def __init__(self, conf: ExperimentConfig):
         super().__init__(conf)
-        self.enc_factory = EncryptorFactory(conf)
 
-    def get_symbol(self, schema_items: Union[List[str], str], symbol_table: Dict[str, str]) -> str:
+    def get_symbol(
+        self, schema_items: Union[List[str], str], symbol_table: Dict[str, str]
+    ) -> str:
         if not isinstance(schema_items, list):
             schema_items = [schema_items]
         symbols: list[str | None] = []
@@ -30,21 +39,30 @@ class AddSymbolicQuestionWorkshop(PipelineStage):
             symbols.append(symbol)
         return ",".join(str(s) for s in symbols if s is not None)
 
-    def symbolize_term(self, question: str, question_term: str, schema_items: str,
-                       symbol_table: Dict[str, str]) -> str:
+    def symbolize_term(
+        self,
+        question: str,
+        question_term: str,
+        schema_items: str,
+        symbol_table: Dict[str, str],
+    ) -> tuple[str, str]:
         symbol = self.get_symbol(schema_items, symbol_table)
-        return replace_str(question, question_term, symbol)
+        return replace_str(question, question_term, symbol), symbol
 
-    def symbolize_value(self, question: str, question_term: str, column_ref: str | List[str],
-                        updated_schema_links: Dict[str, str],
-                        filtered_value_links: Dict[str, str],
-                        symbol_table: Dict[str, str],
-                        schema: DatabaseSchema
-                        ) -> str:
+    def symbolize_value(
+        self,
+        question: str,
+        question_term: str,
+        column_ref: str,
+        updated_schema_links: Dict[str, str],
+        filtered_value_links: Dict[str, str],
+        symbol_table: Dict[str, str],
+        schema: DatabaseSchema,
+    ) -> tuple[str, str, str]:
         value_symbol = f"[V{self.vid}]"
         if (
-                column_ref in filtered_value_links.values()
-                or f"COLUMN:{column_ref}" in updated_schema_links.values()
+            column_ref in filtered_value_links.values()
+            or f"COLUMN:{column_ref}" in updated_schema_links.values()
         ):
             column_symbol = symbol_table[column_ref]
         else:
@@ -53,7 +71,7 @@ class AddSymbolicQuestionWorkshop(PipelineStage):
         self.vid += 1
         evidence = f"{value_symbol} is a value of the column {column_symbol}"
 
-        table_name = column_ref.split(".")[0]
+        table_name = column_ref.split(".", maxsplit=1)[0]
         col_name = column_ref.split(".")[1]
         col_data = schema.tables[table_name][col_name]
         if isinstance(col_data, str) and "date" in col_data:
@@ -62,9 +80,11 @@ class AddSymbolicQuestionWorkshop(PipelineStage):
 
         self.value_dict[value_symbol] = question_term
         symbolic_question = replace_str(question, question_term, value_symbol)
-        return f"{symbolic_question}; {evidence}"
+        return f"{symbolic_question}; {evidence}", value_symbol, column_symbol
 
-    def add_tables_of_columns(self, schema_links: Dict[str, str], filtered_schema_links: Dict[str, str]):
+    def add_tables_of_columns(
+        self, schema_links: SchemaLinks, filtered_schema_links: SchemaLinks
+    ) -> SchemaLinks:
         updated_schema_links = filtered_schema_links.copy()
         tables = set()
         for schema_items in filtered_schema_links.values():
@@ -93,25 +113,33 @@ class AddSymbolicQuestionWorkshop(PipelineStage):
         return updated_schema_links
 
     async def _process_internal_single(self, d: Datapoint) -> StateUpdate:
-        schema = DatabaseSchema.from_yaml(d.state.db_schema)
+        db_schema = d.state.db_schema
+        assert db_schema is not None
+        schema = DatabaseSchema.from_yaml(db_schema)
+        symbol_to_actual_list: dict[str, list[str]] = {}
         self.vid: int = 1
         self.value_dict: dict[str, str] = {}
         filtered_schema_links = d.state.schema_links
+        assert filtered_schema_links is not None
         schema_links = d.state.schema_links
+        assert schema_links is not None
         question = d.input.question
         symbol_table = d.state.actual_to_symbol
+        assert symbol_table is not None
         db_id_refs = d.state.db_id_refs
+        assert db_id_refs is not None
         updated_schema_links = self.add_tables_of_columns(
             schema_links, filtered_schema_links
         )
         masked_terms = []
-        symbol_to_actual_list = dict()
 
         symbolic_question = question
         masked = 0
 
         value_links = d.state.value_links
+        assert value_links is not None
         filtered_value_links = d.state.value_links
+        assert filtered_value_links is not None
 
         if isinstance(value_links, (list, str)):
             logger.error(f"Invalid value links: {value_links}")
@@ -128,19 +156,24 @@ class AddSymbolicQuestionWorkshop(PipelineStage):
             schema_item = value_links[question_term]
             try:
                 prev_q = symbolic_question
-                symbolic_question = self.symbolize_value(
+                symbolic_question, value_symbol, col_symbol = self.symbolize_value(
                     symbolic_question,
                     question_term,
                     schema_item,
                     updated_schema_links,
                     filtered_value_links,
                     symbol_table,
-                    schema
+                    schema,
                 )
                 if prev_q != symbolic_question:
-                    symbol_to_actual_list.setdefault(f"[V{self.vid - 1}]", []).append(question_term)
-                masked_terms.append(question_term)
-                masked += 1
+                    symbol_to_actual_list.setdefault(value_symbol, []).append(
+                        question_term
+                    )
+                    symbol_to_actual_list.setdefault(col_symbol, []).append(
+                        question_term
+                    )
+                    masked_terms.append(question_term)
+                    masked += 1
             except Exception as e:
                 logger.error(f" Mask failed {question_term}: {e}")
 
@@ -148,14 +181,13 @@ class AddSymbolicQuestionWorkshop(PipelineStage):
             schema_items = updated_schema_links[question_term]
             try:
                 prev_q = symbolic_question
-                symbolic_question = self.symbolize_term(
+                symbolic_question, symbol = self.symbolize_term(
                     symbolic_question, question_term, schema_items, symbol_table
                 )
                 if prev_q != symbolic_question:
-                    symbol = self.get_symbol(schema_items, symbol_table)
                     symbol_to_actual_list.setdefault(symbol, []).append(question_term)
-                masked_terms.append(question_term)
-                masked += 1
+                    masked_terms.append(question_term)
+                    masked += 1
             except Exception as e:
                 logger.error(f" Mask failed {question_term}: {e}")
 
@@ -163,20 +195,21 @@ class AddSymbolicQuestionWorkshop(PipelineStage):
         for question_term in db_id_refs:
             try:
                 prev_q = symbolic_question
-                symbolic_question = replace_str_punc(symbolic_question, question_term, symbol)
+                symbolic_question = replace_str_punc(
+                    symbolic_question, question_term, symbol
+                )
                 if prev_q != symbolic_question:
+                    masked_terms.append(question_term)
                     symbol_to_actual_list.setdefault(symbol, []).append(question_term)
-                    masked_terms[question_term] = symbol
                     masked += 1
             except Exception as e:
                 logger.error(f"Failed to mask {question_term}:{symbol}, error={e} ")
 
-        updates = {
+        return {
             "symbolic_question": symbolic_question,
             "symbol_to_value": self.value_dict,
             "masked": masked,
             "masked_terms": masked_terms,
-            "masked_to_links": dict(),
-            "symbol_to_actual_list": symbol_to_actual_list
+            "masked_to_links": {},
+            "symbol_to_actual_list": symbol_to_actual_list,
         }
-        return updates

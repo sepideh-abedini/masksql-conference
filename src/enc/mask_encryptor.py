@@ -1,5 +1,6 @@
-from src.enc.encryptor import Encryptor
 from loguru import logger
+
+from src.enc.encryptor import Encryptor
 
 
 class MaskEncryptor(Encryptor):
@@ -7,7 +8,8 @@ class MaskEncryptor(Encryptor):
     cid: int
     vid: int
 
-    def __init__(self):
+    def __init__(self) -> None:
+        super().__init__()
         self.tid = 1
         self.cid = 1
         self.vid = 1

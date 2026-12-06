@@ -1,0 +1,5 @@
+ColData = str | dict[str, str | bool]
+TableData = dict[str, ColData]
+SchemaData = dict[str, TableData]
+SchemaLinks = dict[str, str]
+ValueLinks = dict[str, str]

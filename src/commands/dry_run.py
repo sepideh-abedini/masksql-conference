@@ -1,6 +1,7 @@
 import os
 
 from rich.console import Console
+from rich.markup import escape
 from rich.table import Table
 
 from src.commands.command import Command
@@ -39,6 +40,7 @@ class DryRun(Command):
         table.add_row("Dataset", conf.ds)
         table.add_row("Questions", f"{self.question_count()} (start {os.environ.get('START', '0')})")
         table.add_row("Rerun from stage", os.environ.get("OVERRIDE_STAGE", "all cached"))
+        table.add_row("Masking", conf.masking)
         table.add_row("Linking model", models.linking)
         table.add_row("Schema linking model", models.schema_linking)
         table.add_row("SQL / attack model", models.sql_gen)
@@ -60,7 +62,7 @@ class DryRun(Command):
         table.add_column("Stage")
         table.add_column("Model")
         for i, stage in enumerate(factory.get_stages(self.conf.pipe)):
-            table.add_row(str(i), stage.__name__, self.stage_model(stage))
+            table.add_row(str(i), escape(stage.__name__), self.stage_model(stage))
         return table
 
     def run(self):

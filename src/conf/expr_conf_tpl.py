@@ -3,7 +3,7 @@ from datetime import datetime
 from itertools import product
 from pathlib import Path
 from random import shuffle
-from typing import Any
+from typing import Any, Literal
 from zoneinfo import ZoneInfo
 
 import yaml
@@ -44,10 +44,10 @@ class StaticConf(BaseModel):
     epsilon: float | None = None
     beta: float | None = None
     gamma: float | None = None
-    encryption: str = "mask"
     batch_size: int = 1
     report: bool = True
     seed: int = 458
+    masking: Literal["abs", "hash", "dp", "fpe"] = "abs"
     schema_options_limit: int = 64
 
     @property
@@ -76,15 +76,15 @@ class StaticConf(BaseModel):
 
     @property
     def tables_vocab_path(self):
-        return os.path.join("data", self.ds, "extra", f"tables_vocab.json")
+        return os.path.join("data", self.ds, "extra", "vocab", "tables.json")
 
     @property
     def columns_vocab_path(self):
-        return os.path.join("data", self.ds, "extra", f"columns_vocab.json")
+        return os.path.join("data", self.ds, "extra", "vocab", "columns.json")
 
     @property
     def literals_vocab_path(self):
-        return os.path.join("data", self.ds, "extra", f"literals_vocab.json")
+        return os.path.join("data", self.ds, "extra", "vocab", "literals.json")
 
 
 class DynamicConf(BaseModel):

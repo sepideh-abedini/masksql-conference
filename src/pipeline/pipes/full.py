@@ -1,3 +1,4 @@
+from src.pipeline.masking import Masking
 from src.pipeline.pipes.utils.snapshot import Snapshot
 from src.pipeline.pipes.attack.domain_attack import DomainAttack
 from src.pipeline.pipes.attack.schema_attack_seeded import SchemaAttackSeededOptions
@@ -24,9 +25,6 @@ from src.pipeline.pipes.new.repair_sql import RepairSQL, PickSql
 from src.pipeline.pipes.new.unmask import UnmaskInstructions
 from src.pipeline.pipes.new.value_links import LinkValues
 from src.pipeline.pipes.schema.link_schema import LinkSchema
-from src.pipeline.pipes.workshop_steps.add_sym_question_workshop import AddSymbolicQuestionWorkshop
-from src.pipeline.pipes.workshop_steps.add_symb_schema_workshop import AddSymbolicSchemaWorkshop
-from src.pipeline.tmp_stages.symb_table_rand import AddSymbolTableRand
 
 STAGES = [
     FixBatchOrder,
@@ -48,9 +46,7 @@ STAGES = [
     Padder,
     copy_from_state('padded_db_schema', 'db_schema'),
     #####################################
-    AddSymbolTableRand,
-    AddSymbolicSchemaWorkshop,
-    AddSymbolicQuestionWorkshop,
+    Masking,
     ####################################
     LlmJoinHint,
     #####################################
