@@ -47,6 +47,8 @@ class StaticConf(BaseModel):
     encryption: str = "mask"
     batch_size: int = 1
     report: bool = True
+    seed: int = 458
+    schema_options_limit: int = 64
 
     @property
     def questions_path(self):
@@ -55,6 +57,10 @@ class StaticConf(BaseModel):
     @property
     def tables_path(self):
         return os.path.join("data", self.ds, "tables.json")
+
+    @property
+    def all_tables_path(self):
+        return os.path.join("data", "bs", "all_tables.json")
 
     @property
     def schema_options_path(self):

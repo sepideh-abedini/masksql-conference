@@ -1,4 +1,8 @@
-from src.pipeline.pipes.attack.schema_attack_data import SchemaAttack
+from src.pipeline.pipes.utils.snapshot import Snapshot
+from src.pipeline.pipes.attack.domain_attack import DomainAttack
+from src.pipeline.pipes.attack.schema_attack_seeded import SchemaAttackSeededOptions
+from src.pipeline.pipes.attack.schema_label_attack import SchemaLabelAttack
+from src.pipeline.pipes.attack.token_recon_attack import TokenReconAttackTopK
 from src.pipeline.pipes.covered.detect_values import DetectValues
 from src.pipeline.pipes.experimental.add_filtered_schema import AddFilteredSchema
 from src.pipeline.pipes.experimental.add_filtered_schema_slm import AddFilteredSchemaSlm
@@ -12,6 +16,7 @@ from src.pipeline.pipes.experimental.slm_table_filter import SlmTableFilter
 from src.pipeline.pipes.new.add_distinct import AddDistinct
 from src.pipeline.pipes.new.calc_exec_acc import CalcExecAcc
 from src.pipeline.pipes.new.exec_conc_sql import ExecuteConcreteSql
+from src.pipeline.pipes.new.fix_batch_order import FixBatchOrder
 from src.pipeline.pipes.new.link_db_id import LinkDbId
 from src.pipeline.pipes.new.link_explicit_refs import LinkExplicitRefs
 from src.pipeline.pipes.new.pad_step import Padder
@@ -24,6 +29,7 @@ from src.pipeline.pipes.workshop_steps.add_symb_schema_workshop import AddSymbol
 from src.pipeline.tmp_stages.symb_table_rand import AddSymbolTableRand
 
 STAGES = [
+    FixBatchOrder,
     GenerateResd,
     RankSchemaResd,
     AddFilteredSchema,
@@ -61,5 +67,10 @@ STAGES = [
     AddDistinct,
     PickSql,
     CalcExecAcc,
-    SchemaAttack,
+    #####################################
+    DomainAttack,
+    SchemaLabelAttack,
+    TokenReconAttackTopK,
+    SchemaAttackSeededOptions,
+    Snapshot
 ]

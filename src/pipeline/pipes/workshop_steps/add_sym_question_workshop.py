@@ -13,7 +13,7 @@ from src.utils.utils import replace_str_punc, replace_str
 
 
 @requires({'schema_links', 'value_links', 'actual_to_symbol'})
-@provides({'masked_terms', 'symbolic_question', 'masked', 'symbol_to_value', 'masked_to_links'})
+@provides({'masked_terms', 'symbolic_question', 'masked', 'symbol_to_value', 'masked_to_links', 'symbol_to_actual_list'})
 class AddSymbolicQuestionWorkshop(PipelineStage):
     def __init__(self, conf: ExperimentConfig):
         super().__init__(conf)
@@ -105,6 +105,7 @@ class AddSymbolicQuestionWorkshop(PipelineStage):
             schema_links, filtered_schema_links
         )
         masked_terms = []
+        symbol_to_actual_list = dict()
 
         symbolic_question = question
         masked = 0
@@ -126,6 +127,7 @@ class AddSymbolicQuestionWorkshop(PipelineStage):
         for question_term in sorted_value_terms:
             schema_item = value_links[question_term]
             try:
+                prev_q = symbolic_question
                 symbolic_question = self.symbolize_value(
                     symbolic_question,
                     question_term,
@@ -135,6 +137,8 @@ class AddSymbolicQuestionWorkshop(PipelineStage):
                     symbol_table,
                     schema
                 )
+                if prev_q != symbolic_question:
+                    symbol_to_actual_list.setdefault(f"[V{self.vid - 1}]", []).append(question_term)
                 masked_terms.append(question_term)
                 masked += 1
             except Exception as e:
@@ -143,9 +147,13 @@ class AddSymbolicQuestionWorkshop(PipelineStage):
         for question_term in sorted_schema_terms:
             schema_items = updated_schema_links[question_term]
             try:
+                prev_q = symbolic_question
                 symbolic_question = self.symbolize_term(
                     symbolic_question, question_term, schema_items, symbol_table
                 )
+                if prev_q != symbolic_question:
+                    symbol = self.get_symbol(schema_items, symbol_table)
+                    symbol_to_actual_list.setdefault(symbol, []).append(question_term)
                 masked_terms.append(question_term)
                 masked += 1
             except Exception as e:
@@ -157,6 +165,7 @@ class AddSymbolicQuestionWorkshop(PipelineStage):
                 prev_q = symbolic_question
                 symbolic_question = replace_str_punc(symbolic_question, question_term, symbol)
                 if prev_q != symbolic_question:
+                    symbol_to_actual_list.setdefault(symbol, []).append(question_term)
                     masked_terms[question_term] = symbol
                     masked += 1
             except Exception as e:
@@ -167,6 +176,7 @@ class AddSymbolicQuestionWorkshop(PipelineStage):
             "symbol_to_value": self.value_dict,
             "masked": masked,
             "masked_terms": masked_terms,
-            "masked_to_links": dict()
+            "masked_to_links": dict(),
+            "symbol_to_actual_list": symbol_to_actual_list
         }
         return updates

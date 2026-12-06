@@ -4,6 +4,7 @@ from pydantic import BaseModel
 class SchemaAttackData(BaseModel):
     gold_choice: int
     attacker_choice: int
+    candidate_db_ids: list[str] | None = None
 
 
 class State(BaseModel):
@@ -17,6 +18,7 @@ class State(BaseModel):
     db_id_refs: list[str] | None = None
     actual_to_symbol: dict[str, str] | None = None
     symbol_to_actual: dict[str, str] | None = None
+    symbol_to_actual_list: dict[str, list[str]] | None = None
     symbolic_schema: str | None = None
     masked_terms: list[str] | None = None
     masked_terms_dict: dict[str, str] | None = None
@@ -37,6 +39,9 @@ class State(BaseModel):
     pred_res: list[tuple] | None = None
 
     schema_attack: SchemaAttackData | None = None
+    domain_attack: list[str] | None = None
+    tra_topk_dict: dict[str, list[str]] | None = None
+    schema_label_dict: dict[str, list[str]] | None = None
 
     #     Experimental
     conc_exec_acc: int | None = None

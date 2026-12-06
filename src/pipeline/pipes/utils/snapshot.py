@@ -1,17 +1,35 @@
 import os
+import shutil
+
+from loguru import logger
 
 from src.conf.expr_conf_tpl import ExperimentConfig
 from src.pipeline.pipes.utils.readonly_stage import ReadonlyStage
-from src.pipeline.stage import PipelineStage
 from src.store.dp_repo import Datapoint
-from src.utils.json_utils import write_json
+from src.utils.json_utils import read_json, write_json
+
+EXPORTS_DIR = os.environ.get("EXPORTS_DIR", "exports")
 
 
 class Snapshot(ReadonlyStage):
-    out_dir = "tmp/snapshots"
+    def __init__(self, conf: ExperimentConfig):
+        super().__init__(conf)
+        self.snapshot_dir = os.path.join("tmp", str(conf.idx), "snapshots")
+        shutil.rmtree(self.snapshot_dir, ignore_errors=True)
+        os.makedirs(self.snapshot_dir)
 
     async def read(self, d: Datapoint):
-        expr_stage_dir = os.path.join(self.out_dir, str(self.conf.idx), f"stage-{d.stage}")
-        os.makedirs(expr_stage_dir, exist_ok=True)
-        snapshot_file = os.path.join(expr_stage_dir, f"{d.idx.input_idx}.json")
-        write_json(snapshot_file, d.model_dump())
+        path = os.path.join(self.snapshot_dir, f"{d.idx.input_idx}.json")
+        write_json(path, d.model_dump(mode="json"))
+
+    def __del__(self):
+        data = []
+        for f in sorted(os.listdir(self.snapshot_dir)):
+            if f.endswith(".json"):
+                data.append(read_json(os.path.join(self.snapshot_dir, f)))
+        export_dir = os.path.join(EXPORTS_DIR, self.conf.idx.template_idx)
+        os.makedirs(export_dir, exist_ok=True)
+        export_path = os.path.join(export_dir, f"{self.conf.idx}.json")
+        logger.info(f"Saving {len(data)} datapoints to {export_path}")
+        write_json(export_path, data)
+        write_json(os.path.join(export_dir, f"{self.conf.idx}.conf.json"), self.conf.model_dump(mode="json"))
