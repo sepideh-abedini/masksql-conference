@@ -15,7 +15,7 @@ import os
 @provides({"schema_attack"})
 class SchemaAttack(BatchPromptStage):
     def __init__(self, conf: ExperimentConfig):
-        super().__init__(conf, model=conf.models.sql_gen)
+        super().__init__(conf, model=conf.models.attack)
         self.schema_options_path = conf.schema_options_path
 
     def read_schemas(self) -> Dict[str, DatabaseSchema]:

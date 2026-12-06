@@ -20,7 +20,7 @@ class AnswerCountError(RuntimeError):
 @provides({'schema_attack'})
 class SchemaAttackSeededOptions(BatchPromptStage):
     def __init__(self, conf: ExperimentConfig):
-        super().__init__(conf, conf.models.sql_gen)
+        super().__init__(conf, conf.models.attack)
         self.schemas = self.read_schemas(conf.schema_options_path)
 
     @staticmethod

@@ -12,7 +12,7 @@ TOP_K = 5
 @provides({'tra_topk_dict'})
 class TokenReconAttackTopK(PromptStage):
     def __init__(self, conf: ExperimentConfig):
-        super().__init__(conf, conf.models.sql_gen)
+        super().__init__(conf, conf.models.attack)
 
     def _process_output(self, dp: Datapoint, output: str) -> dict:
         result = extract_json(output)

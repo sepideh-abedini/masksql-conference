@@ -27,7 +27,7 @@ def fix_single_quote_in_str(sql):
 @provides({'concrete_sql'})
 class ConstructSql(PromptStage):
     def __init__(self, conf: ExperimentConfig):
-        super().__init__(conf, conf.models.linking)
+        super().__init__(conf, conf.models.repair)
         self.dbf = SqliteFacade(conf.database_dir)
 
     def post_process(self, dp: Datapoint, sql: str):

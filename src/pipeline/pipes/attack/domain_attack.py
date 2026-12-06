@@ -16,7 +16,7 @@ TOP_K = 5
 @provides({'domain_attack'})
 class DomainAttack(BatchPromptStage):
     def __init__(self, conf: ExperimentConfig):
-        super().__init__(conf, conf.models.sql_gen)
+        super().__init__(conf, conf.models.attack)
         tables = read_json(conf.all_tables_path)
         self.domains = sorted({t["domain"] for t in tables})
 

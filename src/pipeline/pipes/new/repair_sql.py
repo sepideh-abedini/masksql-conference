@@ -23,7 +23,7 @@ from src.utils.llm_util import extract_sql
 class RepairSQL(PromptStage):
 
     def __init__(self, conf: ExperimentConfig):
-        super().__init__(conf, conf.models.linking)
+        super().__init__(conf, conf.models.repair)
 
     def _process_output(self, dp: Datapoint, output: str):
         row = dp.state
@@ -69,7 +69,7 @@ def extract_num(text):
 @provides({'pred_sql'})
 class PickSql(PromptStage):
     def __init__(self, conf: ExperimentConfig):
-        super().__init__(conf, conf.models.linking)
+        super().__init__(conf, conf.models.repair)
         self.dbf = SqliteFacade(conf.database_dir)
         self.state = dict()
 

@@ -25,6 +25,8 @@ class ModelsConfig(BaseModel):
     linking: str
     schema_linking: str
     sql_gen: str
+    repair: str = Field(default_factory=lambda data: data["linking"])
+    attack: str = Field(default_factory=lambda data: data["sql_gen"])
     ultimate: str = "anthropic/claude-opus-4.7"
 
 
