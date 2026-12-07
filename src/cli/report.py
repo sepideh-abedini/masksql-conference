@@ -3,7 +3,7 @@ import os
 from loguru import logger
 from rich.console import Console
 
-from src.commands.dry_run import DryRun
+from src.cli.dry_run import DryRun
 from src.conf.expr_conf_tpl import ExperimentConfig
 from src.expr.expr_debug import report_dps_scores
 from src.pipeline.pipes.utils.snapshot import EXPORTS_DIR

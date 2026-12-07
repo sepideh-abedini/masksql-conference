@@ -1,0 +1,49 @@
+import os
+
+import pandas as pd
+from pandas import DataFrame
+
+from src.conf.expr_conf_tpl import ExperimentConfig
+from src.pipeline.pipes.utils.snapshot import EXPORTS_DIR
+from src.scores.metrics import METRICS
+from src.scores.score_calculator import ScoreCalculator
+from src.store.dp_repo_new import Datapoint
+from src.utils.json_utils import read_json
+
+
+class RunCollector:
+    def __init__(self):
+        self.calculator = ScoreCalculator(METRICS)
+
+    def export_path(self, conf: ExperimentConfig, suffix: str) -> str:
+        export_dir = os.path.join(EXPORTS_DIR, conf.idx.template_idx)
+        return os.path.join(export_dir, f"{conf.idx}{suffix}")
+
+    def identifiers(self, conf: ExperimentConfig) -> DataFrame:
+        run_conf = read_json(self.export_path(conf, ".conf.json"))
+        run_conf.pop("dp_ids")
+        run = run_conf.pop("idx")
+        identifiers = pd.json_normalize(run_conf)
+        identifiers.insert(0, "run", run)
+        return identifiers
+
+    def frame(self, conf: ExperimentConfig) -> DataFrame:
+        dps = []
+        for row in read_json(self.export_path(conf, ".json")):
+            dp = Datapoint.model_validate(row)
+            dps.append(dp)
+        scores = self.calculator.calc(dps)
+        scores = scores.apply(pd.to_numeric, errors="coerce")
+        frame = scores.reset_index(names="question")
+        frame.insert(1, "db_id", [d.input.db_id for d in dps])
+        identifiers = self.identifiers(conf)
+        for position, column in enumerate(identifiers.columns):
+            frame.insert(position, column, identifiers.at[0, column])
+        return frame
+
+    def collect(self, confs: list[ExperimentConfig]) -> DataFrame:
+        frames = []
+        for conf in confs:
+            frame = self.frame(conf)
+            frames.append(frame)
+        return pd.concat(frames, ignore_index=True)

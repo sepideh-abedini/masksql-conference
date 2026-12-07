@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 from tqdm.asyncio import tqdm_asyncio
 
-from src.commands.env import Env
+from src.cli.env import Env
 
 TEST_ENV = {
     "MAX_CONC": "1",

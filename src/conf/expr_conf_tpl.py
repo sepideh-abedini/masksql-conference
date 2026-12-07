@@ -8,7 +8,7 @@ from zoneinfo import ZoneInfo
 
 import yaml
 from loguru import logger
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 from pydantic import Field
 
 from src.store.conf_idx import ConfigIdx, TemplateIdx
@@ -93,7 +93,8 @@ class StaticConf(BaseModel):
 
 
 class DynamicConf(BaseModel):
-    x: list[int]
+    model_config = ConfigDict(extra="allow")
+    x: list[int] = [0]
 
 
 class ExperimentConfig(StaticConf):
@@ -127,8 +128,8 @@ class ExperimentConfigTemplate(BaseModel):
             data = data[START:START + LIMIT]
         return data
 
-    def read_data(self, dp_repo: DatapointRepositoryNew, template_idx: str, index: int) -> list[Datapoint]:
-        data = read_json(self.static.questions_path)
+    def read_data(self, static: StaticConf, dp_repo: DatapointRepositoryNew, template_idx: str, index: int) -> list[Datapoint]:
+        data = read_json(static.questions_path)
         data = self.filter_dps(data)
         shuffle(data)
         dps = []
@@ -138,25 +139,22 @@ class ExperimentConfigTemplate(BaseModel):
                 input=d, state=dict())
             dps.append(dp)
             dp_repo.create(dp)
-        logger.info(f"Datapoints initialized for {template_idx}: {self.static.questions_path} {len(data)}")
+        logger.info(f"Datapoints initialized for {template_idx}: {static.questions_path} {len(data)}")
         return dps
 
     def instances(self, dp_repo: DatapointRepositoryNew) -> list[ExperimentConfig]:
-        dynamic_values = self.dynamic.model_dump(exclude_defaults=True)
-
-        keys = list(dynamic_values.keys())
-        values = [dynamic_values[key] for key in keys]
+        grid = self.dynamic.model_dump()
+        keys = list(grid.keys())
+        values = [grid[key] for key in keys]
 
         confs = []
         for i, combo in enumerate(product(*values)):
-            dps = self.read_data(dp_repo, self.idx, i)
-            dp_ids = list(map(lambda x: x.idx, dps))
-            conf = ExperimentConfig(
-                idx=ConfigIdx(template_idx=self.idx, index=i),
-                **self.static.model_dump(),
-                **dict(zip(keys, combo)),
-                dp_ids=dp_ids
-            )
+            data = self.static.model_dump()
+            data.update(zip(keys, combo))
+            static = StaticConf.model_validate(data)
+            dps = self.read_data(static, dp_repo, self.idx, i)
+            dp_ids = [d.idx for d in dps]
+            conf = ExperimentConfig(idx=ConfigIdx(template_idx=self.idx, index=i), dp_ids=dp_ids, **data)
             confs.append(conf)
 
         return confs

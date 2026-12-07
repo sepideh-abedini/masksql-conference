@@ -17,9 +17,6 @@ from transformers.trainer_utils import set_seed
 from torch.utils.tensorboard import SummaryWriter
 from utils.load_dataset import ColumnAndTableClassifierDataset
 
-TRUNCATED_DATASET_PATH = "../data/resd/truncated_dataset.json"
-
-
 def parse_option():
     parser = argparse.ArgumentParser("command line arguments for fine-tuning schema item classifier.")
     parser.add_argument('--batch_size', type=int, default=8, help='input batch size.')
@@ -491,6 +488,7 @@ def classify_schema(opt):
                 truncated_data_info.append([data_id, truncated_table_ids])
 
         # additionally, we need to consider and predict discarded tables and columns
+        truncated_path = os.path.join(os.path.dirname(opt.output_filepath), "truncated_dataset.json")
         prev_info = None
         new_info = truncated_data_info
         steady = 3
@@ -517,10 +515,10 @@ def classify_schema(opt):
 
                 truncated_dataset.append(truncated_data)
 
-            with open(TRUNCATED_DATASET_PATH, "w") as f:
+            with open(truncated_path, "w") as f:
                 f.write(json.dumps(truncated_dataset, indent=2, ensure_ascii=False))
 
-            opt.dev_filepath = TRUNCATED_DATASET_PATH
+            opt.dev_filepath = truncated_path
             total_table_pred_probs, total_column_pred_probs = _test(opt)
 
             for data_id, data in enumerate(truncated_dataset):
@@ -573,7 +571,7 @@ def classify_schema(opt):
                     truncated_data_info.append([data_id, truncated_table_ids])
             prev_info = new_info
             new_info = truncated_data_info
-            os.remove(TRUNCATED_DATASET_PATH)
+            os.remove(truncated_path)
 
         with open(opt.output_filepath, "w") as f:
             f.write(json.dumps(dataset, indent=2, ensure_ascii=False))

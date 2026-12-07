@@ -3,8 +3,8 @@ import shutil
 
 from loguru import logger
 
-from src.commands.command import Command
-from src.commands.env import Env
+from src.cli.command import Command
+from src.cli.env import Env
 
 TMP_DIR = "tmp"
 

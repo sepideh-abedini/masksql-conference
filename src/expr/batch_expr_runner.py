@@ -14,11 +14,16 @@ MAX_CONC = int(os.environ.get("MAX_CONC", "10"))
 OVERRIDE_STAGE = int(os.environ.get('OVERRIDE_STAGE', sys.maxsize))
 
 
-def get_conf(conf_path):
+def get_confs(conf_path) -> list[ExperimentConfig]:
     data_repo = DatapointRepositoryNew()
     tpl = ExperimentConfigTemplate.load(conf_path)
-    confs = tpl.instances(data_repo)
-    return confs[0]
+    return tpl.instances(data_repo)
+
+
+async def run_all(confs: list[ExperimentConfig]):
+    for conf in confs:
+        runner = PipeRunner(conf)
+        await runner.run()
 
 
 def batch_dps(dps: list[Datapoint], batch_size: int) -> list[list[Datapoint]]:
@@ -34,8 +39,8 @@ class PipeRunner:
     data_repo: DatapointRepositoryNew
     pipe: BatchPipeline
 
-    def __init__(self, conf_path: str):
-        self.conf = get_conf(conf_path)
+    def __init__(self, conf: ExperimentConfig):
+        self.conf = conf
         self.pipe = PipelineFactory().get_pipeline(self.conf)
 
     @timed

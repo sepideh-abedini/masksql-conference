@@ -5,9 +5,9 @@ import sys
 import redis
 from loguru import logger
 
-from src.commands.command import Command
-from src.commands.env import REDIS_HOST, REDIS_PORT, Env
-from src.commands.smoke_report import SmokeReport
+from src.cli.command import Command
+from src.cli.env import REDIS_HOST, REDIS_PORT, Env
+from src.cli.smoke_report import SmokeReport
 from src.utils.json_utils import read_json
 from src.utils.llm_util import send_prompt
 

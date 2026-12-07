@@ -1,10 +1,12 @@
 import os
 import shutil
+import sys
 
 from loguru import logger
 
 from src.conf.expr_conf_tpl import ExperimentConfig
 from src.pipeline.pipes.utils.readonly_stage import ReadonlyStage
+from src.pipeline.stage import StateUpdate
 from src.store.dp_repo import Datapoint
 from src.utils.json_utils import read_json, write_json
 
@@ -12,6 +14,8 @@ EXPORTS_DIR = os.environ.get("EXPORTS_DIR", "exports")
 
 
 class Snapshot(ReadonlyStage):
+    batch_size = sys.maxsize
+
     def __init__(self, conf: ExperimentConfig):
         super().__init__(conf)
         self.snapshot_dir = os.path.join("tmp", str(conf.idx), "snapshots")
@@ -22,7 +26,12 @@ class Snapshot(ReadonlyStage):
         path = os.path.join(self.snapshot_dir, f"{d.idx.input_idx}.json")
         write_json(path, d.model_dump(mode="json"))
 
-    def __del__(self):
+    async def _process_internal_batch(self, dps: list[Datapoint], batch_index: int) -> list[StateUpdate]:
+        updates = await super()._process_internal_batch(dps, batch_index)
+        self.export()
+        return updates
+
+    def export(self):
         data = []
         for f in sorted(os.listdir(self.snapshot_dir)):
             if f.endswith(".json"):

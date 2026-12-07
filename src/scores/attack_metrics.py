@@ -1,7 +1,7 @@
 import re
 
 import pandas as pd
-from pandas import Series
+from pandas import DataFrame
 from pandas._libs.missing import NAType
 
 from src.scores.metric import Metric
@@ -69,9 +69,7 @@ class DomainInferenceAccuracy(Metric):
         gold = self.domains[dp.input.db_id]
         return float(normalize(guesses[0]) == normalize(gold))
 
-    def macro(self, dps: list[Datapoint], scores: Series) -> float:
-        domains = [self.domains[d.input.db_id] for d in dps]
-        values = pd.to_numeric(scores, errors="coerce")
-        frame = pd.DataFrame({"domain": domains, "score": values.to_numpy()})
-        per_domain = frame.groupby("domain")["score"].mean()
+    def aggregate(self, rows: DataFrame) -> float:
+        domains = rows["db_id"].map(self.domains)
+        per_domain = rows[self.name].groupby(domains).mean()
         return per_domain.mean()

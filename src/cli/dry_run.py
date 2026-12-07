@@ -4,7 +4,7 @@ from rich.console import Console
 from rich.markup import escape
 from rich.table import Table
 
-from src.commands.command import Command
+from src.cli.command import Command
 from src.conf.expr_conf_tpl import ExperimentConfig
 from src.pipeline.pipe_factory import PipelineFactory
 from src.pipeline.pipes.llm.batch_prompt_stage import BatchPromptStage

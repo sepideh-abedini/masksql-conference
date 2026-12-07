@@ -3,7 +3,7 @@ from itertools import product
 import pytest
 import yaml
 
-from src.expr.batch_expr_runner import PipeRunner
+from src.expr.batch_expr_runner import PipeRunner, get_confs
 from src.scores.metrics import METRICS
 from src.scores.score_calculator import ScoreCalculator
 from src.store.dp_repo_new import DatapointRepositoryNew
@@ -37,7 +37,8 @@ class ComboConf:
 async def test_full_pipe(tmp_path, gold, pad, masking):
     combo = ComboConf(gold, pad, masking)
     conf_path = combo.write(tmp_path)
-    runner = PipeRunner(conf_path)
+    confs = get_confs(conf_path)
+    runner = PipeRunner(confs[0])
     await runner.run()
     last_stage = len(runner.pipe.stages) - 1
     repo = DatapointRepositoryNew()

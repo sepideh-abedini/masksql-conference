@@ -2,7 +2,7 @@ import argparse
 
 from loguru import logger
 
-from src.commands.env import Env
+from src.cli.env import Env
 
 DEFAULT_CONFIG = "configs/full.yaml"
 
@@ -17,6 +17,7 @@ class Cli:
         self.add_smoke()
         self.add_dry_run()
         self.add_report()
+        self.add_evals()
         self.commands.add_parser("cleanup", help="Flush Redis datapoints and remove tmp/")
 
     def add_command(self, name: str, help: str, config_required: bool) -> argparse.ArgumentParser:
@@ -48,6 +49,18 @@ class Cli:
     def add_report(self):
         self.add_command("report", "Show scores from the exported results of a run", config_required=False)
 
+    def add_evals(self):
+        evals = self.commands.add_parser("evals", help="Reproduce the paper tables and figures")
+        kinds = evals.add_subparsers(dest="command", required=True)
+        self.add_result(kinds, "table", "Reproduce a paper table and save it as CSV", "t4")
+        self.add_result(kinds, "fig", "Reproduce a paper figure", "f1a")
+
+    def add_result(self, kinds, name: str, help: str, example: str):
+        command = kinds.add_parser(name, help=help)
+        command.add_argument("config", metavar="name", help=f"Name in the paper, e.g. {example}")
+        command.add_argument("-l", "--limit", type=int, help="Number of questions")
+        command.add_argument("-f", "--force", action="store_true", help="Ignore cached stages")
+
     def parse(self) -> argparse.Namespace:
         return self.parser.parse_args()
 
@@ -62,7 +75,7 @@ def main():
         logger.remove()
     else:
         configure_logging()
-    from src.commands.registry import COMMANDS
+    from src.cli.registry import COMMANDS
 
     command_class = COMMANDS[args.command]
     command = command_class(args.config)
