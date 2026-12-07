@@ -30,23 +30,23 @@ class LinkSchema(PromptStage):
                 or isinstance(schema_links, set)
                 or isinstance(schema_links, str)
                 or isinstance(schema_links, tuple)):
-            logger.error(f"Invalid schema links: {schema_links}")
+            logger.warning(f"Invalid schema links: {schema_links}")
             schema_links = dict()
 
         for question_term, schema_item in schema_links.items():
             if question_term.lower() not in question.lower():
-                logger.error(
+                logger.warning(
                     f"Invalid schema link {question_term} -> {schema_item}, term not found in question.\n\tQuestion: {question}")
                 continue
             if isinstance(schema_item, list):
                 for si in schema_item:
                     if si.lower() not in [i.lower() for i in schema_items]:
-                        logger.error(
+                        logger.warning(
                             f"Invalid schema link {question_term} -> {si}, schema item not exists:\n\tSchema Items: {schema_items}")
                         continue
             else:
                 if not schema_item or schema_item.lower() not in [i.lower() for i in schema_items]:
-                    logger.error(
+                    logger.warning(
                         f"Invalid schema link {question_term} -> {schema_item}, schema item not exists.\n\tSchema Items: {schema_items}")
                     continue
             refined_links[question_term] = schema_item

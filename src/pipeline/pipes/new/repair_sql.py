@@ -29,7 +29,7 @@ class RepairSQL(PromptStage):
         row = dp.state
         sql = extract_sql(output)
         if sql == "SELECT":
-            logger.error(f"Failed to extract sql from: {output}")
+            logger.warning(f"Failed to extract sql from: {output}")
             sql = row.concrete_sql
         return sql
 
@@ -78,11 +78,11 @@ class PickSql(PromptStage):
         sqls = self.state[dp.idx.serialize_to_string()]
         picked_idx = extract_num(output)
         if picked_idx is None:
-            logger.error(f"Failed to num from: {output}")
+            logger.warning(f"Failed to num from: {output}")
             return row.repair_sql
         picked_idx = int(picked_idx)
         if picked_idx >= len(sqls):
-            logger.error(f"Invalid pick idx: {picked_idx}")
+            logger.warning(f"Invalid pick idx: {picked_idx}")
             return row.repair_sql
         return sqls[picked_idx][0]
 

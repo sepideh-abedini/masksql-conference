@@ -33,7 +33,7 @@ class ConstructSqlNoQuestion(PromptStage):
         try:
             sql = self.post_process(dp, sql)
         except Exception as e:
-            logger.error(f"Failed to post process sql in construct: {sql}, error: {e}")
+            logger.warning(f"Failed to post process sql in construct: {sql}, error: {e}")
         return sql
 
     def _get_prompt(self, dp: Datapoint):

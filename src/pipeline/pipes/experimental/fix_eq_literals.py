@@ -177,5 +177,5 @@ def fix_literals_in_sql(dbf: SqliteFacade, db_id, question, sql, evidence):
         pred_sql = ast.sql(dialect="sqlite")
         return pred_sql
     except Exception as e:
-        logger.error(f"Failed to fix literals:\nDBID:{db_id}\nSQL: {sql}\nQuestion: {question}" + str(e))
+        logger.warning(f"Failed to fix literals:\nDBID:{db_id}\nSQL: {sql}\nQuestion: {question}" + str(e))
         return sql

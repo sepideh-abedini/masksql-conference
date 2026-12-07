@@ -20,7 +20,7 @@ class Metric(ABC):
         try:
             return self._calc_internal(dp)
         except Exception as e:
-            logger.error(f"Failed to calculate metric {self.name}: {e}")
+            logger.warning(f"Failed to calculate metric {self.name}: {e}")
             return pd.NA
 
     @abstractmethod

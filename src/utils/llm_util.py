@@ -112,7 +112,7 @@ def extract_object(text: str):
     if obj is None:
         obj = eval_literal(text)
     if obj is None:
-        logger.error(f"Failed to extract object: {text}")
+        logger.warning(f"Failed to extract object: {text}")
         obj = None
     return obj
 
@@ -125,9 +125,12 @@ def extract_sql(text: str) -> str:
         if "```" in text:
             res = re.findall(r"```([\s\S]*?)```", text)
             return res[0].strip()
-        return text.strip()
+        sql = text.strip()
+        if sql.startswith("`") and sql.endswith("`"):
+            sql = sql[1:-1]
+        return sql
     except Exception as e:
-        logger.error(f"Failed to extract sql: {text}, error={e}")
+        logger.warning(f"Failed to extract sql: {text}, error={e}")
         return text.strip()
 
 

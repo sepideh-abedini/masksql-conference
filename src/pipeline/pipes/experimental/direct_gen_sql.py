@@ -28,7 +28,7 @@ def extract_sql(output):
         if len(res) > 0:
             sql = res[0]
     else:
-        logger.error(f"Failed to extract sql from output: {output}")
+        logger.warning(f"Failed to extract sql from output: {output}")
     sql = sql.strip()
     sql = sql.replace("\n", " ")
     return sql

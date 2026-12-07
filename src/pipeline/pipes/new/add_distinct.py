@@ -37,7 +37,7 @@ class AddDistinct(PipelineStage):
             if sql_res and len(sql_res) > len(sql_res_unique):
                 sql = add_distinct(sql)
         except Exception as e:
-            logger.error(f"Failed to add distinct: {e}")
+            logger.warning(f"Failed to add distinct: {e}")
         updates = {
             'distinct_sql': sql
         }

@@ -24,7 +24,7 @@ class SqliteFacade:
         except sqlite3.OperationalError as e:
             if "interrupted" in str(e).lower():
                 err = "SQLite query timed out"
-                logger.error(f"SQLite query timed out: {sql}")
+                logger.warning(f"SQLite query timed out: {sql}")
             else:
                 err = str(e)
         except Exception as e:
@@ -56,7 +56,7 @@ class SqliteFacade:
             sql = f"SELECT DISTINCT {column} FROM {table} WHERE {column} IS NOT NULL"
         result, err = self.__exec_query_sync(db_id, sql)
         if err:
-            logger.error(f"Extracting values failed: {err} {sql}")
+            logger.warning(f"Extracting values failed: {err} {sql}")
             return []
         if len(result) >= 1000:
             result = result[:1000]

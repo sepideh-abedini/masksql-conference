@@ -106,7 +106,7 @@ class AddSymbolicQuestion(PipelineStage):
         tables = set()
         for schema_items in filtered_schema_links.values():
             if schema_items is None:
-                logger.error(f"Invalid schema item: {schema_items}")
+                logger.warning(f"Invalid schema item: {schema_items}")
                 continue
             if isinstance(schema_items, list):
                 schema_items_list = schema_items
@@ -161,10 +161,10 @@ class AddSymbolicQuestion(PipelineStage):
 
         value_links = row.value_links
         if isinstance(value_links, (list, str)):
-            logger.error(f"Invalid value links: {value_links}")
+            logger.warning(f"Invalid value links: {value_links}")
 
         if isinstance(filtered_value_links, (list, str)):
-            logger.error(f"Invalid value links: {filtered_value_links}")
+            logger.warning(f"Invalid value links: {filtered_value_links}")
             filtered_value_links = {}
 
         sorted_value_terms = sorted(filtered_value_links.keys(), key=len, reverse=True)

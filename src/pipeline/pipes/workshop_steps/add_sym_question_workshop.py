@@ -89,7 +89,7 @@ class AddSymbolicQuestionWorkshop(PipelineStage):
         tables = set()
         for schema_items in filtered_schema_links.values():
             if schema_items is None:
-                logger.error(f"Invalid schema item: {schema_items}")
+                logger.warning(f"Invalid schema item: {schema_items}")
                 continue
             items = (
                 [schema_items] if not isinstance(schema_items, list) else schema_items
@@ -142,11 +142,11 @@ class AddSymbolicQuestionWorkshop(PipelineStage):
         assert filtered_value_links is not None
 
         if isinstance(value_links, (list, str)):
-            logger.error(f"Invalid value links: {value_links}")
+            logger.warning(f"Invalid value links: {value_links}")
             value_links = {}
 
         if isinstance(filtered_value_links, (list, str)):
-            logger.error(f"Invalid value links: {filtered_value_links}")
+            logger.warning(f"Invalid value links: {filtered_value_links}")
             filtered_value_links = {}
 
         sorted_value_terms = sorted(value_links.keys(), key=len, reverse=True)
