@@ -1,6 +1,6 @@
 import sys
 
-from pydantic import ValidationError
+from pydantic import AliasChoices, Field, ValidationError
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -18,8 +18,8 @@ class Env(BaseSettings):
     log_level: str = "INFO"
     pipe_logs: bool = False
     prompt_logs: bool = False
-    openai_api_key: str
-    openai_base_url: str = "https://openrouter.ai/api/v1"
+    openai_api_key: str = Field(validation_alias=AliasChoices("openai_api_key", "litellm_master_key"))
+    openai_base_url: str = "http://localhost:4000/v1"
     openai_timeout: int = 60
     max_completion_tokens: int = 5000
     vlm_arch: str | None = None

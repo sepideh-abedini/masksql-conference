@@ -3,6 +3,7 @@ model_list:
     litellm_params:
       model: openrouter/*
       api_key: os.environ/OPENROUTER_API_KEY
+      api_base: os.environ/OPENROUTER_BASE_URL
 
 litellm_settings:
   drop_params: true

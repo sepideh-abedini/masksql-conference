@@ -12,7 +12,6 @@ TEST_ENV = {
     "max_conc": 1,
     "datapoint_db": 15,
     "max_completion_tokens": 5000,
-    "openai_base_url": "https://openrouter.ai/api/v1",
     "exports_dir": "tmp/test-exports",
     "prompt_logs": False,
 }
@@ -23,8 +22,6 @@ if os.environ.get("PYTHONHASHSEED") != "0":
 for key, value in TEST_ENV.items():
     setattr(env, key, value)
 env.select(limit=2, start=None, force=True)
-if not env.openai_api_key:
-    env.openai_api_key = "replay"
 
 
 async def ordered_gather(*tasks, **kwargs):
