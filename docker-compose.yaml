@@ -6,6 +6,19 @@ services:
       interval: 1s
       retries: 30
 
+  litellm:
+    image: litellm/litellm:main-v1.83.14-stable
+    command: --config /app/config.yaml
+    ports:
+      - "4000:4000"
+    volumes:
+      - ./configs/litellm/confg.yaml:/app/config.yaml:ro
+    env_file: .env
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:4000/health/liveliness')"]
+      interval: 2s
+      retries: 30
+
   msql:
     build: .
     image: masksql
@@ -13,7 +26,11 @@ services:
     depends_on:
       redis:
         condition: service_healthy
+      litellm:
+        condition: service_healthy
     env_file: .env
+    environment:
+      OPENAI_BASE_URL: http://litellm:4000/v1
     volumes:
       - ./configs:/app/configs
       - ./data:/app/data

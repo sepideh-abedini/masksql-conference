@@ -36,6 +36,7 @@ class DpConfig(BaseModel):
 class StaticConf(BaseModel):
     pipe: str
     ds: str
+    data_dir: str = "data"
     database_dir: str
     schema_options: int
     models: ModelsConfig
@@ -56,11 +57,11 @@ class StaticConf(BaseModel):
 
     @property
     def questions_path(self):
-        return os.path.join("data", self.ds, "questions.json")
+        return os.path.join(self.data_dir, self.ds, "questions.json")
 
     @property
     def tables_path(self):
-        return os.path.join("data", self.ds, "tables.json")
+        return os.path.join(self.data_dir, self.ds, "tables.json")
 
     @property
     def all_tables_path(self):
@@ -68,27 +69,27 @@ class StaticConf(BaseModel):
 
     @property
     def schema_options_path(self):
-        return os.path.join("data", self.ds, "extra", f"schemas_{self.schema_options}")
+        return os.path.join(self.data_dir, self.ds, "extra", f"schemas_{self.schema_options}")
 
     @property
     def resd_path(self):
-        return os.path.join("data", self.ds, "extra", f"resd_output.json")
+        return os.path.join(self.data_dir, self.ds, "extra", f"resd_output.json")
 
     @property
     def schema_links(self):
-        return os.path.join("data", self.ds, "extra", f"schema_links.json")
+        return os.path.join(self.data_dir, self.ds, "extra", f"schema_links.json")
 
     @property
     def tables_vocab_path(self):
-        return os.path.join("data", self.ds, "extra", "vocab", "tables.json")
+        return os.path.join(self.data_dir, self.ds, "extra", "vocab", "tables.json")
 
     @property
     def columns_vocab_path(self):
-        return os.path.join("data", self.ds, "extra", "vocab", "columns.json")
+        return os.path.join(self.data_dir, self.ds, "extra", "vocab", "columns.json")
 
     @property
     def literals_vocab_path(self):
-        return os.path.join("data", self.ds, "extra", "vocab", "literals.json")
+        return os.path.join(self.data_dir, self.ds, "extra", "vocab", "literals.json")
 
 
 class GridConf(BaseModel):
