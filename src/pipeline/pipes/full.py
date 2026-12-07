@@ -12,6 +12,7 @@ from src.pipeline.pipes.experimental.construct_sql import ConstructSql
 from src.pipeline.pipes.experimental.copy_field import copy_from_state
 from src.pipeline.pipes.experimental.gen_masked_instructions_extra import GenerateSymbolicInstructionsExtra
 from src.pipeline.pipes.schema.generate_resd import GenerateResd
+from src.pipeline.pipes.experimental.add_resd import AddResd
 from src.pipeline.pipes.experimental.llm_join_hints import LlmJoinHint
 from src.pipeline.pipes.experimental.rank_schema_resd import RankSchemaResd
 from src.pipeline.pipes.experimental.slm_table_filter import SlmTableFilter
@@ -27,6 +28,7 @@ from src.pipeline.pipes.new.unmask import UnmaskInstructions
 STAGES = [
     FixBatchOrder,
     GenerateResd,
+    AddResd,
     RankSchemaResd,
     AddFilteredSchema,
     #####################################

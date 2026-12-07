@@ -153,7 +153,7 @@ class ExperimentConfigTemplate(BaseModel):
             dp_ids = list(map(lambda x: x.idx, dps))
             conf = ExperimentConfig(
                 idx=ConfigIdx(template_idx=self.idx, index=i),
-                **self.static.dict(),
+                **self.static.model_dump(),
                 **dict(zip(keys, combo)),
                 dp_ids=dp_ids
             )

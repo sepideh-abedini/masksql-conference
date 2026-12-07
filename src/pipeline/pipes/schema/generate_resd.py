@@ -4,8 +4,10 @@ import subprocess
 import sys
 from pathlib import Path
 
+from loguru import logger
+
 from src.conf.expr_conf_tpl import ExperimentConfig
-from src.pipeline.stage import PipelineStage, StateUpdate, provides
+from src.pipeline.stage import PipelineStage, StateUpdate
 from src.store.dp_repo_new import Datapoint
 from src.utils.json_utils import read_json, write_json
 
@@ -15,30 +17,31 @@ WORK_DIR = Path("tmp/resd")
 PYTHON_DIR = str(Path(sys.executable).parent)
 
 
-@provides({'tc_original'})
 class GenerateResd(PipelineStage):
-    batch_size = sys.maxsize
-
     def __init__(self, conf: ExperimentConfig):
         super().__init__(conf)
+        resd_path = Path(conf.resd_path)
+        resd = read_json(str(resd_path)) if resd_path.exists() else []
+        done = {r["idx"] for r in resd}
+        ids = {d.input_idx for d in conf.dp_ids}
+        questions = [q for q in read_json(conf.questions_path) if q["idx"] in ids - done]
+        if not questions:
+            logger.info("RESD output exists for all questions, skipping.")
+            return
+        logger.info(f"Running RESD on {len(questions)} questions.")
+        self.run(questions)
+        output = read_json(str(WORK_DIR / "resd_output.json"))
+        write_json(str(resd_path), resd + output)
 
-    def prepare(self, dps: list[Datapoint]):
+    def run(self, questions: list[dict]):
         shutil.rmtree(WORK_DIR, ignore_errors=True)
         WORK_DIR.mkdir(parents=True)
-        ids = {d.input.idx for d in dps}
-        questions = [q for q in read_json(self.conf.questions_path) if q["idx"] in ids]
         write_json(str(WORK_DIR / "questions.json"), questions)
         shutil.copy(self.conf.tables_path, WORK_DIR / "tables.json")
         databases = Path(self.conf.database_dir).resolve()
         (WORK_DIR / "databases").symlink_to(databases)
-
-    async def _process_internal_batch(self, dps: list[Datapoint], batch_index: int) -> list[StateUpdate]:
-        self.prepare(dps)
         env = {**os.environ, "PATH": PYTHON_DIR + os.pathsep + os.environ["PATH"]}
         subprocess.run(["bash", RESD_SCRIPT, str(WORK_DIR), DEVICE], env=env, check=True)
-        rows = read_json(str(WORK_DIR / "resd_output.json"))
-        ranks = {r["idx"]: r["tc_original"] for r in rows}
-        return [{'tc_original': ranks[d.input.idx]} for d in dps]
 
     async def _process_internal_single(self, d: Datapoint) -> StateUpdate:
         return dict()
