@@ -1,10 +1,12 @@
 import os
+import sys
 import json
 import torch
 import transformers
 import argparse
 import torch.optim as optim
 
+from loguru import logger
 from tqdm import tqdm
 from copy import deepcopy
 from tokenizers import AddedToken
@@ -16,6 +18,9 @@ from utils.classifier_loss import ClassifierLoss
 from transformers.trainer_utils import set_seed
 from torch.utils.tensorboard import SummaryWriter
 from utils.load_dataset import ColumnAndTableClassifierDataset
+
+logger.remove()
+logger.add(sys.stderr, level=os.environ.get("LOG_LEVEL", "INFO"))
 
 def parse_option():
     parser = argparse.ArgumentParser("command line arguments for fine-tuning schema item classifier.")
@@ -493,10 +498,10 @@ def classify_schema(opt):
         new_info = truncated_data_info
         steady = 3
         while len(truncated_data_info) != 0:
-            print("INSIDE LOOP: ")
+            logger.debug("INSIDE LOOP")
             truncated_dataset = []
             if new_info == prev_info:
-                print("STEADY!!!!", steady)
+                logger.debug(f"Steady: {steady}")
                 steady -= 1
             if steady <= 0:
                 break
@@ -558,13 +563,12 @@ def classify_schema(opt):
                 for table_id in range(table_num):
                     # the current table is not predicted
                     if data["table_pred_probs"][table_id] == -1:
-                        print("NOT PREDICTED:", table_id)
+                        logger.debug(f"Table not predicted: {table_id}")
                         truncated_table_ids.append(table_id)
                     # some columns in the current table are not predicted
                     if data["table_pred_probs"][table_id] != -1 and -1 in data["column_pred_probs"][table_id]:
-                        print("SOME COLUMNS NOT PREDICTED:", table_id)
-                        print(data["column_pred_probs"][table_id])
-                        print(data["question"])
+                        logger.debug(f"Some columns not predicted in table {table_id}: {data['question']}")
+                        logger.debug(data["column_pred_probs"][table_id])
                         truncated_table_ids.append(table_id)
 
                 if len(truncated_table_ids) > 0:

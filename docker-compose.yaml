@@ -1,8 +1,10 @@
 services:
   redis:
     image: redis:7
+    ports:
+      - "6379:6379"
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
+      test: [ "CMD", "redis-cli", "ping" ]
       interval: 1s
       retries: 30
 
@@ -13,9 +15,12 @@ services:
       - "4000:4000"
     volumes:
       - ./configs/litellm/config.yaml:/app/config.yaml:ro
+      - ./configs/litellm/custom_callbacks.py:/app/custom_callbacks.py:ro
     env_file: .env
+    environment:
+      OPENROUTER_BASE_URL: https://openrouter.ai/api/v1
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:4000/health/liveliness')"]
+      test: [ "CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:4000/health/liveliness')" ]
       interval: 2s
       retries: 30
 

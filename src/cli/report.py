@@ -47,7 +47,7 @@ class Report(DryRun):
         if not self.dps:
             logger.error(f"Export {self.export_path} has no datapoints")
             return
-        metrics = get_metrics(self.conf.metrics)
-        report_dps_scores(self.dps, metrics)
         settings = self.settings()
         Console().print(settings)
+        metrics = get_metrics(self.conf.metrics)
+        report_dps_scores(self.dps, metrics)

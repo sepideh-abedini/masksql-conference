@@ -4,10 +4,10 @@ from matplotlib.figure import Figure as PlotFigure
 from pandas import DataFrame
 
 from src.evaluations.figure import Figure
+from src.evaluations.table2 import Table2
 
 CATEGORIES = "configs/eval/figures/f3-categories.yaml"
-METHOD_RUNS = "configs/eval/tables/t2.yaml"
-METHODS = {"full": "MaskSQL", "direct-llm": "Direct LLM", "direct-slm": "Direct SLM"}
+METHOD_RUNS = "configs/eval/tables/t2-ministral-gpt.yaml"
 METHOD_ORDER = ["Direct LLM", "MaskSQL", "Direct SLM"]
 CATS = ["c1", "c2", "c3", "c4", "c5", "c6"]
 GROUPS = {"c1": "Cat$_1$-Cat$_3$", "c2": "Cat$_1$-Cat$_3$", "c3": "Cat$_1$-Cat$_3$",
@@ -28,8 +28,10 @@ class Figure3(Figure):
 
     def scores(self, runs: DataFrame) -> DataFrame:
         rows = runs[runs["pipe"] != "questions"].copy()
-        key = rows["pipe"].where(rows["pipe"] == "full", rows["pipe"] + "-" + rows["direct"])
-        rows["method"] = key.map(METHODS)
+        methods = Table2()
+        for method in methods.rows:
+            selected = methods.select(rows, method.filters)
+            rows.loc[selected.index, "method"] = method.label
         rows["ea"] = rows["ExecAcc"] * 100
         return rows
 

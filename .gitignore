@@ -26,3 +26,4 @@ local
 .cache
 !.env.example
 data
+exports

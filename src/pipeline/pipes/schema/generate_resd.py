@@ -40,7 +40,7 @@ class GenerateResd(PipelineStage):
         shutil.copy(self.conf.tables_path, WORK_DIR / "tables.json")
         databases = Path(self.conf.database_dir).resolve()
         (WORK_DIR / "databases").symlink_to(databases)
-        process_env = {**os.environ, "PATH": PYTHON_DIR + os.pathsep + os.environ["PATH"]}
+        process_env = {**os.environ, "PATH": PYTHON_DIR + os.pathsep + os.environ["PATH"], "LOG_LEVEL": env.log_level}
         subprocess.run(["bash", RESD_SCRIPT, str(WORK_DIR), env.resd_device], env=process_env, check=True)
 
     async def _process_internal_single(self, d: Datapoint) -> StateUpdate:

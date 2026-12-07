@@ -1,4 +1,4 @@
-# Table 2, Figure 3b, 3c: direct LLM and SLM baselines and MaskSQL with Abstraction masking
+# Table 2: direct LLM and SLM baselines and MaskSQL with Abstraction masking
 
 idx: t2
 
@@ -22,8 +22,8 @@ static:
   gamma: 0.9
 
 variants:
-  - {pipe: direct, direct: llm}
-  - {pipe: direct, direct: slm}
+  - {pipe: direct}
+  - {pipe: direct, models: {sql_gen: "mistralai/ministral-8b-2512"}}
   - {pipe: full}
 
 grid:

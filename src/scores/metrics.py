@@ -75,23 +75,22 @@ class SchemaReidAdvantage(SchemaReid):
 
 
 METRICS = [
-    # ValueRecall(),
-    # SchemaLinkRecall()
-    ExecAcc(),
-    SchemaReid(),
-    TokenReconAccuracy(),
-    DomainInferenceAccuracy(),
-    SchemaReconAccuracy(),
-    MaskingRecall(),
-    RemoteTokenUsage(),
-    TotalTokenUsage(),
-    TotalLatency(),
+    ExecAcc,
+    SchemaReid,
+    TokenReconAccuracy,
+    DomainInferenceAccuracy,
+    SchemaReconAccuracy,
+    MaskingRecall,
+    RemoteTokenUsage,
+    TotalTokenUsage,
+    TotalLatency,
 ]
 
-AVAILABLE = {metric.name: metric for metric in [*METRICS, QueryCategory()]}
+AVAILABLE = {metric.__name__: metric for metric in [*METRICS, QueryCategory]}
 
 
 def get_metrics(names: list[str] | None) -> list[Metric]:
-    if names is None:
-        return METRICS
-    return [AVAILABLE[name] for name in names]
+    classes = METRICS
+    if names is not None:
+        classes = [AVAILABLE[name] for name in names]
+    return [metric_class() for metric_class in classes]

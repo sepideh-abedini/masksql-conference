@@ -4,7 +4,7 @@ import pytest
 import yaml
 
 from src.expr.batch_expr_runner import PipeRunner, get_confs
-from src.scores.metrics import METRICS
+from src.scores.metrics import get_metrics
 from src.scores.score_calculator import ScoreCalculator
 from src.store.dp_repo_new import DatapointRepositoryNew
 
@@ -13,6 +13,7 @@ GOLD = [False, True]
 PAD = [False, True]
 MASKING = ["abs", "hash", "dp", "fpe"]
 COMBOS = list(product(GOLD, PAD, MASKING))
+METRICS = get_metrics(None)
 METRIC_NAMES = [metric.name for metric in METRICS]
 
 

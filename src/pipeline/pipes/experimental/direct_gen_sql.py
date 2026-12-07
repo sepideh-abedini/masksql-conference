@@ -38,13 +38,7 @@ def extract_sql(output):
 @provides({'pred_sql'})
 class DirectGenSql(PromptStage):
     def __init__(self, conf: ExperimentConfig):
-        if conf.direct == "slm":
-            model = conf.models.linking
-        elif conf.direct == "llm":
-            model = conf.models.sql_gen
-        else:
-            raise ValueError(f"Invalid direct mode: {conf.direct}")
-        super().__init__(conf, model)
+        super().__init__(conf, conf.models.sql_gen)
 
     def _process_output(self, row, output):
         return extract_sql(output)

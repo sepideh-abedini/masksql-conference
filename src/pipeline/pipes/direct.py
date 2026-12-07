@@ -11,6 +11,5 @@ STAGES = [
     # AddFilteredSchema,
     DirectGenSql,
     CalcExecAcc,
-    FullRelaxedExecAccV3,
     Snapshot
 ]

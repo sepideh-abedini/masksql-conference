@@ -23,6 +23,7 @@ class Evals(Command):
     def add_arguments(cls, parser: ArgumentParser):
         parser.add_argument("result", metavar="name", help=f"Name in the paper, e.g. {cls.example}")
         parser.add_argument("-l", "--limit", type=int, help="Number of questions")
+        parser.add_argument("-s", "--start", type=int, help="Index of the first question")
         parser.add_argument("-f", "--force", action="store_true", help="Ignore cached stages")
 
     def run(self):

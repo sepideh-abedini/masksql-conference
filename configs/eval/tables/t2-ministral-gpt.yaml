@@ -1,0 +1,30 @@
+# Table 2 on DS2 and Figure 3b, 3c: direct SLM (Ministral), direct LLM (GPT-4.1-mini) and MaskSQL
+
+idx: t2-ministral-gpt
+
+static:
+  pipe: full
+  ds: 'data/ds2'
+  database_dir: "data/databases"
+  schema_options: 64
+  schema_options_limit: 50
+  masking: "abs"
+  attacks: false
+  report: false
+  metrics: [ExecAcc, RemoteTokenUsage, QueryCategory]
+  models:
+    linking: "mistralai/ministral-8b-2512"
+    sql_gen: "openai/gpt-4.1-mini"
+    schema_linking: "mistralai/ministral-8b-2512"
+    repair: "mistralai/ministral-8b-2512"
+  batch_size: 10
+  epsilon: 1
+  gamma: 0.9
+
+variants:
+  - {pipe: direct, models: {sql_gen: "mistralai/ministral-8b-2512"}}
+  - {pipe: direct}
+  - {pipe: full}
+
+grid:
+  ds: [data/ds2]

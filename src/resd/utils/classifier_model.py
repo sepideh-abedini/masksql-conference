@@ -18,7 +18,6 @@ class MyClassifier(nn.Module):
             # load config
             config = AutoConfig.from_pretrained(model_name_or_path)
             # randomly initialize model's parameters according to the config
-            print(torch.cuda.is_available())
             self.plm_encoder = model_class(config).to(device)
         elif mode == "train":
             self.plm_encoder = model_class.from_pretrained(model_name_or_path).to(

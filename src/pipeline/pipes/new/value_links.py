@@ -1,3 +1,5 @@
+from loguru import logger
+
 from src.conf.expr_conf_tpl import ExperimentConfig
 from src.pipeline.pipes.llm.prompt_stage import PromptStage
 from src.pipeline.stage import requires, provides
@@ -19,7 +21,16 @@ class LinkValues(PromptStage):
             return dict()
         elif isinstance(obj, str):
             obj = eval(obj)
-        return obj
+        if not isinstance(obj, dict):
+            logger.warning(f"Invalid value links: {obj}")
+            return dict()
+        links = dict()
+        for value, column in obj.items():
+            if isinstance(column, (str, list)):
+                links[value] = column
+            else:
+                logger.warning(f"Value {value} has no column link: {column}")
+        return links
 
     def _get_prompt(self, dp: Datapoint) -> str:
         row = dp.state

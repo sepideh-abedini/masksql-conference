@@ -1,0 +1,31 @@
+# Table 3 on DS2 with a pool of 50 candidate schemas
+
+idx: t3-ds2
+
+static:
+  pipe: full
+  ds: 'data/ds2'
+  database_dir: "data/databases"
+  schema_options: 64
+  schema_options_limit: 50
+  masking: "abs"
+  pad: true
+  attacks: true
+  report: false
+  metrics: [SchemaReid]
+  models:
+    linking: "mistralai/ministral-8b-2512"
+    sql_gen: "openai/gpt-4.1-mini"
+    schema_linking: "mistralai/ministral-8b-2512"
+    repair: "mistralai/ministral-8b-2512"
+    attack: "openai/gpt-4.1-mini"
+  batch_size: 10
+  epsilon: 1
+  gamma: 0.9
+
+variants:
+  - {schema_options: 64, schema_options_limit: 50}
+
+grid:
+  gold: [false, true]
+  ds: [data/ds2]

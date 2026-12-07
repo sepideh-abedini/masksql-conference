@@ -34,6 +34,7 @@ class DryRun(ConfigCommand):
     def add_arguments(cls, parser: ArgumentParser):
         cls.add_config(parser)
         parser.add_argument("-l", "--limit", type=int, help="Number of questions")
+        parser.add_argument("-s", "--start", type=int, help="Index of the first question")
 
     def question_count(self) -> int:
         questions = read_json(self.conf.questions_path)

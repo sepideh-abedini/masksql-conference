@@ -1,21 +1,14 @@
-#idx: direct-llm-bird-ds2-300-v2-3
-#idx: direct-llm-bird-ds2-300-v2-calib
-#idx: direct-llm-bs-orig
-idx: direct-llm-bs-alt
-static:
-  #  pipe: exec_acc_old
-  pipe: direct
-  #  ds: 'bird_300_wshop'
-#  ds: 'ds1'
-  ds: 'ds2'
-  #  ds: 'bird_300_orig'
-  schema_options: 50
-  database_dir: "data/databases"
-  models:
-    linking: "qwen/qwen-2.5-7b-instruct@preset/qwen"
-    sql_gen: "openai/gpt-4.1-mini"
-  direct: llm
+# direct-llm.yaml
 
-dynamic:
-  x:
-    - 1
+idx: direct-llm # Experiment ID
+
+static:
+  pipe: direct # Prompt one model with the question and the full schema, without masking
+  ds: 'data/ds2' # 'data/ds1': DS1, 'data/ds2': DS2
+  database_dir: "data/databases" # Databases directory
+  schema_options: 64 # Total available DB schemas
+  attacks: false
+  metrics: [ExecAcc, RemoteTokenUsage, TotalTokenUsage, TotalLatency]
+  models:
+    sql_gen: "openai/gpt-4.1-mini"
+    # Language model for SQL generation

@@ -7,7 +7,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Env(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", env_ignore_empty=True, extra="ignore")
 
-    limit: int = 5
+    limit: int = sys.maxsize
     start: int = 0
     override_stage: int = sys.maxsize
     filter_dps: bool = False

@@ -101,6 +101,8 @@ class One(ConfigCommand):
         table = Table(title="Input", show_header=False)
         table.add_row("Database", dp.input.db_id)
         table.add_row("Question", dp.input.question)
+        if dp.state.symbolic_question:
+            table.add_row("Masked question", remove_sql_brackets(dp.state.symbolic_question))
         table.add_row("SQL", remove_sql_brackets(dp.state.pred_sql))
         return table
 

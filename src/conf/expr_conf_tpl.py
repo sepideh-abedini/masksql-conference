@@ -20,10 +20,10 @@ from src.utils.json_utils import read_json
 
 
 class ModelsConfig(BaseModel):
-    linking: str
-    schema_linking: str
+    linking: str | None = None
+    schema_linking: str | None = None
     sql_gen: str
-    repair: str = Field(default_factory=lambda data: data["linking"])
+    repair: str | None = Field(default_factory=lambda data: data["linking"])
     attack: str = Field(default_factory=lambda data: data["sql_gen"])
     ultimate: str = "anthropic/claude-opus-4.7"
 
@@ -39,7 +39,6 @@ class StaticConf(BaseModel):
     database_dir: str
     schema_options: int
     models: ModelsConfig
-    direct: str | None = None
     domain_dir: str = "data/domain"
     epsilon: float | None = None
     beta: float | None = None

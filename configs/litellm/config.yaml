@@ -7,3 +7,4 @@ model_list:
 
 litellm_settings:
   drop_params: true
+  callbacks: custom_callbacks.handler

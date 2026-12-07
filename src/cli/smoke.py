@@ -71,7 +71,8 @@ class SmokeTest(ConfigCommand):
 
     async def check_models(self):
         models = self.conf.models
-        names = sorted({models.linking, models.schema_linking, models.sql_gen, models.repair, models.attack})
+        used = {models.linking, models.schema_linking, models.sql_gen, models.repair, models.attack}
+        names = sorted(used - {None})
         checks = [self.check_model(name) for name in names]
         await asyncio.gather(*checks)
 

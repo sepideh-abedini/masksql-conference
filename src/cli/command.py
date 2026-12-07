@@ -3,7 +3,7 @@ from argparse import ArgumentParser, Namespace
 
 from src.conf.expr_conf_tpl import ExperimentConfigTemplate
 
-DEFAULT_CONFIG = "configs/full.yaml"
+DEFAULT_CONFIG = "configs/masksql.yaml"
 
 
 class Command(ABC):

@@ -25,7 +25,7 @@ def decimal(value: float) -> str:
 
 
 class Row:
-    def __init__(self, label: str, metric: Metric | None = None, formatter: Formatter | None = None,
+    def __init__(self, label: str, metric: type[Metric] | None = None, formatter: Formatter | None = None,
                  text: dict[str, str] | None = None, **filters: Any):
         self.label = label
         self.metric = metric
@@ -35,7 +35,7 @@ class Row:
 
 
 class Column:
-    def __init__(self, label: str, metric: Metric | None = None, formatter: Formatter | None = None, **filters: Any):
+    def __init__(self, label: str, metric: type[Metric] | None = None, formatter: Formatter | None = None, **filters: Any):
         self.label = label
         self.metric = metric
         self.formatter = formatter
@@ -61,7 +61,8 @@ class Table(ABC):
 
     def cell(self, runs: DataFrame, row: Row, column: Column) -> str:
         filters = {**self.where, **row.filters, **column.filters}
-        metric = column.metric or row.metric
+        metric_class = column.metric or row.metric
+        metric = metric_class()
         formatter = column.formatter or row.formatter or percent
         rows = self.select(runs, filters)
         value = metric.aggregate(rows)
@@ -72,7 +73,9 @@ class Table(ABC):
         for row in self.rows:
             line = {self.header: row.label, **row.text}
             for column in self.columns:
-                line[column.label] = self.cell(runs, row, column)
+                text = row.text.get(column.label)
+                line.pop(column.label, None)
+                line[column.label] = text or self.cell(runs, row, column)
             lines.append(line)
         return DataFrame(lines)
 
