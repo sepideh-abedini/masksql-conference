@@ -3,6 +3,7 @@ import sys
 
 from src.conf.expr_conf_tpl import ExperimentConfig, ExperimentConfigTemplate
 from src.expr.expr_debug import report_dps_scores
+from src.scores.metrics import get_metrics
 from src.pipeline.pipe_factory import PipelineFactory
 from src.pipeline.pipeline import BatchPipeline
 from src.store.dp_repo_new import DatapointRepositoryNew, Datapoint
@@ -68,4 +69,5 @@ class PipeRunner:
     async def report(self):
         repo = DatapointRepositoryNew()
         dps = repo.read_ids(self.conf.dp_ids, len(self.pipe.stages) - 1)
-        report_dps_scores(dps)
+        metrics = get_metrics(self.conf.metrics)
+        report_dps_scores(dps, metrics)

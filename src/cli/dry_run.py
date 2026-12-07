@@ -21,7 +21,7 @@ class DryRun(Command):
         super().__init__(config)
         template = self.template()
         idx = ConfigIdx(template_idx=template.idx, index=0)
-        x = template.dynamic.x[0]
+        x = template.grid.x[0]
         self.conf = ExperimentConfig(idx=idx, x=x, dp_ids=[], **template.static.model_dump())
 
     def question_count(self) -> int:

@@ -2,6 +2,7 @@ from src.prompts.workshop.schema_link_prompt_workshop_iterative import SCHEMA_LI
 from src.scores.attack_metrics import TokenReconAccuracy, DomainInferenceAccuracy, SchemaReconAccuracy
 from src.scores.masking_recall import MaskingRecall
 from src.scores.metric import Metric
+from src.scores.query_category import QueryCategory
 from src.scores.usage_metrics import RemoteTokenUsage, TotalLatency, TotalTokenUsage
 from src.store.dp_repo_new import Datapoint
 
@@ -70,3 +71,11 @@ METRICS = [
     TotalTokenUsage(),
     TotalLatency(),
 ]
+
+AVAILABLE = {metric.name: metric for metric in [*METRICS, QueryCategory()]}
+
+
+def get_metrics(names: list[str] | None) -> list[Metric]:
+    if names is None:
+        return METRICS
+    return [AVAILABLE[name] for name in names]

@@ -10,6 +10,8 @@ from src.store.dp_repo_new import Datapoint
 
 
 class Metric(ABC):
+    numeric: bool = True
+
     def __init__(self):
         pass
 

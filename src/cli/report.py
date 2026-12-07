@@ -6,6 +6,7 @@ from rich.console import Console
 from src.cli.dry_run import DryRun
 from src.conf.expr_conf_tpl import ExperimentConfig
 from src.expr.expr_debug import report_dps_scores
+from src.scores.metrics import get_metrics
 from src.pipeline.pipes.utils.snapshot import EXPORTS_DIR
 from src.store.dp_repo_new import Datapoint
 from src.utils.json_utils import read_json
@@ -37,6 +38,7 @@ class Report(DryRun):
         if not self.dps:
             logger.error(f"Export {self.export_path} has no datapoints")
             return
-        report_dps_scores(self.dps)
+        metrics = get_metrics(self.conf.metrics)
+        report_dps_scores(self.dps, metrics)
         settings = self.settings()
         Console().print(settings)

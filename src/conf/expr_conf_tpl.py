@@ -54,6 +54,7 @@ class StaticConf(BaseModel):
     pad: bool = True
     attacks: bool = True
     schema_options_limit: int = 64
+    metrics: list[str] | None = None
 
     @property
     def questions_path(self):
@@ -92,7 +93,7 @@ class StaticConf(BaseModel):
         return os.path.join("data", self.ds, "extra", "vocab", "literals.json")
 
 
-class DynamicConf(BaseModel):
+class GridConf(BaseModel):
     model_config = ConfigDict(extra="allow")
     x: list[int] = [0]
 
@@ -106,7 +107,8 @@ class ExperimentConfig(StaticConf):
 class ExperimentConfigTemplate(BaseModel):
     idx: TemplateIdx
     static: StaticConf
-    dynamic: DynamicConf
+    variants: list[dict[str, Any]] = [{}]
+    grid: GridConf = GridConf()
 
     @staticmethod
     def read_yaml(path: str | Path) -> dict[str, Any]:
@@ -143,13 +145,15 @@ class ExperimentConfigTemplate(BaseModel):
         return dps
 
     def instances(self, dp_repo: DatapointRepositoryNew) -> list[ExperimentConfig]:
-        grid = self.dynamic.model_dump()
-        keys = list(grid.keys())
-        values = [grid[key] for key in keys]
+        fields = self.grid.model_dump()
+        keys = list(fields.keys())
+        values = [fields[key] for key in keys]
 
+        combos = product(self.variants, product(*values))
         confs = []
-        for i, combo in enumerate(product(*values)):
+        for i, (variant, combo) in enumerate(combos):
             data = self.static.model_dump()
+            data.update(variant)
             data.update(zip(keys, combo))
             static = StaticConf.model_validate(data)
             dps = self.read_data(static, dp_repo, self.idx, i)
