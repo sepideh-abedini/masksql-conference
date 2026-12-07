@@ -11,14 +11,12 @@ from loguru import logger
 from pydantic import BaseModel, ConfigDict
 from pydantic import Field
 
+from src.env import env
 from src.store.conf_idx import ConfigIdx, TemplateIdx
 from src.store.dp_idx import DatapointIdx
 from src.store.dp_repo_new import DatapointRepositoryNew, Datapoint
 from src.utils.json_utils import read_json
 
-START = int(os.environ.get("START", "0"))
-LIMIT = int(os.environ.get("LIMIT", "5"))
-FILTER_DPS = bool(int(os.environ.get("FILTER_DPS", "0")))
 
 
 class ModelsConfig(BaseModel):
@@ -121,13 +119,15 @@ class ExperimentConfigTemplate(BaseModel):
         return ExperimentConfigTemplate.model_validate(data)
 
     def filter_dps(self, data: list[Datapoint]) -> list[Datapoint]:
-        if FILTER_DPS:
+        if env.filter_dps:
             logger.info("Filtering bad datapoints")
             bad_ids = set(read_json("bad_ids.json"))
             data = list(filter(lambda x: x['idx'] in bad_ids, data))
         else:
-            logger.info(f"Limiting datapoints [{len(data)}] to: {START}:{START + LIMIT}")
-            data = data[START:START + LIMIT]
+            start = env.start
+            limit = env.limit
+            logger.info(f"Limiting datapoints [{len(data)}] to: {start}:{start + limit}")
+            data = data[start:start + limit]
         return data
 
     def read_data(self, static: StaticConf, dp_repo: DatapointRepositoryNew, template_idx: str, index: int) -> list[Datapoint]:

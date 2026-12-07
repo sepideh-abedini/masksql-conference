@@ -4,13 +4,14 @@ import redis
 from loguru import logger
 from pydantic import BaseModel
 
+from src.env import env
 from src.store.dp_idx import InputDataIdx, DatapointIdx
 from src.store.state import State
 from src.utils.time_utils import timed_sync
-import os, sys
+import sys
 
-OVERRIDE_STAGE = int(os.environ.get('OVERRIDE_STAGE', sys.maxsize))
-DATAPOINT_DB = int(os.environ.get('DATAPOINT_DB', 5))
+REDIS_HOST = "localhost"
+REDIS_PORT = 6379
 
 
 class InputData(BaseModel):
@@ -41,9 +42,12 @@ class Datapoint(BaseModel):
 
 
 class DatapointRepositoryNew:
-    def __init__(self, host="localhost", port=6379):
-        self.r = redis.Redis(host=host, port=port, db=DATAPOINT_DB, decode_responses=True)
+    def __init__(self, host=REDIS_HOST, port=REDIS_PORT):
+        self.r = redis.Redis(host=host, port=port, db=env.datapoint_db, decode_responses=True)
         self.r.config_set("appendonly", "yes")
+
+    def flush(self):
+        self.r.flushdb()
 
     def create(self, obj: Datapoint) -> bool:
         return bool(
@@ -74,7 +78,9 @@ class DatapointRepositoryNew:
         dp = Datapoint.model_validate_json(payload)
         return dp
 
-    def read_latest_override(self, idx: str, max_stage: int = OVERRIDE_STAGE - 1) -> Datapoint | None:
+    def read_latest_override(self, idx: str, max_stage: int | None = None) -> Datapoint | None:
+        if max_stage is None:
+            max_stage = env.override_stage - 1
         override_data = self.r.get(f"{idx}:{max_stage}")
         if override_data is not None:
             override_data = Datapoint.model_validate_json(override_data)

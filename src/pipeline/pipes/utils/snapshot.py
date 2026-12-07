@@ -5,12 +5,12 @@ import sys
 from loguru import logger
 
 from src.conf.expr_conf_tpl import ExperimentConfig
+from src.env import env
 from src.pipeline.pipes.utils.readonly_stage import ReadonlyStage
 from src.pipeline.stage import StateUpdate
 from src.store.dp_repo import Datapoint
 from src.utils.json_utils import read_json, write_json
 
-EXPORTS_DIR = os.environ.get("EXPORTS_DIR", "exports")
 
 
 class Snapshot(ReadonlyStage):
@@ -36,7 +36,7 @@ class Snapshot(ReadonlyStage):
         for f in sorted(os.listdir(self.snapshot_dir)):
             if f.endswith(".json"):
                 data.append(read_json(os.path.join(self.snapshot_dir, f)))
-        export_dir = os.path.join(EXPORTS_DIR, self.conf.idx.template_idx)
+        export_dir = os.path.join(env.exports_dir, self.conf.idx.template_idx)
         os.makedirs(export_dir, exist_ok=True)
         export_path = os.path.join(export_dir, f"{self.conf.idx}.json")
         logger.info(f"Saving {len(data)} datapoints to {export_path}")

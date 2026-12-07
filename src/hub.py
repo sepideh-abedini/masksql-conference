@@ -1,0 +1,72 @@
+from pathlib import Path
+
+from huggingface_hub import HfApi, snapshot_download
+
+from src.env import env
+
+DATA_DIR = "data"
+MODEL_DIR = "local/resd/text2sql_schema_item_classifier"
+PATTERNS = ["ds1/**", "ds2/**", "mini/**", "databases/**", "all_tables.json"]
+
+
+class HubData:
+    def __init__(self, folder: str = DATA_DIR):
+        self.api = HfApi(token=env.hf_token)
+        self.repo_id = env.dataset_repo_id
+        self.url = f"https://huggingface.co/datasets/{self.repo_id}"
+        self.folder = folder
+
+    def existing(self) -> list[Path]:
+        paths = [Path(self.folder, p.removesuffix("/**")) for p in PATTERNS]
+        return [p for p in paths if p.exists()]
+
+    def download(self, force: bool):
+        found = self.existing()
+        if found and not force:
+            names = ", ".join(map(str, found))
+            raise FileExistsError(f"{names} already exist")
+        print(self.url)
+        snapshot_download(
+            repo_id=self.repo_id,
+            repo_type="dataset",
+            local_dir=self.folder,
+            allow_patterns=PATTERNS,
+            force_download=force,
+            token=env.hf_token,
+        )
+
+    def upload(self, force: bool):
+        self.api.create_repo(self.repo_id, repo_type="dataset", private=True, exist_ok=True)
+        stale = PATTERNS if force else None
+        self.api.upload_folder(
+            repo_id=self.repo_id,
+            repo_type="dataset",
+            folder_path=self.folder,
+            allow_patterns=PATTERNS,
+            delete_patterns=stale,
+            commit_message="Upload DS1, DS2, mini and databases",
+        )
+        print(self.url)
+
+
+class HubModel:
+    def __init__(self, folder: str = MODEL_DIR):
+        self.api = HfApi(token=env.hf_token)
+        self.repo_id = env.resd_repo_id
+        self.url = f"https://huggingface.co/{self.repo_id}"
+        self.folder = Path(folder)
+
+    def download(self, force: bool):
+        if self.folder.exists() and not force:
+            raise FileExistsError(f"{self.folder} already exists")
+        print(self.url)
+        snapshot_download(repo_id=self.repo_id, local_dir=self.folder, force_download=force, token=env.hf_token)
+
+    def upload(self, force: bool):
+        self.api.create_repo(self.repo_id, private=True, exist_ok=True)
+        self.api.upload_folder(
+            repo_id=self.repo_id,
+            folder_path=self.folder,
+            commit_message="Upload RESDSQL schema item classifier",
+        )
+        print(self.url)

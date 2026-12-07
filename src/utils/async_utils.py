@@ -1,14 +1,13 @@
 import asyncio
-import os
 
 from tqdm.asyncio import tqdm_asyncio
 
-MAX_CONC = int(os.environ.get("MAX_CONC", 1))
+from src.env import env
 
 
 async def run_async_single_arg(fun, vals, desc: str | None = None):
     tasks = []
-    semaphore = asyncio.Semaphore(MAX_CONC)
+    semaphore = asyncio.Semaphore(env.max_conc)
 
     async def run_limited(val):
         async with semaphore:
@@ -29,7 +28,7 @@ async def run_async_single_arg(fun, vals, desc: str | None = None):
 
 async def run_async(fun, vals, desc=""):
     tasks = []
-    semaphore = asyncio.Semaphore(MAX_CONC)
+    semaphore = asyncio.Semaphore(env.max_conc)
 
     async def run_limited(args):
         async with semaphore:

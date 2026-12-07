@@ -1,13 +1,10 @@
-import os
-import sys
 from itertools import repeat
 from queue import PriorityQueue
 
 from loguru import logger
 
-OVERRIDE_STAGE = int(os.environ.get('OVERRIDE_STAGE', sys.maxsize))
-
 from src.conf.expr_conf_tpl import ExperimentConfig
+from src.env import env
 from src.pipeline.stage import PipelineStage
 from src.store.dp_idx import DatapointIdx
 from src.store.dp_repo_new import DatapointRepositoryNew, Datapoint
@@ -48,7 +45,7 @@ class BatchPipeline:
     async def run_batch(self, stage_index, stage: PipelineStage, batch: list[Datapoint], batch_index: int) -> list[
         Datapoint]:
         min_batch_stage = min(list(map(lambda dp: dp.stage, batch)))
-        if stage_index < OVERRIDE_STAGE and stage_index <= min_batch_stage and stage.cached:
+        if stage_index < env.override_stage and stage_index <= min_batch_stage and stage.cached:
             return batch
         updated_batch = await stage.process_batch(batch, batch_index)
         for updated_dp in updated_batch:

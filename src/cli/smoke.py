@@ -1,39 +1,43 @@
 import asyncio
 import os
 import sys
+from argparse import Namespace
 
 import redis
 from loguru import logger
 
-from src.cli.command import Command
-from src.cli.env import REDIS_HOST, REDIS_PORT, Env
+from src.cli.command import ConfigCommand
 from src.cli.smoke_report import SmokeReport
+from src.env import env
+from src.store.dp_repo_new import REDIS_HOST, REDIS_PORT, DatapointRepositoryNew
 from src.utils.json_utils import read_json
 from src.utils.llm_util import send_prompt
 
 RESD_MODEL = "local/resd/text2sql_schema_item_classifier/dense_classifier.pt"
-REQUIRED_ENV = ["OPENAI_API_KEY", "OPENAI_BASE_URL", "MAX_COMPLETION_TOKENS", "DATAPOINT_DB"]
 TEST_PROMPT = "Reply with the single word OK."
 
 
-class SmokeTest(Command):
-    def __init__(self, config: str | None):
-        super().__init__(config)
+class SmokeTest(ConfigCommand):
+    name = "smoke"
+    help = "Check services, files and model APIs"
+    config_required = True
+
+    def __init__(self, args: Namespace):
+        super().__init__(args)
         self.conf = self.template().static
         self.report = SmokeReport()
 
     def check_env(self):
-        missing = [key for key in REQUIRED_ENV if not os.environ.get(key)]
-        if missing:
-            self.report.add("env", False, f"missing in .env: {missing}")
+        if env.openai_api_key:
+            self.report.add("env", True, "OPENAI_API_KEY is set")
         else:
-            self.report.add("env", True, "API key, base URL, token limit and Redis db are set")
+            self.report.add("env", False, "OPENAI_API_KEY is missing in .env")
 
     def check_redis(self):
         address = f"{REDIS_HOST}:{REDIS_PORT}"
         try:
-            client = Env.redis()
-            client.ping()
+            repo = DatapointRepositoryNew()
+            repo.r.ping()
             self.report.add("redis", True, f"Redis answers at {address}")
         except redis.RedisError as e:
             self.report.add("redis", False, f"Redis not reachable at {address}: {e}")

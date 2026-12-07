@@ -1,5 +1,4 @@
 import ast
-import os
 import re
 from typing import Tuple, Optional
 
@@ -8,11 +7,7 @@ from loguru import logger
 from openai import AsyncClient, APITimeoutError
 from openai.types import CompletionUsage
 
-VLM_ARCH = os.environ.get("VLM_ARCH")
-TIMEOUT = int(os.environ.get("OPENAI_TIMEOUT", "60"))
-MAX_COMPLETION_TOKENS = int(os.environ.get("MAX_COMPLETION_TOKENS"))
-
-logger.info(f"MAX COMPLETION TOKENS: {MAX_COMPLETION_TOKENS}")
+from src.env import env
 
 prompt_logger = logger.bind(type="prompt")
 
@@ -26,17 +21,19 @@ wrappers = {
 
 
 def wrap_prompt(prompt):
-    if VLM_ARCH in wrappers:
-        print("Wrapping prompt for", VLM_ARCH)
-        return wrappers[VLM_ARCH](prompt)
+    if env.vlm_arch in wrappers:
+        print("Wrapping prompt for", env.vlm_arch)
+        return wrappers[env.vlm_arch](prompt)
     return prompt
 
 
-async def send_prompt(prompt, model=os.getenv("OPENAI_MODEL")) -> tuple[str, CompletionUsage | None]:
+async def send_prompt(prompt, model: str) -> tuple[str, CompletionUsage | None]:
     if model == "vlm":
         prompt = wrap_prompt(prompt)
     client = AsyncClient(
-        timeout=TIMEOUT,
+        api_key=env.openai_api_key,
+        base_url=env.openai_base_url,
+        timeout=env.openai_timeout,
     )
     try:
         response = await client.chat.completions.create(
@@ -47,14 +44,14 @@ async def send_prompt(prompt, model=os.getenv("OPENAI_MODEL")) -> tuple[str, Com
                     "content": prompt,
                 },
             ],
-            max_completion_tokens=MAX_COMPLETION_TOKENS,
-            timeout=TIMEOUT,
+            max_completion_tokens=env.max_completion_tokens,
+            timeout=env.openai_timeout,
             # extra_body={"usage": {"include": True}, },
             temperature=0.0
         )
         content = response.choices[0].message.content
         # if response.choices[0].finish_reason == "stop":
-        #     raise RuntimeError(f"Insufficient max tokens: {MAX_COMPLETION_TOKENS}")
+        #     raise RuntimeError(f"Insufficient max tokens: {env.max_completion_tokens}")
         if content is None:
             raise RuntimeError(f"Content is none!")
     except APITimeoutError as e:

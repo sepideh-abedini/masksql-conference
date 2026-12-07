@@ -1,11 +1,13 @@
-import os
+import sys
+from argparse import ArgumentParser, Namespace
 
 from rich.console import Console
 from rich.markup import escape
 from rich.table import Table
 
-from src.cli.command import Command
+from src.cli.command import ConfigCommand
 from src.conf.expr_conf_tpl import ExperimentConfig
+from src.env import env
 from src.pipeline.pipe_factory import PipelineFactory
 from src.pipeline.pipes.llm.batch_prompt_stage import BatchPromptStage
 from src.pipeline.pipes.llm.prompt_stage import PromptStage
@@ -16,20 +18,32 @@ from src.utils.json_utils import read_json
 PROMPT_STAGES = (PromptStage, BatchPromptStage)
 
 
-class DryRun(Command):
-    def __init__(self, config: str | None):
-        super().__init__(config)
+class DryRun(ConfigCommand):
+    name = "dry-run"
+    help = "Show the experiment config and stages"
+    config_required = True
+
+    def __init__(self, args: Namespace):
+        super().__init__(args)
         template = self.template()
         idx = ConfigIdx(template_idx=template.idx, index=0)
         x = template.grid.x[0]
         self.conf = ExperimentConfig(idx=idx, x=x, dp_ids=[], **template.static.model_dump())
 
+    @classmethod
+    def add_arguments(cls, parser: ArgumentParser):
+        cls.add_config(parser)
+        parser.add_argument("-l", "--limit", type=int, help="Number of questions")
+
     def question_count(self) -> int:
         questions = read_json(self.conf.questions_path)
-        start = int(os.environ.get("START", "0"))
-        limit = int(os.environ.get("LIMIT", "5"))
-        remaining = max(len(questions) - start, 0)
-        return min(limit, remaining)
+        remaining = max(len(questions) - env.start, 0)
+        return min(env.limit, remaining)
+
+    def rerun_stage(self) -> str:
+        if env.override_stage == sys.maxsize:
+            return "all cached"
+        return str(env.override_stage)
 
     def settings(self) -> Table:
         conf = self.conf
@@ -39,8 +53,8 @@ class DryRun(Command):
         table.add_row("Config", self.config)
         table.add_row("Pipeline", conf.pipe)
         table.add_row("Dataset", conf.ds)
-        table.add_row("Questions", f"{self.question_count()} (start {os.environ.get('START', '0')})")
-        table.add_row("Rerun from stage", os.environ.get("OVERRIDE_STAGE", "all cached"))
+        table.add_row("Questions", f"{self.question_count()} (start {env.start})")
+        table.add_row("Rerun from stage", self.rerun_stage())
         table.add_row("Masking", conf.masking)
         table.add_row("Gold links", str(conf.gold))
         table.add_row("Schema padding", str(conf.pad))

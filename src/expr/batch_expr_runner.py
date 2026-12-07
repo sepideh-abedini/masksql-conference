@@ -1,5 +1,3 @@
-import os
-import sys
 
 from src.conf.expr_conf_tpl import ExperimentConfig, ExperimentConfigTemplate
 from src.expr.expr_debug import report_dps_scores
@@ -9,10 +7,6 @@ from src.pipeline.pipeline import BatchPipeline
 from src.store.dp_repo_new import DatapointRepositoryNew, Datapoint
 from src.utils.json_utils import read_json
 from src.utils.time_utils import timed
-
-MAX_CONC = int(os.environ.get("MAX_CONC", "10"))
-
-OVERRIDE_STAGE = int(os.environ.get('OVERRIDE_STAGE', sys.maxsize))
 
 
 def get_confs(conf_path) -> list[ExperimentConfig]:

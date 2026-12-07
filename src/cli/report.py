@@ -1,24 +1,33 @@
 import os
+from argparse import ArgumentParser, Namespace
 
 from loguru import logger
 from rich.console import Console
 
 from src.cli.dry_run import DryRun
 from src.conf.expr_conf_tpl import ExperimentConfig
+from src.env import env
 from src.expr.expr_debug import report_dps_scores
 from src.scores.metrics import get_metrics
-from src.pipeline.pipes.utils.snapshot import EXPORTS_DIR
 from src.store.dp_repo_new import Datapoint
 from src.utils.json_utils import read_json
 
 
 class Report(DryRun):
-    def __init__(self, config: str | None):
-        super().__init__(config)
-        export_dir = os.path.join(EXPORTS_DIR, self.conf.idx.template_idx)
+    name = "report"
+    help = "Show scores from the exported results of a run"
+    config_required = False
+
+    def __init__(self, args: Namespace):
+        super().__init__(args)
+        export_dir = os.path.join(env.exports_dir, self.conf.idx.template_idx)
         self.export_path = os.path.join(export_dir, f"{self.conf.idx}.json")
         self.conf_path = os.path.join(export_dir, f"{self.conf.idx}.conf.json")
         self.dps: list[Datapoint] = []
+
+    @classmethod
+    def add_arguments(cls, parser: ArgumentParser):
+        cls.add_config(parser)
 
     def load(self):
         exported_conf = read_json(self.conf_path)

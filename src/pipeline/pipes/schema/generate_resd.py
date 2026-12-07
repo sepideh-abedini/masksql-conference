@@ -7,11 +7,11 @@ from pathlib import Path
 from loguru import logger
 
 from src.conf.expr_conf_tpl import ExperimentConfig
+from src.env import env
 from src.pipeline.stage import PipelineStage, StateUpdate
 from src.store.dp_repo_new import Datapoint
 from src.utils.json_utils import read_json, write_json
 
-DEVICE = os.environ.get("RESD_DEVICE", "cpu")
 RESD_SCRIPT = "src/resd/run_resd.sh"
 WORK_DIR = Path("tmp/resd")
 PYTHON_DIR = str(Path(sys.executable).parent)
@@ -40,8 +40,8 @@ class GenerateResd(PipelineStage):
         shutil.copy(self.conf.tables_path, WORK_DIR / "tables.json")
         databases = Path(self.conf.database_dir).resolve()
         (WORK_DIR / "databases").symlink_to(databases)
-        env = {**os.environ, "PATH": PYTHON_DIR + os.pathsep + os.environ["PATH"]}
-        subprocess.run(["bash", RESD_SCRIPT, str(WORK_DIR), DEVICE], env=env, check=True)
+        process_env = {**os.environ, "PATH": PYTHON_DIR + os.pathsep + os.environ["PATH"]}
+        subprocess.run(["bash", RESD_SCRIPT, str(WORK_DIR), env.resd_device], env=process_env, check=True)
 
     async def _process_internal_single(self, d: Datapoint) -> StateUpdate:
         return dict()

@@ -4,7 +4,7 @@ import pandas as pd
 from pandas import DataFrame
 
 from src.conf.expr_conf_tpl import ExperimentConfig
-from src.pipeline.pipes.utils.snapshot import EXPORTS_DIR
+from src.env import env
 from src.scores.metrics import get_metrics
 from src.scores.score_calculator import ScoreCalculator
 from src.store.dp_repo_new import Datapoint
@@ -13,7 +13,7 @@ from src.utils.json_utils import read_json
 
 class RunCollector:
     def export_path(self, conf: ExperimentConfig, suffix: str) -> str:
-        export_dir = os.path.join(EXPORTS_DIR, conf.idx.template_idx)
+        export_dir = os.path.join(env.exports_dir, conf.idx.template_idx)
         return os.path.join(export_dir, f"{conf.idx}{suffix}")
 
     def identifiers(self, conf: ExperimentConfig) -> DataFrame:
