@@ -8,7 +8,6 @@ from loguru import logger
 
 from src.cli.command import ConfigCommand
 from src.cli.smoke_report import SmokeReport
-from src.env import env
 from src.store.dp_repo_new import REDIS_HOST, REDIS_PORT, DatapointRepositoryNew
 from src.utils.json_utils import read_json
 from src.utils.llm_util import send_prompt
@@ -26,12 +25,6 @@ class SmokeTest(ConfigCommand):
         super().__init__(args)
         self.conf = self.template().static
         self.report = SmokeReport()
-
-    def check_env(self):
-        if env.openai_api_key:
-            self.report.add("env", True, "OPENAI_API_KEY is set")
-        else:
-            self.report.add("env", False, "OPENAI_API_KEY is missing in .env")
 
     def check_redis(self):
         address = f"{REDIS_HOST}:{REDIS_PORT}"
@@ -84,7 +77,6 @@ class SmokeTest(ConfigCommand):
 
     def run(self):
         logger.info(f"Smoke test for {self.config}")
-        self.check_env()
         self.check_redis()
         self.check_files()
         self.check_databases()

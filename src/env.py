@@ -1,5 +1,6 @@
 import sys
 
+from pydantic import ValidationError
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -17,7 +18,7 @@ class Env(BaseSettings):
     log_level: str = "INFO"
     pipe_logs: bool = False
     prompt_logs: bool = False
-    openai_api_key: str | None = None
+    openai_api_key: str
     openai_base_url: str = "https://openrouter.ai/api/v1"
     openai_timeout: int = 60
     max_completion_tokens: int = 5000
@@ -35,5 +36,16 @@ class Env(BaseSettings):
         if force:
             self.override_stage = 0
 
+    @classmethod
+    def load(cls) -> "Env":
+        try:
+            return cls()
+        except ValidationError as e:
+            print("Error: invalid .env file")
+            for error in e.errors():
+                name = str(error["loc"][0]).upper()
+                print(f"{name} in .env: {error['msg']}", file=sys.stderr)
+            sys.exit(1)
 
-env = Env()
+
+env = Env.load()
