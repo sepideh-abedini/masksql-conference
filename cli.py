@@ -16,6 +16,7 @@ class Cli:
         self.add_one()
         self.add_smoke()
         self.add_dry_run()
+        self.add_report()
         self.commands.add_parser("cleanup", help="Flush Redis datapoints and remove tmp/")
 
     def add_command(self, name: str, help: str, config_required: bool) -> argparse.ArgumentParser:
@@ -43,6 +44,9 @@ class Cli:
         command = self.add_command("dry-run", "Show the experiment config and stages", config_required=True)
         command.add_argument("-l", "--limit", type=int, help="Number of questions")
         command.set_defaults(quiet=True)
+
+    def add_report(self):
+        self.add_command("report", "Show scores from the exported results of a run", config_required=False)
 
     def parse(self) -> argparse.Namespace:
         return self.parser.parse_args()

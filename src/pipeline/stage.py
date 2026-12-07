@@ -45,6 +45,7 @@ class PipelineStage(ABC):
     conf: ExperimentConfig
     batch_size: int = 1
     track: bool = True
+    cached: bool = True
 
     requires: ClassVar[frozenset[str]] = frozenset()
     provides: ClassVar[frozenset[str]] = frozenset()

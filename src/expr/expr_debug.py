@@ -1,15 +1,13 @@
-from pandas import DataFrame
+from rich.console import Console
+from rich.table import Table
 
-from src.conf.expr_conf_tpl import ExperimentPlan
-from src.pipeline.pipeline_bak import Pipeline
 from src.scores.attack_metrics import DomainInferenceAccuracy
 from src.scores.metrics import METRICS
 from src.scores.score_calculator import ScoreCalculator
-from src.store.dp_repo_new import Datapoint, DatapointRepositoryNew
+from src.store.dp_repo_new import Datapoint
 
 
 def report_dps_scores(dps: list[Datapoint]):
-    print("DPS for report:", len(dps))
     score_calculator = ScoreCalculator(METRICS)
     scores_df = score_calculator.calc(dps)
 
@@ -19,7 +17,11 @@ def report_dps_scores(dps: list[Datapoint]):
             scores[metric.name] = metric.macro(dps, scores_df[metric.name])
     na_scores = scores_df.isna().sum().to_dict()
 
-    print("DPs Count:", len(dps))
+    table = Table(title=f"Scores ({len(dps)} questions)")
+    table.add_column("Metric")
+    table.add_column("Score", justify="right")
+    table.add_column("NAs", justify="right")
     for metric, score in scores.items():
-        print(f"{metric}: {score}, NAs:{na_scores[metric]}")
+        table.add_row(metric, f"{score:.2f}", str(na_scores[metric]))
+    Console().print(table)
     return scores_df

@@ -1,0 +1,42 @@
+import os
+
+from loguru import logger
+from rich.console import Console
+
+from src.commands.dry_run import DryRun
+from src.conf.expr_conf_tpl import ExperimentConfig
+from src.expr.expr_debug import report_dps_scores
+from src.pipeline.pipes.utils.snapshot import EXPORTS_DIR
+from src.store.dp_repo_new import Datapoint
+from src.utils.json_utils import read_json
+
+
+class Report(DryRun):
+    def __init__(self, config: str | None):
+        super().__init__(config)
+        export_dir = os.path.join(EXPORTS_DIR, self.conf.idx.template_idx)
+        self.export_path = os.path.join(export_dir, f"{self.conf.idx}.json")
+        self.conf_path = os.path.join(export_dir, f"{self.conf.idx}.conf.json")
+        self.dps: list[Datapoint] = []
+
+    def load(self):
+        exported_conf = read_json(self.conf_path)
+        self.conf = ExperimentConfig.model_validate(exported_conf)
+        for row in read_json(self.export_path):
+            dp = Datapoint.model_validate(row)
+            self.dps.append(dp)
+
+    def question_count(self) -> int:
+        return len(self.dps)
+
+    def run(self):
+        if not os.path.exists(self.export_path):
+            logger.error(f"No export at {self.export_path}, run the config first")
+            return
+        self.load()
+        if not self.dps:
+            logger.error(f"Export {self.export_path} has no datapoints")
+            return
+        report_dps_scores(self.dps)
+        settings = self.settings()
+        Console().print(settings)

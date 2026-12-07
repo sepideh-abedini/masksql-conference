@@ -6,6 +6,8 @@ from src.store.dp_repo import Datapoint, State
 
 
 class ReadonlyStage(PipelineStage):
+    cached = False
+
     def __init__(self, conf: ExperimentConfig):
         super().__init__(conf)
 
