@@ -1,7 +1,7 @@
 import os
 
 from loguru import logger
-from pyfpe_ff3 import FF3Cipher
+from src.enc.fpe.ff3 import FF3Cipher
 
 from src.conf.expr_conf_tpl import ExperimentConfig
 from src.enc.encryptor import Encryptor
