@@ -1,3 +1,5 @@
+from pandas import DataFrame
+
 from src.prompts.workshop.schema_link_prompt_workshop_iterative import SCHEMA_LINK_PROMPT_ITERATIVE
 from src.scores.attack_metrics import TokenReconAccuracy, DomainInferenceAccuracy, SchemaReconAccuracy
 from src.scores.masking_recall import MaskingRecall
@@ -56,6 +58,14 @@ class SchemaReid(Metric):
         if dp.state.schema_attack.attacker_choice == dp.state.schema_attack.gold_choice:
             return 1.0
         return 0
+
+
+class SchemaReidAdvantage(SchemaReid):
+    def aggregate(self, rows: DataFrame) -> float:
+        sia = rows[SchemaReid.__name__].mean()
+        pool = rows["schema_options_limit"].iloc[0]
+        chance = 1 / pool
+        return (sia - chance) / (1 - chance)
 
 
 METRICS = [

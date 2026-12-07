@@ -6,7 +6,7 @@ from pandas import DataFrame
 from src.evaluations.figure import Figure
 
 CATEGORIES = "configs/eval/figures/f3-categories.yaml"
-METHOD_RUNS = "configs/eval/figures/f3-methods.yaml"
+METHOD_RUNS = "configs/eval/tables/t2.yaml"
 METHODS = {"full": "MaskSQL", "direct-llm": "Direct LLM", "direct-slm": "Direct SLM"}
 METHOD_ORDER = ["Direct LLM", "MaskSQL", "Direct SLM"]
 CATS = ["c1", "c2", "c3", "c4", "c5", "c6"]
@@ -91,8 +91,9 @@ class Figure3b(Figure3):
         for container in ax.containers:
             labels = [f"{value:.1f}%" if value > 3 else "" for value in container.datavalues]
             ax.bar_label(container, labels=labels, fontsize=12)
-        ax.set_ylim(0, 90)
-        ax.legend(loc="upper right", fontsize=12)
+        ax.set_ylim(0, 115)
+        ax.set_yticks([0, 20, 40, 60, 80, 100])
+        ax.legend(loc="upper center", ncol=3, fontsize=12)
         self.style(ax, "Execution Accuracy (%)")
         figure.tight_layout()
         return figure

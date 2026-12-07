@@ -1,0 +1,31 @@
+# Table 2, Figure 3b, 3c: direct LLM and SLM baselines and MaskSQL with Abstraction masking
+
+idx: t2
+
+static:
+  pipe: full
+  ds: 'ds2'
+  data_dir: data/mini_20
+  database_dir: "data/databases"
+  schema_options: 64
+  schema_options_limit: 50
+  masking: "abs"
+  attacks: false
+  report: false
+  metrics: [ExecAcc, RemoteTokenUsage, QueryCategory]
+  models:
+    linking: "mistralai/ministral-8b-2512"
+    sql_gen: "openai/gpt-4.1-mini"
+    schema_linking: "mistralai/ministral-8b-2512"
+    repair: "mistralai/ministral-8b-2512"
+  batch_size: 10
+  epsilon: 1
+  gamma: 0.9
+
+variants:
+  - {pipe: direct, direct: llm}
+  - {pipe: direct, direct: slm}
+  - {pipe: full}
+
+grid:
+  ds: [ds2, ds1]

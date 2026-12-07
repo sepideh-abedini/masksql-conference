@@ -27,6 +27,6 @@ static:
   gamma: 0.9 # TEM Gamma
 
 
-dynamic:
+grid:
   x:
     - 0

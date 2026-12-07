@@ -5,6 +5,7 @@ idx: t4
 static:
   pipe: full
   ds: 'ds2'
+  data_dir: data/mini_20
   database_dir: "data/databases"
   schema_options: 64
   schema_options_limit: 50
@@ -21,7 +22,7 @@ static:
   epsilon: 1
   gamma: 0.9
 
-dynamic:
+grid:
   masking: [abs, hash, fpe, dp]
   gold: [false, true]
   ds: [ds2, ds1]
