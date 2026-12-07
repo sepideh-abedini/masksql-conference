@@ -8,12 +8,20 @@ static:
   database_dir: "data/databases" # Databases directory
   schema_options: 64 # Total available DB schemas
   schema_options_limit: 50 # Number of schema options provided to attacker
+  masking: "abs" # Sanitization: abs, hash, dp, fpe
+  gold: false # Use ground-truth schema links instead of the linking model
+  pad: true # Add dummy tables and columns to hide the schema size
+  attacks: true # Run the privacy attacks (SIA, TRA, DIA, SRA)
   models:
     linking: "mistralai/ministral-8b-2512"
     # Language model for schema linking
     sql_gen: "openai/gpt-4.1-mini"
     # Language model for SQL generation
     schema_linking: "mistralai/ministral-8b-2512"
+    repair: "mistralai/ministral-8b-2512"
+    # Language model for SQL construction, repair and picking
+    attack: "openai/gpt-4.1-mini"
+    # Language model for the privacy attacks
   batch_size: 10 # Batch size for schema attack
   epsilon: 1 # TEM epsilon
   gamma: 0.9 # TEM Gamma

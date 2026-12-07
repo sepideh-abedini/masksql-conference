@@ -67,7 +67,7 @@ class SmokeTest(Command):
     async def check_model(self, model: str):
         name = f"model {model}"
         try:
-            answer = await send_prompt(TEST_PROMPT, model=model)
+            answer, _ = await send_prompt(TEST_PROMPT, model=model)
             self.report.add(name, bool(answer), "answered a test prompt")
         except Exception as e:
             self.report.add(name, False, f"failed a test prompt: {str(e)[:100]}")

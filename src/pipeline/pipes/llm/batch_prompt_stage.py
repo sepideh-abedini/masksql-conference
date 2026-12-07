@@ -8,6 +8,7 @@ from src.conf.expr_conf_tpl import ExperimentConfig
 from src.pipeline.invalid_pipeline_exception import InvalidPipelineException
 from src.pipeline.stage import PipelineStage, StateUpdate
 from src.store.dp_repo import Datapoint, State
+from src.pipeline.pipes.llm.token_trace import record_usage
 from src.utils.llm_util import send_prompt
 
 T = TypeVar("T")
@@ -32,7 +33,8 @@ class BatchPromptStage(PipelineStage, ABC, Generic[T]):
 
     async def _prompt_llm(self, dps: list[Datapoint], prompt: str) -> list[T]:
         try:
-            res = await send_prompt(prompt, model=self.model)
+            res, usage = await send_prompt(prompt, model=self.model)
+            record_usage(self, dps, usage)
             if res is None:
                 logger.error(f"LLM Prompting failed! res is None!!!!!")
                 raise RuntimeError

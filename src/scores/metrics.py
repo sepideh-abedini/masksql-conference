@@ -1,6 +1,8 @@
 from src.prompts.workshop.schema_link_prompt_workshop_iterative import SCHEMA_LINK_PROMPT_ITERATIVE
 from src.scores.attack_metrics import TokenReconAccuracy, DomainInferenceAccuracy, SchemaReconAccuracy
+from src.scores.masking_recall import MaskingRecall
 from src.scores.metric import Metric
+from src.scores.usage_metrics import RemoteTokenUsage, TotalLatency, TotalTokenUsage
 from src.store.dp_repo_new import Datapoint
 
 
@@ -63,4 +65,8 @@ METRICS = [
     TokenReconAccuracy(),
     DomainInferenceAccuracy(),
     SchemaReconAccuracy(),
+    MaskingRecall(),
+    RemoteTokenUsage(),
+    TotalTokenUsage(),
+    TotalLatency(),
 ]

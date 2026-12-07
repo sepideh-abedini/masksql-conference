@@ -15,6 +15,8 @@ TOP_K = 5
 
 @provides({'domain_attack'})
 class DomainAttack(BatchPromptStage):
+    track = False
+
     def __init__(self, conf: ExperimentConfig):
         super().__init__(conf, conf.models.attack)
         tables = read_json(conf.all_tables_path)

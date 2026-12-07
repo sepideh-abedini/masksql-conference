@@ -32,7 +32,7 @@ def wrap_prompt(prompt):
     return prompt
 
 
-async def send_prompt(prompt, model=os.getenv("OPENAI_MODEL")) -> str:
+async def send_prompt(prompt, model=os.getenv("OPENAI_MODEL")) -> tuple[str, CompletionUsage | None]:
     if model == "vlm":
         prompt = wrap_prompt(prompt)
     client = AsyncClient(
@@ -60,7 +60,7 @@ async def send_prompt(prompt, model=os.getenv("OPENAI_MODEL")) -> str:
     except APITimeoutError as e:
         logger.error(f"LM prompt timed out:{e}")
         if model == "vlm":
-            return ""
+            return "", None
         raise e
     except Exception as e:
         logger.error(f"LM prompt failed:{e}\n{prompt}")
@@ -71,7 +71,7 @@ async def send_prompt(prompt, model=os.getenv("OPENAI_MODEL")) -> str:
     prompt_logger.info(f"Response:\n{content}")
     prompt_logger.info("#" * 100)
     prompt_logger.info(f"Prompt sent for {model}")
-    return content
+    return content, response.usage
 
 
 def extract_json(text: str):

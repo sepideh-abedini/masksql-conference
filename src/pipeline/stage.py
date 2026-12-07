@@ -3,10 +3,12 @@ from typing import Dict, Any, ClassVar
 
 from src.conf.expr_conf_tpl import ExperimentConfig
 from src.store.dp_repo import State
+from src.store.state import Latency
 from loguru import logger
 
 from src.store.dp_repo_new import Datapoint
 from src.utils.async_utils import run_async, run_async_single_arg
+from src.utils.time_utils import Timer
 
 
 class PipelineExecException(Exception):
@@ -42,6 +44,7 @@ class PipelineStage(ABC):
     __stage_num: int
     conf: ExperimentConfig
     batch_size: int = 1
+    track: bool = True
 
     requires: ClassVar[frozenset[str]] = frozenset()
     provides: ClassVar[frozenset[str]] = frozenset()
@@ -68,7 +71,7 @@ class PipelineStage(ABC):
 
     async def process_single(self, d: Datapoint) -> Datapoint:
         self.validate_state_requirements(d.state)
-        state_updates = await self._process_internal_single(d)
+        state_updates = await self._process_tracked(d)
         self.validate_state_updates(state_updates)
         d.state = update_and_validate(d.state, state_updates)
         return d
@@ -83,10 +86,18 @@ class PipelineStage(ABC):
             raise PipelineExecException(
                 f"Invalid state updates in stage {self.name}: {set(updates.keys())}, expected: {self.provides}")
 
+    async def _process_tracked(self, d: Datapoint) -> Dict[str, Any]:
+        timer = Timer.start()
+        updates = await self._process_internal_single(d)
+        if self.track:
+            latency = Latency(stage=self.name, seconds=timer.lap())
+            d.state.latency_trace.append(latency)
+        return updates
+
     @abstractmethod
     async def _process_internal_single(self, d: Datapoint) -> Dict[str, Any]:
         return dict()
 
     async def _process_internal_batch(self, dps: list[Datapoint], batch_index: int) -> list[Dict[str, Any]]:
-        updates = await run_async_single_arg(self._process_internal_single, dps)
+        updates = await run_async_single_arg(self._process_tracked, dps)
         return updates

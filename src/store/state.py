@@ -1,6 +1,18 @@
 from pydantic import BaseModel
 
 
+class TokenUsage(BaseModel):
+    input: float = 0
+    output: float = 0
+    model: str = ""
+    remote: bool = False
+
+
+class Latency(BaseModel):
+    stage: str
+    seconds: float
+
+
 class SchemaAttackData(BaseModel):
     gold_choice: int
     attacker_choice: int
@@ -42,6 +54,8 @@ class State(BaseModel):
     domain_attack: list[str] | None = None
     tra_topk_dict: dict[str, list[str]] | None = None
     schema_label_dict: dict[str, list[str]] | None = None
+    token_trace: list[TokenUsage] = []
+    latency_trace: list[Latency] = []
 
     #     Experimental
     conc_exec_acc: int | None = None

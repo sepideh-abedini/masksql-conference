@@ -11,6 +11,8 @@ TOP_K = 5
 @requires({'symbolic_question', 'symbolic_schema', 'symbol_to_actual'})
 @provides({'schema_label_dict'})
 class SchemaLabelAttack(PromptStage):
+    track = False
+
     def __init__(self, conf: ExperimentConfig):
         super().__init__(conf, conf.models.attack)
 

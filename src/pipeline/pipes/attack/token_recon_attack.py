@@ -11,6 +11,8 @@ TOP_K = 5
 @requires({'symbolic_question', 'symbolic_schema', 'symbol_to_actual_list'})
 @provides({'tra_topk_dict'})
 class TokenReconAttackTopK(PromptStage):
+    track = False
+
     def __init__(self, conf: ExperimentConfig):
         super().__init__(conf, conf.models.attack)
 
