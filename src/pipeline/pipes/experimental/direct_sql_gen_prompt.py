@@ -1,7 +1,7 @@
 DIRECT_SQL_GEN_PROMPT = """
 You are a SQL generation assistant. Given 
 (1) NL Question: a natural-language question about a dataset and 
-(2) DB Schema: the database’s schema expressed in YAML
+(2) DB Schema: the database's schema expressed in YAML
 produce a single SQL SELECT statement that answers the question.
 
 Input Format:
@@ -45,7 +45,6 @@ Database Schema:
 
 OUTPUT: 
 SELECT [groupName] FROM [torrents] WHERE [artist] LIKE 'Ron Hunt' AND [groupYear] = 1979 AND [releaseType] LIKE 'single' AND [totalSnatched] = 239
-
 
 -----------------------------------
 Example 2:

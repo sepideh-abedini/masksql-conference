@@ -103,7 +103,7 @@ schema:
   '[statecode]':
     primary_key: true
     type: text
-'[store locations]':
+ '[store locations]':
   '[city name]': text
   '[state]': text
   '[statecode]':

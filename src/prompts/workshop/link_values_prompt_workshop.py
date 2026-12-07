@@ -10,24 +10,17 @@ Goal
 Return a JSON object mapping from the Value List to the single most relevant column item.
 
 Mapping Rules:
-- Consider all 1-, 2-, and 3-word spans.
-- Chose the shortest n-gram that relates to a column.
-- If removing a word from an n-gram still points to the same column, use the shorter version.
-- You should link a value only to columns, not tables.
 - The values of the map should be selected only from the given list of column names, no value should
 be added or changed.
 
 Output Rules:
 - Output valid JSON only: double-quoted keys and values; no trailing commas.
-- Do not add, drop, or reorder keys.
-- Change only the COLUMN: prefix to VALUE: where warranted; keep everything else unchanged.
-- If no changes, return the input JSON unchanged.
 
 Here are some Examples:
 
 ---------------------------------------------
 Example 1:
-Question: “What is the name of the instructor who located in London?”
+Question: What is the name of the instructor who located in London?
 Values List:
 [ "London" ]
 Column Names:
@@ -42,25 +35,23 @@ Output:
 }}
 
 ---------------------------------------------
-Example 2:
+Example 2
 Question:
-"How many different orders with a total price greater than 4000 are cancelled? total price = MULTIPLY(quantityOrdered, priceEach) > 4000; cancelled orders refer to status = 'Cancelled';",
+"How many different orders with a total price greater than 4000 are cancelled? cancelled orders refer to status = 'Cancelled';",
 Value List:
-["Euro+ Shopping Channel", "2004"]
+["4000", "Cancelled"]
 Column Names: [
-    "[customers].[customernumber]",
-    "[customers].[customername]",
-    "[payments].[customernumber]",
-    "[payments].[checknumber]",
-    "[payments].[paymentdate]"
+    "[orders].[ordernumber]",
+    "[orders].[orderdate]",
+    "[orders].[status]",
+    "[orders].[sum_cost]",
+    "[orders].[customernumber]"
 ]
-
 Output:
 {{
-    "Euro+ Shopping Channel": "[customers].[customername]",
-    "2004": "[payments].[paymentdate]"
+    "4000": "[orders].[sum_cost]",
+    "Cancelled": "[orders].[status]"
 }}
-
 ---------------------------------------------
 Example 3:
 Question:

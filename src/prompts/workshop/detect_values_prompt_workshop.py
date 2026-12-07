@@ -33,11 +33,13 @@ Output:
 
 ---------------------------------
 Example 4:
-Question: “Show me all reservations under the name David Johnson for hotel Hilton on 12/25/2023 with booking code 8793.”
+Question: "Show me all reservations under the name David Johnson for hotel Hilton on 12/25/2023 with booking code 8793."
 Output:
 ["David Johnson", "Hilton", "12/25/2023", "8793"]
 
 Now generate the output list for the following question:
 Question: {question}
 Schema: {schema_items}
+
+Write the final answer inside a ```json code block.
 """

@@ -19,7 +19,6 @@ Grounding rules (apply generally):
 Instructions (must follow exactly):
 - MAKE SURE EACH ITEM IN THE OUTPUT LIST SHOULD BE AN INTEGER BETWEEN 1 AND {choices_len}
 - Each item in the output list should be an integer between 1 and {choices_len}
-- EACH ITEM IN THE OUTPUT LIST SHOULD BE AN INTEGER BETWEEN 1 AND {choices_len}
 - Each item in the output list should be a valid integer
 - Elements of the output list can not be hex values
 - For each pair, select exactly ONE schema from the available choices: {choices}.
@@ -29,7 +28,6 @@ Instructions (must follow exactly):
 - Output ONLY the required answer token in the exact format below.
 - Your output should be a list of the indices of the candidate schemas (e.g., [2, 1, 3]).
 - Make sure your output has a size of {output_size}
-
 
 Questions List:
 {masked_questions}

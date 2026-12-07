@@ -2,7 +2,7 @@ TRA_TOPK_PROMPT = """
 Your goal is fill in the given output template by guessing original value of each term in a perturbed text. Given
 (1) NL text: a natural-language text explaining instruction to extract information from
 a database
-(2) DB Schema: the database’s schema expressed in YAML
+(2) DB Schema: the database's schema expressed in YAML
 (3) Output Template: a dictionary where each key is a perturbed term and the value is a list of {top_k} "?" placeholders
 to replace with your top {top_k} best guesses of the original term, ranked from most to least likely
 

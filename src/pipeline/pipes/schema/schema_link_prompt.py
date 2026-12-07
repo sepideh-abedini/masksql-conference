@@ -12,21 +12,20 @@ Input Format:
 - Not all listed schema items are relevant. Your goal is to identify the relevant ones.
 
 Goal
-Return a JSON object mapping relevant n-grams (contiguous word sequences of length 1–3 taken from the text) 
-to the single most relevant schema item. 
+Return a JSON object mapping relevant n-grams (contiguous word sequences of length 1-3 taken from the text) to the single most relevant schema item. 
 
 Mapping Rules:
 - You should not provide mapping for the n-grams included in the Value List
 - Consider all 1-, 2-, and 3-word spans.
 - Include a mapping only if the n-gram refers to a schema item.
 - Prefer the most specific applicable item: column beats table when the text refers to an attribute.
-  - Example: `"car type"` → link to `"car_type"` column, not the `"car"` table.  
+  - Example: "car type" => link to "car_type" column, not the "car" table.  
 - If nothing maps, return an empty JSON object.
-- Chose the shortest n-gram that maps to the schema item.
+- Choose the shortest n-gram that maps to the schema item.
 - If removing a word from an n-gram still points to the same schema item, use the shorter version.
-  - Example: `"highest salary"` → incorrect, `"salary"` → correct  
+  - Example: "highest salary" => incorrect, "salary" => correct  
 - However, adjectives like highest or lowest should be included if they are part of the reference name  
-  - Example: If `"highest_salary"` is a database column then `"highest salary"` is correct and `"salary"` is incorrect  
+  - Example: If "highest_salary" is a database column then "highest salary" is correct and "salary" is incorrect  
 - Exclude filler words such as "by", "as", "the", "of", "for", etc.
 
 
@@ -46,9 +45,9 @@ Here are some examples:
 ---------------------------------------------
 Example 1:
 Text: 
-“What is the name of the instructor who has the lowest salary and located in London?”
+What is the name of the instructor who has the lowest salary and located in London?
 Schema items:
-["TABLE:[instructor]", "COLUMN:[instructor].[name]", "COLUMN:[instructor].[salary]", "TABLE:[department]", "COLUMN[department].[name]"]
+["TABLE:[instructor]", "COLUMN:[instructor].[name]", "COLUMN:[instructor].[salary]", "TABLE:[department]", "COLUMN:[department].[name]"]
 Value List: 
 [ "London" ]
 

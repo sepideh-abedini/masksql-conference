@@ -19,7 +19,6 @@ Database Schema:
 2. Compare the Candidate Queries and their executions results against this logic.
 3. Identify the index of the query that best matches the user's intent.
 
-
 ### Calibration Instructions:
 - MAKE SURE TO USE THE RIGHT AGGREGATION FUNCTIONS BASED ON THE WHAT REQUESTED IN THE QUESTION
 - DO NOT INCLUDE EXTRA COLUMNS BEYOND WHAT REQUESTED IN THE QUESTION
