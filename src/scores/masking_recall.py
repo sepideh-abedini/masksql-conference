@@ -9,6 +9,8 @@ def similar(a: str, b: str) -> bool:
 
 
 class MaskingRecall(Metric):
+    gold = True
+
     def _calc_internal(self, dp: Datapoint) -> float:
         gold_value_links = dp.input.gold_value_links
         assert gold_value_links is not None

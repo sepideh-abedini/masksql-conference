@@ -25,13 +25,3 @@ class Run(ConfigCommand):
         settings = dry_run.settings()
         Console().print(settings)
 
-
-class One(Run):
-    name = "one"
-    help = "Run a config on one question without cache"
-
-    @classmethod
-    def add_arguments(cls, parser: ArgumentParser):
-        cls.add_config(parser)
-        parser.add_argument("-s", "--start", type=int, default=0, help="Question index")
-        parser.set_defaults(limit=1, force=True)

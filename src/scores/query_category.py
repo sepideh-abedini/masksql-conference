@@ -5,6 +5,7 @@ from src.store.dp_repo_new import Datapoint
 
 class QueryCategory(Metric):
     numeric = False
+    gold = True
 
     def __init__(self):
         super().__init__()

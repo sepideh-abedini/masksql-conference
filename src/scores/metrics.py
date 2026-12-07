@@ -14,6 +14,8 @@ def normalize_value(value: str) -> str:
 
 
 class ValueRecall(Metric):
+    gold = True
+
 
     def _calc_internal(self, dp: Datapoint) -> float:
         gold_values = dp.input.gold_value_links.keys()
@@ -30,6 +32,8 @@ class ValueRecall(Metric):
 
 
 class SchemaLinkRecall(Metric):
+    gold = True
+
 
     def _calc_internal(self, dp: Datapoint) -> float:
         gold_terms = dp.input.gold_schema_links.keys()
@@ -46,6 +50,8 @@ class SchemaLinkRecall(Metric):
 
 
 class ExecAcc(Metric):
+    gold = True
+
 
     def _calc_internal(self, dp: Datapoint) -> float:
         ea = dp.state.exec_acc

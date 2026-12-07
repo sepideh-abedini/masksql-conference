@@ -44,3 +44,14 @@ def remove_bracket(s: str) -> str:
     if s.startswith("[") and s.endswith("]"):
         return s[1:-1]
     return s
+
+
+def unbracket_name(match: re.Match) -> str:
+    name = match.group(1)
+    if name.isidentifier():
+        return name
+    return f'"{name}"'
+
+
+def remove_sql_brackets(sql: str) -> str:
+    return re.sub(r"\[([^\[\]]+)\]", unbracket_name, sql)
