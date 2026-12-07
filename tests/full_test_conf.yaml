@@ -2,7 +2,7 @@ idx: full-test
 
 static:
   pipe: full
-  ds: 'ds2'
+  ds: 'data/ds2'
   database_dir: "data/databases"
   schema_options: 64
   schema_options_limit: 5

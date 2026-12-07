@@ -4,8 +4,7 @@ idx: f3-categories
 
 static:
   pipe: questions
-  ds: 'ds2'
-  data_dir: data/mini_20
+  ds: 'data/ds2'
   database_dir: "data/databases"
   schema_options: 64
   report: false
@@ -16,4 +15,4 @@ static:
     schema_linking: "mistralai/ministral-8b-2512"
 
 grid:
-  ds: [ds2, ds1]
+  ds: [data/ds2, data/ds1]

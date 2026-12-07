@@ -20,6 +20,7 @@ class Figure3(Figure):
         runs = runs.copy()
         prefix = runs["question"].str.split("_").str[0]
         runs["bench"] = prefix.str.capitalize()
+        runs["ds"] = runs["ds"].str.split("/").str[-1]
         return runs
 
     def categorized(self, rows: DataFrame) -> DataFrame:

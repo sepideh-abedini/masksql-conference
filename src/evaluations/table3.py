@@ -16,10 +16,10 @@ class Table3(Table):
         Row("GT Links Adv.", ADVANTAGE, decimal, gold=True),
     ]
     columns = [
-        Column("DS2 50", ds="ds2", schema_options_limit=50),
-        Column("DS2 100", ds="ds2", schema_options_limit=100),
-        Column("DS2 200", ds="ds2", schema_options_limit=200),
-        Column("DS1 50", ds="ds1", schema_options_limit=50),
-        Column("DS1 100", ds="ds1", schema_options_limit=100),
-        Column("DS1 200", ds="ds1", schema_options_limit=200),
+        Column("DS2 50", ds="data/ds2", schema_options_limit=50),
+        Column("DS2 100", ds="data/ds2", schema_options_limit=100),
+        Column("DS2 200", ds="data/ds2", schema_options_limit=200),
+        Column("DS1 50", ds="data/ds1", schema_options_limit=50),
+        Column("DS1 100", ds="data/ds1", schema_options_limit=100),
+        Column("DS1 200", ds="data/ds1", schema_options_limit=200),
     ]

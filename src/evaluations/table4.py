@@ -16,13 +16,13 @@ class Table4(Table):
         Row("mLDP", masking="dp"),
     ]
     columns = [
-        Column("EA", ExecAcc(), ds="ds2"),
-        Column("SIA50 DS2", SchemaReid(), ds="ds2"),
-        Column("SIA50 DS1", SchemaReid(), ds="ds1"),
-        Column("MR", MaskingRecall(), ds="ds2"),
-        Column("TRA", TokenReconAccuracy(), ds="ds2"),
-        Column("DIA", DomainInferenceAccuracy(), ds="ds2"),
-        Column("SRA", SchemaReconAccuracy(), ds="ds2"),
+        Column("EA", ExecAcc(), ds="data/ds2"),
+        Column("SIA50 DS2", SchemaReid(), ds="data/ds2"),
+        Column("SIA50 DS1", SchemaReid(), ds="data/ds1"),
+        Column("MR", MaskingRecall(), ds="data/ds2"),
+        Column("TRA", TokenReconAccuracy(), ds="data/ds2"),
+        Column("DIA", DomainInferenceAccuracy(), ds="data/ds2"),
+        Column("SRA", SchemaReconAccuracy(), ds="data/ds2"),
     ]
 
 

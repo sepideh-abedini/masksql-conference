@@ -34,18 +34,18 @@ class OneDataset:
         db_ids = {t["db_id"] for t in read_json(str(tables))}
         return self.question["db_id"] in db_ids
 
-    def find_ds(self) -> str:
-        root = Path(self.static.data_dir)
-        names = sorted(p.name for p in root.iterdir() if p.is_dir())
-        for ds in [self.static.ds, *names]:
-            if self.has_db(root / ds / "tables.json"):
+    def find_ds(self) -> Path:
+        configured = Path(self.static.ds)
+        root = configured.parent
+        siblings = sorted(p for p in root.iterdir() if p.is_dir())
+        for ds in [configured, *siblings]:
+            if self.has_db(ds / "tables.json"):
                 return ds
         raise ValueError(f"Database {self.question['db_id']} not found in {root}")
 
     def create(self) -> StaticConf:
-        ds = self.find_ds()
-        source = Path(self.static.data_dir, ds)
-        target = ONE_DIR / ds
+        source = self.find_ds()
+        target = ONE_DIR / source.name
         shutil.rmtree(ONE_DIR, ignore_errors=True)
         (target / "extra").mkdir(parents=True)
         write_json(str(target / "questions.json"), [self.question])
@@ -53,7 +53,7 @@ class OneDataset:
         for path in (source / "extra").iterdir():
             if path.is_dir():
                 (target / "extra" / path.name).symlink_to(path.resolve())
-        update = {"data_dir": str(ONE_DIR), "ds": ds, "report": False}
+        update = {"ds": str(target), "report": False}
         return self.static.model_copy(update=update)
 
 

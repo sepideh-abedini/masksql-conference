@@ -16,8 +16,8 @@ class Table2(Table):
         Row("Direct LLM", text={"Trusted": "No"}, pipe="direct", direct="llm"),
     ]
     columns = [
-        Column("DS2 EA", EA, ds="ds2"),
-        Column("DS2 TU", TU, thousands, ds="ds2"),
-        Column("DS1 EA", EA, ds="ds1"),
-        Column("DS1 TU", TU, thousands, ds="ds1"),
+        Column("DS2 EA", EA, ds="data/ds2"),
+        Column("DS2 TU", TU, thousands, ds="data/ds2"),
+        Column("DS1 EA", EA, ds="data/ds1"),
+        Column("DS1 TU", TU, thousands, ds="data/ds1"),
     ]

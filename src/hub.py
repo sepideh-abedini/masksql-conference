@@ -6,7 +6,7 @@ from src.env import env
 
 DATA_DIR = "data"
 MODEL_DIR = "local/resd/text2sql_schema_item_classifier"
-PATTERNS = ["ds1/**", "ds2/**", "mini/**", "databases/**", "all_tables.json"]
+PATTERNS = ["ds1/**", "ds2/**", "mini/**", "mini_20/**", "databases/**", "all_tables.json"]
 
 
 class HubData:

@@ -4,8 +4,7 @@ idx: t3
 
 static:
   pipe: full
-  ds: 'ds2'
-  data_dir: data/mini_20
+  ds: 'data/ds2'
   database_dir: "data/databases"
   schema_options: 64
   schema_options_limit: 50
@@ -31,4 +30,4 @@ variants:
 
 grid:
   gold: [false, true]
-  ds: [ds2, ds1]
+  ds: [data/ds2, data/ds1]
