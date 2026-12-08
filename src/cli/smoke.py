@@ -12,7 +12,7 @@ from src.store.dp_repo_new import REDIS_HOST, REDIS_PORT, DatapointRepositoryNew
 from src.utils.json_utils import read_json
 from src.utils.llm_util import send_prompt
 
-RESD_MODEL = "local/resd/text2sql_schema_item_classifier/dense_classifier.pt"
+RESD_MODEL = ".cache/resd/text2sql_schema_item_classifier/dense_classifier.pt"
 TEST_PROMPT = "Reply with the single word OK."
 
 

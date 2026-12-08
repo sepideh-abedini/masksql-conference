@@ -1,17 +1,11 @@
 import numpy as np
-import tqdm
+from scipy.spatial.distance import cdist
 
 from src.enc.embedder.embedder import Embedder
 
 
 def normalize(x: np.ndarray) -> np.ndarray:
     return x / np.linalg.norm(x, axis=-1, keepdims=True)
-
-
-def l2_dist(x: np.ndarray, y: np.ndarray) -> float:
-    x = normalize(x)
-    y = normalize(y)
-    return np.linalg.norm(x - y)
 
 
 def l2_to_cosine(x: np.ndarray) -> float:
@@ -30,15 +24,10 @@ class LmEuclidianEmbedder(Embedder):
         return self.emb[word]
 
     def _generate_embeddings(self) -> dict[str, np.ndarray]:
-        return {
-            word: self.model.encode(word)
-            for word in tqdm.tqdm(self.vocab, desc=self.model_id)
-        }
+        vectors = self.model.encode(self.vocab, show_progress_bar=True)
+        pairs = zip(self.vocab, vectors)
+        return dict(pairs)
 
     def _compute_distance_matrix(self, embeddings_array: np.ndarray) -> np.ndarray:
-        n = len(embeddings_array)
-        dist_matrix = np.zeros((n, n))
-        for i in tqdm.tqdm(range(n), total=n):
-            for j in range(n):
-                dist_matrix[i, j] = l2_dist(embeddings_array[i], embeddings_array[j])
-        return dist_matrix
+        unit = normalize(embeddings_array)
+        return cdist(unit, unit)

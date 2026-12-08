@@ -1,6 +1,6 @@
-FROM python:3.12-slim-bookworm
+FROM python:3.12.16-slim-bookworm
 
-RUN pip install --no-cache-dir uv
+RUN pip install --no-cache-dir uv==0.12.3
 
 WORKDIR /app
 

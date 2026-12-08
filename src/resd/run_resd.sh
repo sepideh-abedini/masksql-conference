@@ -2,7 +2,7 @@ set -euo pipefail
 
 DATA=$(realpath "$1")
 DEVICE=${2:-cpu}
-MODEL=$(realpath local/resd/text2sql_schema_item_classifier)
+MODEL=$(realpath .cache/resd/text2sql_schema_item_classifier)
 
 cd "$(dirname "$0")"
 export TORCH_DEVICE=$DEVICE

@@ -13,8 +13,8 @@ class Env(BaseSettings):
     filter_dps: bool = False
     max_conc: int = 10
     datapoint_db: int = 5
-    exports_dir: str = "exports"
-    evals_dir: str = "tmp/evals"
+    exports_dir: str = ".cache/exports"
+    evals_dir: str = ".cache/tmp/evals"
     log_level: str = "INFO"
     pipe_logs: bool = False
     prompt_logs: bool = False

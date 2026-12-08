@@ -13,7 +13,7 @@ from src.store.dp_repo_new import Datapoint
 from src.utils.json_utils import read_json, write_json
 
 RESD_SCRIPT = "src/resd/run_resd.sh"
-WORK_DIR = Path("tmp/resd")
+WORK_DIR = Path(".cache/tmp/resd")
 PYTHON_DIR = str(Path(sys.executable).parent)
 
 

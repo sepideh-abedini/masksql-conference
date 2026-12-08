@@ -2,8 +2,7 @@
 .idea
 .venv
 .env
-tmp
-exports
+.cache
 local
 data
 configs

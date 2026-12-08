@@ -12,7 +12,7 @@ TEST_ENV = {
     "max_conc": 1,
     "datapoint_db": 15,
     "max_completion_tokens": 5000,
-    "exports_dir": "tmp/test-exports",
+    "exports_dir": ".cache/tmp/test-exports",
     "prompt_logs": False,
 }
 

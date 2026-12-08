@@ -19,7 +19,7 @@ from src.store.dp_repo_new import Datapoint, DatapointRepositoryNew
 from src.utils.json_utils import read_json, write_json
 from src.utils.str_utils import remove_sql_brackets
 
-ONE_DIR = Path("tmp/one")
+ONE_DIR = Path(".cache/tmp/one")
 MAX_ROWS = 20
 
 

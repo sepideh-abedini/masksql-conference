@@ -12,7 +12,7 @@ from src.utils.json_utils import write_json, read_json
 class SaveSchemaLinks(PipelineStage):
     def __init__(self, conf):
         super().__init__(conf)
-        self.dp_save_path = os.path.join("tmp/schema_links")
+        self.dp_save_path = os.path.join(".cache/tmp/schema_links")
         shutil.rmtree(self.dp_save_path, ignore_errors=True)
         os.makedirs(self.dp_save_path, exist_ok=True)
 

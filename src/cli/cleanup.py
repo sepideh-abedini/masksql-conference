@@ -6,12 +6,12 @@ from src.cli.command import Command
 from src.env import env
 from src.store.dp_repo_new import DatapointRepositoryNew
 
-TMP_DIR = "tmp"
+TMP_DIR = ".cache/tmp"
 
 
 class Cleanup(Command):
     name = "cleanup"
-    help = "Flush Redis datapoints and remove tmp/"
+    help = "Flush Redis datapoints and remove .cache/tmp/"
 
     def run(self):
         repo = DatapointRepositoryNew()

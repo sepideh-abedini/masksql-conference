@@ -18,7 +18,7 @@ class Snapshot(ReadonlyStage):
 
     def __init__(self, conf: ExperimentConfig):
         super().__init__(conf)
-        self.snapshot_dir = os.path.join("tmp", str(conf.idx), "snapshots")
+        self.snapshot_dir = os.path.join(".cache/tmp", str(conf.idx), "snapshots")
         shutil.rmtree(self.snapshot_dir, ignore_errors=True)
         os.makedirs(self.snapshot_dir)
 
