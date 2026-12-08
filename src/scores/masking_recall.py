@@ -1,5 +1,5 @@
 from src.scores.metric import Metric
-from src.store.dp_repo import Datapoint
+from src.store.dp_repo_new import Datapoint
 
 
 def similar(a: str, b: str) -> bool:

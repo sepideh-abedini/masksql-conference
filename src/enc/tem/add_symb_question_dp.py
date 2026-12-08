@@ -2,7 +2,7 @@ from src.conf.expr_conf_tpl import ExperimentConfig
 from src.enc.encryptor import Encryptor
 from src.enc.tem.dp_tem_encryptor import DpTemEncryptor
 from src.pipeline.pipes.new.add_symb_question import AddSymbolicQuestion
-from src.store.dp_repo import Datapoint
+from src.store.dp_repo_new import Datapoint
 
 
 class AddSymbolicQuestionDp(AddSymbolicQuestion):

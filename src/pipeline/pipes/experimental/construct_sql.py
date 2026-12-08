@@ -1,20 +1,15 @@
 import re
 
-import sqlglot
-from sqlglot import exp
-from sqlglot import parse_one
+from loguru import logger
+
 from src.conf.expr_conf_tpl import ExperimentConfig
-from src.db.parser import normalize_identifier, fix_inconsistent_column_names
+from src.db.parser import fix_inconsistent_column_names
 from src.db.sqlite_facade import SqliteFacade
-from src.pipeline.pipes.experimental.construct_sql_prompt import CONSTRUCT_SQL_PROMPT
 from src.pipeline.pipes.experimental.construct_sql_prompt_v2 import CONSTRUCT_SQL_PROMPT_V2
 from src.pipeline.pipes.llm.prompt_stage import PromptStage
 from src.pipeline.stage import requires, provides
-from src.pipeline.tmp_stages.final_fix import fix_double_single_quotes
-from src.store.dp_repo import Datapoint
+from src.store.dp_repo_new import Datapoint
 from src.utils.llm_util import extract_sql
-
-from loguru import logger
 
 
 def fix_single_quote_in_str(sql):

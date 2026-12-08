@@ -3,7 +3,7 @@ from typing import Any
 
 from src.conf.expr_conf_tpl import ExperimentConfig
 from src.pipeline.stage import PipelineStage, StateUpdate, requires, provides
-from src.store.dp_repo import Datapoint
+from src.store.dp_repo_new import Datapoint
 
 
 def copy_from_input(src: str, dst: str, mapper: Callable[[Any], Any] = lambda x: x) -> type[PipelineStage]:

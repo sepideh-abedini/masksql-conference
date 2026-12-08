@@ -5,7 +5,7 @@ from src.enc.encryptor import Encryptor
 from src.enc.tem.dp_tem_encryptor import DpTemEncryptor
 from src.pipeline.stage import provides, requires
 from src.pipeline.pipes.new.symb_table import AddSymbolTable
-from src.store.dp_repo import Datapoint
+from src.store.dp_repo_new import Datapoint
 
 
 @requires({"db_schema"})

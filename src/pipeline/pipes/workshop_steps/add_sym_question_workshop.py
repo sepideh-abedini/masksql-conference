@@ -6,7 +6,7 @@ from src.conf.expr_conf_tpl import ExperimentConfig
 from src.db.schema_repo import DatabaseSchema
 from src.masksql_types import SchemaLinks
 from src.pipeline.stage import PipelineStage, StateUpdate, provides, requires
-from src.store.dp_repo import Datapoint
+from src.store.dp_repo_new import Datapoint
 from src.utils.str_utils import extract_date_format
 from src.utils.utils import replace_str, replace_str_punc
 

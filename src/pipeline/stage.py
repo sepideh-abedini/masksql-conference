@@ -2,8 +2,7 @@ from abc import abstractmethod, ABC
 from typing import Dict, Any, ClassVar
 
 from src.conf.expr_conf_tpl import ExperimentConfig
-from src.store.dp_repo import State
-from src.store.state import Latency
+from src.store.state import Latency, State
 from loguru import logger
 
 from src.store.dp_repo_new import Datapoint

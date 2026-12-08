@@ -7,7 +7,8 @@ from loguru import logger
 from src.conf.expr_conf_tpl import ExperimentConfig
 from src.pipeline.invalid_pipeline_exception import InvalidPipelineException
 from src.pipeline.stage import PipelineStage, StateUpdate
-from src.store.dp_repo import Datapoint, State
+from src.store.dp_repo_new import Datapoint
+from src.store.state import State
 from src.pipeline.pipes.llm.token_trace import record_usage
 from src.utils.llm_util import send_prompt
 

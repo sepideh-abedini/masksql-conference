@@ -3,7 +3,7 @@ from loguru import logger
 from src.conf.expr_conf_tpl import ExperimentConfig
 from src.db.sqlite_facade import SqliteFacade
 from src.pipeline.stage import PipelineStage, StateUpdate, requires, provides
-from src.store.dp_repo import Datapoint
+from src.store.dp_repo_new import Datapoint
 
 
 @requires({'concrete_sql'})

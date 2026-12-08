@@ -1,8 +1,6 @@
 services:
   redis:
     image: redis:7.4.11
-    ports:
-      - "127.0.0.1:6379:6379"
     healthcheck:
       test: [ "CMD", "redis-cli", "ping" ]
       interval: 1s
@@ -11,8 +9,6 @@ services:
   litellm:
     image: litellm/litellm:main-v1.83.14-stable
     command: --config /app/config.yaml
-    ports:
-      - "127.0.0.1:4000:4000"
     volumes:
       - ./configs/litellm/config.yaml:/app/config.yaml:ro
       - ./configs/litellm/custom_callbacks.py:/app/custom_callbacks.py:ro
@@ -36,7 +32,6 @@ services:
     env_file: .env
     environment:
       OPENAI_BASE_URL: http://litellm:4000/v1
-      HF_HOME: /app/.cache/huggingface
     volumes:
       - ./.cache:/app/.cache
       - ./configs:/app/configs

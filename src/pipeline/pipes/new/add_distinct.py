@@ -2,9 +2,8 @@ from loguru import logger
 from src.db.sqlite_facade import SqliteFacade
 from sqlglot import exp, parse_one
 
-from src.pipeline.pipes.experimental.fix_eq_literals import is_num
 from src.pipeline.stage import PipelineStage, requires, provides, StateUpdate
-from src.store.dp_repo import Datapoint
+from src.store.dp_repo_new import Datapoint
 
 
 def add_distinct(sql):

@@ -5,7 +5,6 @@ from loguru import logger
 
 from src.conf.expr_conf_tpl import ExperimentConfig
 from src.pipeline.pipeline import BatchPipeline
-from src.pipeline.pipeline_bak import Pipeline
 from src.pipeline.stage import PipelineStage
 from src.stage.stage_factory import StageFactory
 

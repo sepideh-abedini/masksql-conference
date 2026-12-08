@@ -3,7 +3,7 @@ import random
 from src.conf.expr_conf_tpl import ExperimentConfig
 from src.db.schema_repo import DatabaseSchemaRepo, DatabaseSchema
 from src.pipeline.stage import PipelineStage, provides, requires, StateUpdate
-from src.store.dp_repo import Datapoint
+from src.store.dp_repo_new import Datapoint
 
 
 @requires({'db_schema'})

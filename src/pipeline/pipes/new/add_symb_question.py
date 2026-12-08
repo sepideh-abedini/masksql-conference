@@ -8,7 +8,7 @@ from src.enc.encryptor import Encryptor
 from src.enc.mask_encryptor import MaskEncryptor
 from src.masksql_types import SchemaLinks
 from src.pipeline.stage import PipelineStage, StateUpdate, provides, requires
-from src.store.dp_repo import Datapoint
+from src.store.dp_repo_new import Datapoint
 from src.utils.str_utils import extract_date_format
 from src.utils.utils import replace_str_punc
 

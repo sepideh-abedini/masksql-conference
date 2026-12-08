@@ -3,7 +3,8 @@ from typing import Dict, Union, Any
 from src.conf.expr_conf_tpl import ExperimentConfig
 from src.db.schema_repo import DatabaseSchemaRepo, DatabaseSchema
 from src.pipeline.stage import PipelineStage, requires, provides, StateUpdate
-from src.store.dp_repo import Datapoint, State
+from src.store.dp_repo_new import Datapoint
+from src.store.state import State
 from loguru import logger
 
 

@@ -8,6 +8,8 @@ from src.env import env
 
 DATA_DIR = "data"
 MODEL_DIR = ".cache/resd/text2sql_schema_item_classifier"
+EMBEDDER_ID = "sentence-transformers/all-mpnet-base-v2"
+EMBEDDER_PATTERNS = ["*.json", "vocab.txt", "model.safetensors"]
 PATTERNS = ["ds1/**", "ds2/**", "mini/**", "mini_20/**", "databases/**", "all_tables.json"]
 
 
@@ -78,3 +80,17 @@ class HubModel:
             commit_message="Upload RESDSQL schema item classifier",
         )
         print(self.url)
+
+
+class HubEmbedder:
+    def __init__(self, repo_id: str = EMBEDDER_ID):
+        self.repo_id = repo_id
+
+    def download(self, force: bool):
+        logger.info(f"Downloading embedding model {self.repo_id}")
+        snapshot_download(
+            repo_id=self.repo_id,
+            allow_patterns=EMBEDDER_PATTERNS,
+            force_download=force,
+            tqdm_class=tqdm,
+        )

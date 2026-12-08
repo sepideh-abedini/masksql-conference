@@ -8,7 +8,7 @@ from src.conf.expr_conf_tpl import ExperimentConfig
 from src.env import env
 from src.pipeline.pipes.utils.readonly_stage import ReadonlyStage
 from src.pipeline.stage import StateUpdate
-from src.store.dp_repo import Datapoint
+from src.store.dp_repo_new import Datapoint
 from src.utils.json_utils import read_json, write_json
 
 

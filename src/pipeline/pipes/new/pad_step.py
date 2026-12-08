@@ -10,7 +10,7 @@ from src.db.schema_repo import DatabaseSchema
 from src.old.pad_alg import compute_value_mapping, ColCoverCalc, seq_covers
 from src.old.schema_padder import SchemaPadder
 from src.pipeline.stage import PipelineStage, provides, requires, StateUpdate
-from src.store.dp_repo import Datapoint
+from src.store.dp_repo_new import Datapoint
 
 
 @requires({'db_schema'})

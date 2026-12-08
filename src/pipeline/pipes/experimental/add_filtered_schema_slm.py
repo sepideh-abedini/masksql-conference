@@ -6,7 +6,7 @@ import networkx as nx
 from src.conf.expr_conf_tpl import ExperimentConfig
 from src.db.schema_repo import DatabaseSchemaRepo, DatabaseSchema
 from src.pipeline.stage import StateUpdate, PipelineStage, provides, requires
-from src.store.dp_repo import Datapoint
+from src.store.dp_repo_new import Datapoint
 
 
 def filter_schema_tables(schema: DatabaseSchema, schema_items: list[str], tables: list[str]):

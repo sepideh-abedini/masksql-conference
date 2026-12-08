@@ -2,7 +2,8 @@ from abc import abstractmethod
 
 from src.conf.expr_conf_tpl import ExperimentConfig
 from src.pipeline.stage import PipelineStage, StateUpdate
-from src.store.dp_repo import Datapoint, State
+from src.store.dp_repo_new import Datapoint
+from src.store.state import State
 
 
 class ReadonlyStage(PipelineStage):

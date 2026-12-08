@@ -3,9 +3,8 @@ from loguru import logger
 from src.conf.expr_conf_tpl import ExperimentConfig
 from src.pipeline.pipes.llm.prompt_stage import PromptStage
 from src.pipeline.stage import requires, provides
-from src.prompts.value_link_prompt import VALUE_LINKING_PROMPT
 from src.prompts.workshop.link_values_prompt_workshop import VALUE_LINKING_PROMPT_WORKSHOP
-from src.store.dp_repo import Datapoint
+from src.store.dp_repo_new import Datapoint
 from src.utils.llm_util import extract_object
 
 

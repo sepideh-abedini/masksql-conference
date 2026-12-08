@@ -6,7 +6,7 @@ from src.conf.expr_conf_tpl import ExperimentConfig
 from src.pipeline.pipes.experimental.direct_sql_gen_prompt import DIRECT_SQL_GEN_PROMPT
 from src.pipeline.pipes.llm.prompt_stage import PromptStage
 from src.pipeline.stage import provides, requires
-from src.store.dp_repo import Datapoint
+from src.store.dp_repo_new import Datapoint
 
 
 def extract_sql(output):

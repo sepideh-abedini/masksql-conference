@@ -2,6 +2,7 @@ import numpy as np
 from scipy.spatial.distance import cdist
 
 from src.enc.embedder.embedder import Embedder
+from src.hub import EMBEDDER_ID
 
 
 def normalize(x: np.ndarray) -> np.ndarray:
@@ -14,7 +15,7 @@ def l2_to_cosine(x: np.ndarray) -> float:
 
 class LmEuclidianEmbedder(Embedder):
     def __init__(
-        self, vocab_path: str, model_id: str = "sentence-transformers/all-mpnet-base-v2"
+        self, vocab_path: str, model_id: str = EMBEDDER_ID
     ) -> None:
         super().__init__(vocab_path, model_id)
         self.model_id = model_id

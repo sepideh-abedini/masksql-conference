@@ -1,6 +1,5 @@
 from src.pipeline.pipes.covered.add_schema import AddSchema
 from src.pipeline.pipes.experimental.direct_gen_sql import DirectGenSql
-from src.pipeline.pipes.experimental.rea import FullRelaxedExecAccV3
 from src.pipeline.pipes.new.calc_exec_acc import CalcExecAcc
 from src.pipeline.pipes.utils.snapshot import Snapshot
 

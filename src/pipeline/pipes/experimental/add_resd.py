@@ -1,6 +1,6 @@
 from src.conf.expr_conf_tpl import ExperimentConfig
 from src.pipeline.stage import StateUpdate, requires, provides, PipelineStage
-from src.store.dp_repo import Datapoint
+from src.store.dp_repo_new import Datapoint
 from src.utils.json_utils import read_json
 
 

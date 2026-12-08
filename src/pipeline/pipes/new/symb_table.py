@@ -3,7 +3,7 @@ from src.db.schema_repo import DatabaseSchema, DatabaseSchemaRepo
 from src.enc.encryptor import Encryptor
 from src.enc.mask_encryptor import MaskEncryptor
 from src.pipeline.stage import PipelineStage, StateUpdate, provides, requires
-from src.store.dp_repo import Datapoint
+from src.store.dp_repo_new import Datapoint
 
 
 @requires({"db_schema"})

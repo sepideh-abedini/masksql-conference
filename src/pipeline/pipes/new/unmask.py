@@ -2,7 +2,7 @@ import re
 from typing import List
 
 from src.pipeline.stage import PipelineStage, requires, provides, StateUpdate
-from src.store.dp_repo import Datapoint
+from src.store.dp_repo_new import Datapoint
 from src.utils.utils import replace_str_punc, find_str_punc
 
 
