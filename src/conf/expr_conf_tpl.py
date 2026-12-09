@@ -115,7 +115,9 @@ class ExperimentConfigTemplate(BaseModel):
     @staticmethod
     def load(path: str | Path) -> "ExperimentConfigTemplate":
         data = ExperimentConfigTemplate.read_yaml(path)
-        return ExperimentConfigTemplate.model_validate(data)
+        template = ExperimentConfigTemplate.model_validate(data)
+        logger.debug(f"Loaded config {path}: {template.model_dump()}")
+        return template
 
     def filter_dps(self, data: list[Datapoint]) -> list[Datapoint]:
         if env.filter_dps:

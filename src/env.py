@@ -17,7 +17,6 @@ class Env(BaseSettings):
     evals_dir: str = ".cache/tmp/evals"
     log_level: str = "INFO"
     pipe_logs: bool = False
-    prompt_logs: bool = False
     openai_api_key: str = Field(validation_alias=AliasChoices("openai_api_key", "litellm_master_key"))
     openai_base_url: str = "http://localhost:4000/v1"
     openai_timeout: int = 60

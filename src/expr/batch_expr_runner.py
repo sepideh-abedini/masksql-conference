@@ -16,9 +16,12 @@ def get_confs(conf_path) -> list[ExperimentConfig]:
 
 
 async def run_all(confs: list[ExperimentConfig]):
-    for conf in confs:
+    total = len(confs)
+    for i, conf in enumerate(confs, 1):
+        print(f"Config {i}/{total} started: {conf.idx}")
         runner = PipeRunner(conf)
         await runner.run()
+        print(f"Config {i}/{total} finished: {conf.idx}")
 
 
 def batch_dps(dps: list[Datapoint], batch_size: int) -> list[list[Datapoint]]:

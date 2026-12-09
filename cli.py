@@ -1,8 +1,11 @@
 import argparse
+import sys
+
+from loguru import logger
 
 from src.cli.registry import COMMANDS, EVALS
 from src.env import env
-from src.utils.log_utils import configure_logging
+from src.utils.log_utils import configure_logging, log_run_info
 
 
 class Cli:
@@ -32,9 +35,14 @@ def main():
     args = cli.parse()
     env.select(args.limit, args.start, args.force)
     configure_logging()
+    log_run_info()
     command_class = args.command_class
-    command = command_class(args)
-    command.run()
+    try:
+        command = command_class(args)
+        command.run()
+    except Exception:
+        logger.exception(f"Command {args.command} failed")
+        sys.exit(1)
 
 
 if __name__ == "__main__":

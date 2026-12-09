@@ -1,9 +1,23 @@
+import platform
+import subprocess
 import sys
-from ctypes.wintypes import SHORT
+from datetime import datetime
 
 from loguru import logger
 
 from src.env import env
+
+LOGS_DIR = ".cache/logs"
+FILE_FORMAT = "{time:HH:mm:ss}[{process.id}] | {level}: {message}"
+SECRETS = {"openai_api_key", "hf_token"}
+
+
+def is_prompt(record) -> bool:
+    return record["extra"].get("type") == "prompt"
+
+
+def is_app(record) -> bool:
+    return not is_prompt(record)
 
 
 def configure_logging():
@@ -17,11 +31,7 @@ def configure_logging():
         if is_pipe and not env.pipe_logs:
             return False
 
-        is_prompt = record["extra"].get("type") == "prompt"
-        if is_prompt and not env.prompt_logs:
-            return False
-
-        return True
+        return is_app(record)
 
     logger.add(
         sys.stderr,
@@ -32,14 +42,29 @@ def configure_logging():
         format="<green>{time:HH:mm:ss}[{process.id}] | </green><level>{level}: {message}</level>"
     )
 
-    # logger.add(sys.stderr, level=LOG_LEVEL, colorize=True, enqueue=True,
-    #            filter=lambda record: record["extra"].get("type") != "pipe",
-    #            format="<green>{time:HH:mm:ss}[{process.id}] | </green><level> {level}: {message}</level>")
-    #
-    # logger.add(
-    #     "logs/prompts.log",
-    #     level="DEBUG",
-    #     enqueue=True,
-    #     filter=lambda record: record["extra"].get("type") == "prompt",
-    #     format="{message}",
-    # )
+    stamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+
+    logger.add(
+        f"{LOGS_DIR}/app-{stamp}.log",
+        level="DEBUG",
+        enqueue=True,
+        filter=is_app,
+        format=FILE_FORMAT
+    )
+
+    logger.add(
+        f"{LOGS_DIR}/prompts-{stamp}.log",
+        level="DEBUG",
+        enqueue=True,
+        filter=is_prompt,
+        format=FILE_FORMAT
+    )
+
+
+
+def log_run_info():
+    settings = env.model_dump(exclude=SECRETS)
+    logger.debug(f"Command: {' '.join(sys.argv)}")
+    logger.debug(f"Python: {sys.version}")
+    logger.debug(f"Platform: {platform.platform()}")
+    logger.debug(f"Env: {settings}")

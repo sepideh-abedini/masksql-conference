@@ -13,7 +13,6 @@ TEST_ENV = {
     "datapoint_db": 15,
     "max_completion_tokens": 5000,
     "exports_dir": ".cache/tmp/test-exports",
-    "prompt_logs": False,
 }
 
 if os.environ.get("PYTHONHASHSEED") != "0":

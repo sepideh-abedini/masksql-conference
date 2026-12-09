@@ -55,19 +55,19 @@ async def send_prompt(prompt, model: str) -> tuple[str, CompletionUsage | None]:
         if content is None:
             raise RuntimeError(f"Content is none!")
     except APITimeoutError as e:
-        logger.error(f"LM prompt timed out:{e}")
+        logger.error(f"LM prompt timed out for {model} at {env.openai_base_url}: {e}")
         if model == "vlm":
             return "", None
         raise e
     except Exception as e:
-        logger.error(f"LM prompt failed:{e}\n{prompt}")
+        logger.error(f"LM prompt failed for {model} at {env.openai_base_url}: {e}\n{prompt}")
         raise e
-    prompt_logger.info("#" * 100)
-    prompt_logger.info(f"Prompt:\n{prompt}")
-    prompt_logger.info("*" * 50)
-    prompt_logger.info(f"Response:\n{content}")
-    prompt_logger.info("#" * 100)
-    prompt_logger.info(f"Prompt sent for {model}")
+    prompt_logger.debug("#" * 100)
+    prompt_logger.debug(f"Prompt:\n{prompt}")
+    prompt_logger.debug("*" * 50)
+    prompt_logger.debug(f"Response:\n{content}")
+    prompt_logger.debug("#" * 100)
+    prompt_logger.debug(f"Prompt sent for {model}")
     return content, response.usage
 
 

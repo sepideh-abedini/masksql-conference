@@ -31,7 +31,7 @@ class HubData:
             raise FileExistsError(f"{names} already exist")
         names = [p.removesuffix("/**") for p in PATTERNS]
         logger.info(f"Downloading datasets {', '.join(names)} from {self.url} into {self.folder}/")
-        snapshot_download(
+        path = snapshot_download(
             repo_id=self.repo_id,
             repo_type="dataset",
             local_dir=self.folder,
@@ -41,6 +41,7 @@ class HubData:
             tqdm_class=tqdm,
         )
         logger.info(f"Datasets saved in {self.folder}/")
+        logger.debug(f"Dataset snapshot path: {path}")
 
     def upload(self, force: bool, public: bool):
         self.api.create_repo(self.repo_id, repo_type="dataset", exist_ok=True)
@@ -68,8 +69,9 @@ class HubModel:
         if self.folder.exists() and not force:
             raise FileExistsError(f"{self.folder} already exists")
         logger.info(f"Downloading RESD model from {self.url} into {self.folder}/")
-        snapshot_download(repo_id=self.repo_id, local_dir=self.folder, force_download=force, token=env.hf_token, tqdm_class=tqdm)
+        path = snapshot_download(repo_id=self.repo_id, local_dir=self.folder, force_download=force, token=env.hf_token, tqdm_class=tqdm)
         logger.info(f"RESD model saved in {self.folder}/")
+        logger.debug(f"RESD snapshot path: {path}")
 
     def upload(self, force: bool, public: bool):
         self.api.create_repo(self.repo_id, exist_ok=True)
@@ -88,9 +90,10 @@ class HubEmbedder:
 
     def download(self, force: bool):
         logger.info(f"Downloading embedding model {self.repo_id}")
-        snapshot_download(
+        path = snapshot_download(
             repo_id=self.repo_id,
             allow_patterns=EMBEDDER_PATTERNS,
             force_download=force,
             tqdm_class=tqdm,
         )
+        logger.debug(f"Embedding model saved in {path}")

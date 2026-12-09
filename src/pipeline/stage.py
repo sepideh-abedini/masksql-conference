@@ -62,29 +62,35 @@ class PipelineStage(ABC):
 
     async def process_batch(self, dps: list[Datapoint], batch_index: int) -> list[Datapoint]:
         for d in dps:
-            self.validate_state_requirements(d.state)
+            self.validate_state_requirements(d)
         updates_list = await self._process_internal_batch(dps, batch_index)
         for d, updates in zip(dps, updates_list):
-            self.validate_state_updates(updates)
+            self.validate_state_updates(d, updates)
             d.state = update_and_validate(d.state, updates)
         return dps
 
     async def process_single(self, d: Datapoint) -> Datapoint:
-        self.validate_state_requirements(d.state)
+        self.validate_state_requirements(d)
         state_updates = await self._process_tracked(d)
-        self.validate_state_updates(state_updates)
+        self.validate_state_updates(d, state_updates)
         d.state = update_and_validate(d.state, state_updates)
         return d
 
-    def validate_state_requirements(self, state: State):
+    def validate_state_requirements(self, d: Datapoint):
         for prop in self.requires:
-            if getattr(state, prop) is None:
+            if getattr(d.state, prop) is None:
+                self.log_state(d)
                 raise PipelineExecException(f"Missing required state property: {prop} in Stage {self.name}")
 
-    def validate_state_updates(self, updates: Dict[str, Any]):
+    def validate_state_updates(self, d: Datapoint, updates: Dict[str, Any]):
         if set(updates.keys()) != self.provides:
+            self.log_state(d)
             raise PipelineExecException(
                 f"Invalid state updates in stage {self.name}: {set(updates.keys())}, expected: {self.provides}")
+
+    def log_state(self, d: Datapoint):
+        fields = d.state.model_dump(exclude_none=True).keys()
+        logger.debug(f"Stage {self.name} failed on {d.idx}, state fields: {list(fields)}")
 
     async def _process_tracked(self, d: Datapoint) -> Dict[str, Any]:
         timer = Timer.start()

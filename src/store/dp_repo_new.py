@@ -43,6 +43,7 @@ class Datapoint(BaseModel):
 
 class DatapointRepositoryNew:
     def __init__(self, host=REDIS_HOST, port=REDIS_PORT):
+        logger.debug(f"Connecting to Redis {host}:{port} db={env.datapoint_db}")
         self.r = redis.Redis(host=host, port=port, db=env.datapoint_db, decode_responses=True)
         self.r.config_set("appendonly", "yes")
 

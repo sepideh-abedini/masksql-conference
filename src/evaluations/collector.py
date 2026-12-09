@@ -1,6 +1,7 @@
 import os
 
 import pandas as pd
+from loguru import logger
 from pandas import DataFrame
 
 from src.conf.expr_conf_tpl import ExperimentConfig
@@ -26,8 +27,11 @@ class RunCollector:
         return identifiers
 
     def frame(self, conf: ExperimentConfig) -> DataFrame:
+        path = self.export_path(conf, ".json")
+        rows = read_json(path)
+        logger.debug(f"Read {len(rows)} rows from {path}")
         dps = []
-        for row in read_json(self.export_path(conf, ".json")):
+        for row in rows:
             dp = Datapoint.model_validate(row)
             dps.append(dp)
         metrics = get_metrics(conf.metrics)

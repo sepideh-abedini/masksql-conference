@@ -45,8 +45,11 @@ class BatchPipeline:
     async def run_batch(self, stage_index, stage: PipelineStage, batch: list[Datapoint], batch_index: int) -> list[
         Datapoint]:
         min_batch_stage = min(list(map(lambda dp: dp.stage, batch)))
+        ids = [str(dp.idx) for dp in batch]
         if stage_index < env.override_stage and stage_index <= min_batch_stage and stage.cached:
+            pipe_logger.debug(f"Stage {stage_index} {stage.name} cached, skipping batch {batch_index}: {ids}")
             return batch
+        pipe_logger.debug(f"Stage {stage_index} {stage.name} running batch {batch_index}: {ids}")
         updated_batch = await stage.process_batch(batch, batch_index)
         for updated_dp in updated_batch:
             updated_dp.stage = stage_index

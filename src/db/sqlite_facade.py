@@ -27,8 +27,10 @@ class SqliteFacade:
                 logger.warning(f"SQLite query timed out: {sql}")
             else:
                 err = str(e)
+                logger.debug(f"SQLite query failed on {db_id}: {e}\n{sql}")
         except Exception as e:
             err = str(e)
+            logger.debug(f"SQLite query failed on {db_id}: {e}\n{sql}")
         finally:
             timer.cancel()
         return res, err
@@ -47,6 +49,7 @@ class SqliteFacade:
         except sqlite3.OperationalError as e:
             raise Exception(f"SQLite query failed: {e}\n\tQuery:{query}\n\tDBID:{db_id}\n\tDB:{db_path}")
         except Exception as e:
+            logger.debug(f"SQLite query failed on {db_id}: {e}\n{query}")
             return None, str(e)
 
     def get_values_in_column(self, db_id: str, table: str, column: str, limit: int = 5) -> List[str]:
